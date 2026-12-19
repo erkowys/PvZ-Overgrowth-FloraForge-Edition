@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PvZ: Overgrowth — FloraForge Edition v1.1</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- MENU PRINCIPAL -->
+  <div id="menu">
+    <div class="sun-bg"></div>
+    <div class="grass-deco"></div>
+    <h1>PvZ: Overgrowth</h1>
+    <div class="subtitle">FLORAFORGE EDITION &bull; v1.1</div>
+    <button class="menu-btn btn-worlds" onclick="PVZ.UI.showChapterSelect()">Jouer</button>
+    <button class="menu-btn btn-almanac" onclick="PVZ.Almanac.show()">Almanac</button>
+    <button class="menu-btn btn-mods" onclick="PVZ.Mods.show()">Mods</button>
+    <button class="menu-btn btn-settings" onclick="PVZ.UI.showSettings()">Param&egrave;tres</button>
+    <button class="menu-btn btn-admin" onclick="PVZ.Admin.showCodeModal()">Admin</button>
+  </div>
+
+  <!-- SELECTION DE CHAPITRE -->
+  <div id="chapterSelect" class="screen-panel">
+    <h2>Choisir un Chapitre</h2>
+    <div class="sub-label">PVZ: OVERGROWTH &bull; FLORAFORGE EDITION</div>
+    <div class="chapter-grid" id="chapterGrid"></div>
+    <button class="back-btn" onclick="PVZ.UI.showMenu()">&larr; Menu</button>
+  </div>
+
+  <!-- SELECTION D'ACTE -->
+  <div id="actSelect" class="screen-panel">
+    <div id="actSelectBg"></div>
+    <div id="actSelectContent">
+      <h2 id="actSelectTitle">Chapitre 1</h2>
+      <div class="sub-label" id="actSelectSub">S&eacute;lectionnez un Acte</div>
+      <div class="act-grid" id="actGrid"></div>
+      <button class="back-btn" onclick="PVZ.UI.showChapterSelect()">&larr; Chapitres</button>
+    </div>
+  </div>
+
+  <!-- CARTE DU MONDE -->
+  <div id="worldMap">
+    <canvas id="worldMapCanvas"></canvas>
+    <div id="worldMapHUD">
+      <button id="worldMapBackBtn" onclick="PVZ.WorldMap.hide()">&larr; Actes</button>
+      <span id="worldMapTitle">Les Plaines</span>
+    </div>
+    <div id="levelTooltip">
+      <h4 id="ttLvlName">Niveau 1</h4>
+      <p id="ttLvlDesc"></p>
+      <p id="ttLvlStats" class="tt-stats"></p>
+      <button class="lv-btn" onclick="PVZ.UI.startSelectedLevel()">&#9654; Jouer</button>
+    </div>
+  </div>
+
+  <!-- SELECTION DES PLANTES (PICK SCREEN) -->
+  <div id="plantPick">
+    <div id="ppPanel">
+      <div id="ppTitle">Choisissez vos Plantes</div>
+      <div id="ppDeckWrap">
+        <div id="ppDeckLabel">Votre s&eacute;lection (<span id="ppDeckCount">0</span>/<span id="ppDeckMax">6</span>)</div>
+        <div id="ppDeck"></div>
+      </div>
+      <div id="ppAvailLabel">Plantes disponibles</div>
+      <div id="ppAvail"></div>
+      <div id="ppZombieSection">
+        <div id="ppZombieLabel">Zombies pr&eacute;sents</div>
+        <div id="ppZombieList"></div>
+      </div>
+      <div class="pp-actions">
+        <button class="back-btn" style="margin:0;" onclick="PVZ.UI.cancelPickScreen()">&larr; Carte</button>
+        <button id="ppStartBtn" onclick="PVZ.UI.startGameFromPick()" disabled>&#9654; Let's Rock!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALMANAC -->
+  <div id="almanac" class="screen-panel">
+    <h2>Almanac</h2>
+    <div class="alm-tabs">
+      <button class="alm-tab active" id="alm-tab-plants" onclick="PVZ.Almanac.showTab('plants')">Plantes</button>
+      <button class="alm-tab" id="alm-tab-zombies" onclick="PVZ.Almanac.showTab('zombies')">Zombies</button>
+    </div>
+    <div class="alm-layout">
+      <div id="almGrid"></div>
+      <div id="almDetail">
+        <div id="almName"></div>
+        <div id="almType"></div>
+        <div class="alm-art-wrap"><canvas id="almArtCanvas" width="110" height="120"></canvas></div>
+        <div id="almDesc"></div>
+        <div class="alm-stats" id="almStats"></div>
+        <div id="almExtraBtns"></div>
+      </div>
+    </div>
+    <button class="back-btn" onclick="PVZ.Almanac.hide()">&larr; Retour</button>
+  </div>
+
+  <!-- PANNEAU EVOLUTIONS / AMELIORATIONS -->
+  <div id="evoPanel" class="screen-panel">
+    <h2 id="evoPanelTitle">&Eacute;volutions</h2>
+    <div class="sub-label" id="evoPanelSub"></div>
+    <div id="evoGrid"></div>
+    <button class="back-btn" onclick="PVZ.Almanac.hideEvoPanel()">&larr; Retour</button>
+  </div>
+
+  <!-- GESTIONNAIRE DE MODS -->
+  <div id="modsBrowser" class="screen-panel">
+    <h2 style="color:#cc88ff;">Gestionnaire de Mods</h2>
+    <div class="mods-tabs">
+      <button class="mods-tab active" id="mods-tab-browse" onclick="PVZ.Mods.showTab('browse')">Parcourir</button>
+      <button class="mods-tab" id="mods-tab-installed" onclick="PVZ.Mods.showTab('installed')">Install&eacute;s</button>
+    </div>
+    <div id="modsContent" class="mods-content"></div>
+    <button class="back-btn" onclick="PVZ.Mods.hide()">&larr; Menu</button>
+  </div>
+
+  <!-- PARAMETRES -->
+  <div id="settings" class="screen-panel">
+    <h2>Param&egrave;tres</h2>
+    <div class="settings-box">
+      <div class="settings-section">
+        <h3>Difficult&eacute;</h3>
+        <div class="diff-row">
+          <div class="diff-card" id="diff-easy" onclick="PVZ.UI.setDiff('easy')">
+            <div class="diff-name">Facile</div>
+            <ul class="diff-desc">
+              <li>Zombies lents (-50%)</li>
+              <li>+30% soleil</li>
+              <li>-10% d&eacute;g&acirc;ts</li>
+            </ul>
+          </div>
+          <div class="diff-card selected" id="diff-normal" onclick="PVZ.UI.setDiff('normal')">
+            <div class="diff-name">Normal</div>
+            <ul class="diff-desc">
+              <li>Vitesse standard</li>
+              <li>Soleil standard</li>
+              <li>D&eacute;g&acirc;ts standards</li>
+            </ul>
+            <div class="diff-badge">D&eacute;faut</div>
+          </div>
+          <div class="diff-card" id="diff-hardcore" onclick="PVZ.UI.setDiff('hardcore')">
+            <div class="diff-name">HardCore</div>
+            <ul class="diff-desc">
+              <li>80% H&acirc;te</li>
+              <li>+35% vitesse</li>
+              <li>Aura rouge</li>
+            </ul>
+          </div>
+        </div>
+        <div class="diff-preview" id="diffPreview">Mode Normal &mdash; difficult&eacute; &eacute;quilibr&eacute;e.</div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Affichage</h3>
+        <div class="toggle-row">
+          <span class="toggle-label">Texte HP sur les barres de vie</span>
+          <button class="toggle-btn" id="hpTextToggle" onclick="PVZ.UI.toggleHPText()">OFF</button>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Mode Paysage (HUD lat&eacute;ral)</span>
+          <button class="toggle-btn" id="landscapeToggle" onclick="PVZ.UI.toggleLandscape()">OFF</button>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Mode PC (Interface agrandie)</span>
+          <button class="toggle-btn" id="pcModeToggle" onclick="PVZ.UI.togglePCMode()">OFF</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Sauvegarde locale</h3>
+        <div class="toggle-row">
+          <span class="toggle-label">R&eacute;initialiser la progression</span>
+          <button class="toggle-btn danger-btn" onclick="PVZ.UI.resetSave()">R&eacute;initialiser</button>
+        </div>
+      </div>
+    </div>
+    <button class="back-btn" onclick="PVZ.UI.showMenu()">&larr; Retour</button>
+  </div>
+
+  <!-- CODE ADMIN MODAL -->
+  <div id="codeModal">
+    <h2>Code Requis</h2>
+    <input id="codeInput" type="password" placeholder="Entrez le code..." maxlength="20" onkeydown="if(event.key==='Enter')PVZ.Admin.checkCode()">
+    <div id="codeError"></div>
+    <div class="code-btns">
+      <button class="admin-btn green" onclick="PVZ.Admin.checkCode()">Valider</button>
+      <button class="admin-btn" onclick="PVZ.Admin.hideCodeModal()">Annuler</button>
+    </div>
+  </div>
+
+  <!-- PANNEAU ADMIN -->
+  <div id="adminPanel">
+    <h2>PANNEAU ADMIN</h2>
+    <div class="admin-sub">ACC&Egrave;S RESTREINT</div>
+    <div class="admin-grid">
+      <div class="admin-opt green" onclick="PVZ.Admin.giveAllPlants()">
+        <strong>Plantes</strong>
+        <span class="admin-opt-label">D&eacute;bloquer toutes les plantes</span>
+      </div>
+      <div class="admin-opt blue" onclick="PVZ.Admin.unlockAllLevels()">
+        <strong>Niveaux</strong>
+        <span class="admin-opt-label">D&eacute;bloquer tous les niveaux + Acte 2</span>
+      </div>
+      <div class="admin-opt gold" onclick="PVZ.Admin.unlockModMenu()">
+        <strong>Mod Menu</strong>
+        <span class="admin-opt-label">Activer le Mod Menu en jeu</span>
+      </div>
+    </div>
+    <button id="adminClose" onclick="PVZ.Admin.hideAdmin()">Fermer</button>
+  </div>
+
+  <!-- MOD MENU EN JEU -->
+  <div id="modMenu">
+    <div id="modHandle">
+      <span>MOD MENU</span>
+      <button id="modClose" onclick="PVZ.Admin.toggleModCollapse()" title="R&eacute;duire/Agrandir">&minus;</button>
+    </div>
+    <div id="modBodyWrap">
+      <div class="mod-body">
+        <div class="mod-section">
+          <div class="mod-section-title">Jeu</div>
+          <button class="mod-btn" onclick="PVZ.Admin.modGiveSun()">+10 000 Soleil</button>
+          <button class="mod-btn freeze-btn" id="modBtnFreeze" onclick="PVZ.Admin.modToggleFreeze()">Stopper le temps</button>
+          <button class="mod-btn" id="modBtnCool" onclick="PVZ.Admin.modToggleNoCool()">Cooldown &times;0</button>
+          <button class="mod-btn" onclick="PVZ.Admin.modDropItem('bucket')">Faire tomber un Seau</button>
+          <button class="mod-btn" onclick="PVZ.Admin.modDropItem('helmet')">Faire tomber un Casque</button>
+          <button class="mod-btn frag-btn" onclick="PVZ.Admin.modDropItem('pea_fragment')">Faire tomber un Fragment Pois</button>
+          <button class="mod-btn" onclick="PVZ.Admin.modKillAll()">&Eacute;liminer tous les zombies</button>
+          <button class="mod-btn" onclick="PVZ.Admin.modInstantWin()">Victoire instantan&eacute;e</button>
+        </div>
+        <div class="mod-section">
+          <div class="mod-section-title">Spawn Zombies</div>
+          <div class="mod-zombie-grid" id="modZombieGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ECRAN DE JEU -->
+  <div id="game">
+    <canvas id="gameCanvas"></canvas>
+    <div id="hud">
+      <div id="sunCount"><span class="sun-dot"></span><span id="sunVal">150</span></div>
+      <div id="hudCards"></div>
+      <button id="backMenu" onclick="PVZ.Engine.exitToMenu()">&#10005;</button>
+    </div>
+    <div id="hudBottom">
+      <div id="waveProgressWrap">
+        <span id="waveProgressLabel">Zombies</span>
+        <div id="waveProgress"><div id="waveProgressFill"></div></div>
+      </div>
+      <div id="waveGauge">
+        <div id="waveGaugeFill"></div>
+        <div id="waveLabel">Pr&eacute;paration...</div>
+      </div>
+      <canvas id="shovelBtn" width="42" height="42" onclick="PVZ.Engine.toggleShovel()" title="Pelle"></canvas>
+    </div>
+    <div id="heldBadge"></div>
+    <div id="overlay">
+      <div id="overlayTitle"></div>
+      <div class="overlay-btns">
+        <button id="overlayBtn"></button>
+        <button id="overlayBtn2"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="notif"></div>
+  <div id="almTooltipDiv" class="alm-tooltip"></div>
+
+</div>
+
+<!-- SCRIPTS MODULAIRES -->
+<script src="plants.js"></script>
+<script src="zombies.js"></script>
+<script src="levels.js"></script>
+<script src="state.js"></script>
+<script src="audio.js"></script>
+<script src="sprites-plants.js"></script>
+<script src="sprites-zombies.js"></script>
+<script src="renderer.js"></script>
+<script src="worldmap.js"></script>
+<script src="engine.js"></script>
+<script src="almanac.js"></script>
+<script src="mods.js"></script>
+<script src="admin.js"></script>
+<script src="menus.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
