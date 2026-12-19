@@ -1,0 +1,104 @@
+'use strict';
+window.OG = window.OG || {};
+
+OG.State = {
+  SAVE_KEY: 'og_floraforge_v1',
+  DIFF: {
+    easy:     { speedMult: 0.55, sunMult: 1.3, dmgMult: 0.9, hastChance: 0 },
+    normal:   { speedMult: 1.0,  sunMult: 1.0, dmgMult: 1.0, hastChance: 0 },
+    hardcore: { speedMult: 1.0,  sunMult: 1.0, dmgMult: 1.0, hastChance: 0.8 }
+  },
+
+  unlockedLevels: 1,
+  unlockedPlants: ['sunflower', 'peashooter'],
+  difficulty: 'normal',
+  showHPText: false,
+  landscapeMode: false,
+  pcMode: false,
+  modsInstalled: { dmg_teller: false },
+  modsActive: { dmg_teller: false },
+  modMenuEnabled: false,
+
+  chapterIdx: 0,
+  actId: 'plains',
+  levelId: 1,
+  selectedMapLevel: null,
+  deck: [],
+  MAX_DECK: 6,
+
+  // Runtime bataille
+  ROWS: 5, COLS: 9,
+  grid: [], zombies: [], projectiles: [], particles: [],
+  sunDrops: [], itemDrops: [], floatTexts: [], debris: [],
+
+  sun: 150,
+  selectedPlant: null,
+  shovelMode: false,
+  heldItem: null,
+  cooldowns: {},
+  hoverCell: { r: -1, c: -1 },
+
+  wave: 1, totalWaves: 2, waveState: 'frozen',
+  waveTimer: 5500, gaugeProgress: 0,
+  spawnQueue: [], zombiesSpawned: 0, zombiesThisWave: 0,
+  spawnTimer: 0, sunTimer: 0, bossSpawned: false,
+
+  running: false, gameOver: false, gameWon: false,
+  timeFrozen: false, noCooldown: false, speedMult: 1,
+
+  W: 0, H: 0, cellW: 80, cellH: 80, gridOffX: 54, gridOffY: 64,
+  HUD_TOP: 64, HUD_BOT: 48, PORCH_W: 54, ROAD_W: 48,
+
+  load: function() {
+    try {
+      var raw = localStorage.getItem(this.SAVE_KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (typeof s.unlockedLevels === 'number') this.unlockedLevels = Math.max(1, Math.min(20, s.unlockedLevels));
+      if (Array.isArray(s.unlockedPlants)) this.unlockedPlants = s.unlockedPlants;
+      if (s.difficulty && this.DIFF[s.difficulty]) this.difficulty = s.difficulty;
+      this.showHPText = !!s.showHPText;
+      this.landscapeMode = !!s.landscapeMode;
+      this.pcMode = !!s.pcMode;
+      if (s.modsInstalled) this.modsInstalled = Object.assign({ dmg_teller: false }, s.modsInstalled);
+      if (s.modsActive) this.modsActive = Object.assign({ dmg_teller: false }, s.modsActive);
+    } catch (e) {}
+    this.syncUnlocks();
+  },
+
+  save: function() {
+    try {
+      localStorage.setItem(this.SAVE_KEY, JSON.stringify({
+        unlockedLevels: this.unlockedLevels,
+        unlockedPlants: this.unlockedPlants,
+        difficulty: this.difficulty,
+        showHPText: this.showHPText,
+        landscapeMode: this.landscapeMode,
+        pcMode: this.pcMode,
+        modsInstalled: this.modsInstalled,
+        modsActive: this.modsActive
+      }));
+    } catch (e) {}
+  },
+
+  resetSave: function() {
+    try { localStorage.removeItem(this.SAVE_KEY); } catch (e) {}
+    this.unlockedLevels = 1;
+    this.unlockedPlants = ['sunflower', 'peashooter'];
+    OG.Levels.CHAPTERS[0].acts[1].locked = true;
+    this.save();
+  },
+
+  syncUnlocks: function() {
+    var rules = [
+      [1, 'sunflower'], [1, 'peashooter'], [2, 'cherry_bomb'], [3, 'strawberry'],
+      [5, 'wallnut'], [6, 'chomper'], [8, 'eggplant'], [11, 'puf_shroom'], [12, 'sun_shroom']
+    ];
+    for (var i = 0; i < rules.length; i++) {
+      if (this.unlockedLevels >= rules[i][0] && this.unlockedPlants.indexOf(rules[i][1]) < 0) {
+        this.unlockedPlants.push(rules[i][1]);
+      }
+    }
+    OG.Levels.CHAPTERS[0].acts[1].locked = !(this.unlockedLevels > 10);
+  }
+};

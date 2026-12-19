@@ -1,14 +1,13 @@
 'use strict';
-window.PVZ = window.PVZ || {};
+window.OG = window.OG || {};
 
 window.addEventListener('DOMContentLoaded', function() {
-  PVZ.State.load();
-  PVZ.State.syncUnlocks();
-  PVZ.UI.syncSettingsUI();
-  PVZ.UI.showMenu();
+  OG.State.load();
+  OG.UI.syncSettings();
+  OG.UI.openMenu();
 });
 
 window.addEventListener('resize', function() {
-  if (PVZ.State.running) PVZ.Engine.applyLayout();
-  if (document.getElementById('worldMap').style.display !== 'none') PVZ.WorldMap.resize();
+  if (OG.State.running) OG.Engine.layout();
+  if (document.getElementById('screen-worldmap').classList.contains('active')) OG.WorldMap.resize();
 });

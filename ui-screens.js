@@ -1,0 +1,234 @@
+'use strict';
+window.OG = window.OG || {};
+
+OG.UI = {
+  _toastTO: null,
+
+  showScreen: function(id) {
+    document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+    var el = document.getElementById(id);
+    if (el) el.classList.add('active');
+    if (id === 'screen-menu') OG.TitleBg.start();
+    else OG.TitleBg.stop();
+    if (id !== 'screen-worldmap') OG.WorldMap.stop();
+  },
+
+  openMenu: function() { this.showScreen('screen-menu'); },
+
+  openChapters: function() {
+    OG.Audio.click();
+    this.showScreen('screen-chapters');
+    var list = document.getElementById('chapterList'); list.innerHTML = '';
+    var self = this;
+    OG.Levels.CHAPTERS.forEach(function(ch, idx) {
+      var card = document.createElement('div');
+      card.className = 'select-card' + (ch.locked ? ' locked' : '');
+      card.innerHTML =
+        '<div class="card-emblem">CH ' + (idx + 1) + '</div>' +
+        '<div class="card-body"><div class="card-title">' + ch.title + '</div><div class="card-desc">' + ch.desc + '</div></div>' +
+        '<span class="pill-state ' + (ch.locked ? 'closed' : 'open') + '">' + (ch.locked ? 'Bientôt' : 'Ouvrir') + '</span>';
+      if (!ch.locked) card.onclick = function() { self.openActs(idx); };
+      list.appendChild(card);
+    });
+  },
+
+  openActs: function(chIdx) {
+    OG.Audio.click();
+    OG.State.chapterIdx = chIdx;
+    var ch = OG.Levels.CHAPTERS[chIdx];
+    this.showScreen('screen-acts');
+    document.getElementById('actKicker').textContent = 'CHAPITRE ' + (chIdx + 1);
+    document.getElementById('actHeading').textContent = ch.title;
+    var list = document.getElementById('actList'); list.innerHTML = '';
+    ch.acts.forEach(function(act, idx) {
+      var card = document.createElement('div');
+      card.className = 'select-card' + (act.locked ? ' locked' : '');
+      card.innerHTML =
+        '<div class="card-emblem">A' + (idx + 1) + '</div>' +
+        '<div class="card-body"><div class="card-title">' + act.title + '</div><div class="card-desc">' + act.desc + '</div></div>' +
+        '<span class="pill-state ' + (act.locked ? 'closed' : 'open') + '">' + (act.locked ? 'Verrouillé' : 'Jouer') + '</span>';
+      if (!act.locked) card.onclick = function() { OG.WorldMap.open(act.id); };
+      list.appendChild(card);
+    });
+  },
+
+  openPickFromMap: function() {
+    if (!OG.State.selectedMapLevel) return;
+    OG.State.levelId = OG.State.selectedMapLevel;
+    OG.State.syncUnlocks();
+    this.openPick();
+  },
+
+  openPick: function() {
+    OG.State.deck = [];
+    this.showScreen('screen-pick');
+    var cfg = OG.Levels.get(OG.State.levelId);
+    document.getElementById('pickLevelTag').textContent = cfg.name.toUpperCase() + ' • ' + cfg.waves + ' VAGUES';
+    document.getElementById('pickMax').textContent = OG.State.MAX_DECK;
+    this._renderPick();
+  },
+
+  backFromPick: function() {
+    OG.WorldMap.open(OG.Levels.get(OG.State.levelId).act);
+  },
+
+  _renderPick: function() {
+    var S = OG.State, self = this;
+    document.getElementById('pickCount').textContent = S.deck.length;
+
+    var deckBox = document.getElementById('pickDeck'); deckBox.innerHTML = '';
+    S.deck.forEach(function(pid, idx) {
+      var pd = OG.Plants.DATA[pid];
+      var slot = document.createElement('div'); slot.className = 'seed-slot card';
+      var cv = document.createElement('canvas'); cv.width = 52; cv.height = 50;
+      OG.PlantArt.drawPreview(cv.getContext('2d'), pid, 52, 50, 0);
+      slot.appendChild(cv);
+      slot.insertAdjacentHTML('beforeend', '<span class="seed-name">' + pd.name + '</span><span class="seed-cost">' + pd.cost + '</span>');
+      slot.onclick = function() { S.deck.splice(idx, 1); OG.Audio.click(); self._renderPick(); };
+      deckBox.appendChild(slot);
+    });
+    for (var i = S.deck.length; i < S.MAX_DECK; i++) {
+      var em = document.createElement('div'); em.className = 'seed-slot';
+      em.innerHTML = '<span style="color:#6c8c6c;font-size:20px;">+</span>';
+      deckBox.appendChild(em);
+    }
+
+    var avail = document.getElementById('pickAvail'); avail.innerHTML = '';
+    OG.Plants.BASE_LIST.forEach(function(pid) {
+      var pd = OG.Plants.DATA[pid];
+      var unl = S.unlockedPlants.indexOf(pid) >= 0;
+      var inD = S.deck.indexOf(pid) >= 0;
+      var slot = document.createElement('div');
+      slot.className = 'seed-slot card' + ((!unl || inD) ? ' disabled' : '');
+      var cv = document.createElement('canvas'); cv.width = 52; cv.height = 50;
+      OG.PlantArt.drawPreview(cv.getContext('2d'), pid, 52, 50, 0);
+      slot.appendChild(cv);
+      slot.insertAdjacentHTML('beforeend', '<span class="seed-name">' + pd.name + '</span><span class="seed-cost">' + pd.cost + '</span>');
+      if (unl && !inD && S.deck.length < S.MAX_DECK) {
+        slot.onclick = function() { S.deck.push(pid); OG.Audio.click(); self._renderPick(); };
+      }
+      avail.appendChild(slot);
+    });
+
+    // Aperçu zombies du niveau
+    var zBox = document.getElementById('pickZombies'); zBox.innerHTML = '';
+    var seen = {};
+    (OG.Levels.WAVES[S.levelId] || []).forEach(function(w) { w.forEach(function(e) { seen[e.type] = true; }); });
+    if (OG.Levels.get(S.levelId).hasBoss) seen.gargantuar = true;
+    OG.Zombies.LIST.filter(function(t) { return seen[t]; }).forEach(function(zt) {
+      var def = OG.Zombies.DATA[zt];
+      var chip = document.createElement('div'); chip.className = 'threat-chip';
+      var cv = document.createElement('canvas'); cv.width = 48; cv.height = 52;
+      OG.ZombieArt.drawPreview(cv.getContext('2d'), zt, 48, 52, 0);
+      chip.appendChild(cv);
+      chip.insertAdjacentHTML('beforeend', '<span>' + def.name.replace('Zombie ', '') + '</span><small>' + def.hp + ' HP</small>');
+      zBox.appendChild(chip);
+    });
+
+    document.getElementById('btnStartBattle').disabled = S.deck.length === 0;
+  },
+
+  launchBattle: function() {
+    if (!OG.State.deck.length) return;
+    OG.Engine.start();
+  },
+
+  // ── HUD ──
+  buildHud: function() {
+    var sunCv = document.getElementById('hudSunIcon');
+    OG.PlantArt.sunOrb(sunCv.getContext('2d'), 14, 14, 9);
+
+    var deck = document.getElementById('hudDeck'); deck.innerHTML = '';
+    OG.State.deck.forEach(function(pid) {
+      var pd = OG.Plants.DATA[pid];
+      var c = document.createElement('div'); c.className = 'hud-card'; c.id = 'hcard-' + pid;
+      var cv = document.createElement('canvas'); cv.width = 48; cv.height = 46;
+      OG.PlantArt.drawPreview(cv.getContext('2d'), pid, 48, 46, 0);
+      c.appendChild(cv);
+      c.insertAdjacentHTML('beforeend', '<span class="hud-card-cost">' + pd.cost + '</span><div class="hud-card-cd" id="hcd-' + pid + '"></div>');
+      c.onclick = function() { OG.Engine.selectPlant(pid); };
+      deck.appendChild(c);
+    });
+
+    // Marqueurs de vagues
+    var flags = document.getElementById('hudWaveFlags'); flags.innerHTML = '';
+    for (var i = 1; i < OG.State.totalWaves; i++) {
+      var mk = document.createElement('div'); mk.className = 'w-flag-mark';
+      mk.style.left = (i / OG.State.totalWaves * 100) + '%';
+      flags.appendChild(mk);
+    }
+    this.syncHeldSlot();
+    OG.PlantArt.shovel(document.getElementById('shovelCanvas'), false);
+  },
+
+  syncHeldSlot: function() {
+    var slot = document.getElementById('hudItemSlot');
+    var cv = document.getElementById('hudItemCanvas');
+    var lbl = document.getElementById('hudItemLabel');
+    var ct = cv.getContext('2d');
+    ct.clearRect(0, 0, cv.width, cv.height);
+    var h = OG.State.heldItem;
+    slot.classList.toggle('empty', !h);
+    if (!h) { lbl.textContent = 'Vide'; return; }
+    OG.PlantArt.itemIcon(ct, h, 17, 20, 0.9);
+    lbl.textContent = h === 'bucket' ? 'Seau' : h === 'helmet' ? 'Casque' : 'Frag. Pois';
+  },
+
+  updateHudTick: function() {
+    var S = OG.State;
+    document.getElementById('hudSunVal').textContent = S.sun;
+    S.deck.forEach(function(pid) {
+      var card = document.getElementById('hcard-' + pid);
+      var ov = document.getElementById('hcd-' + pid);
+      if (!card || !ov) return;
+      var cd = S.cooldowns[pid] || 0, max = OG.Plants.DATA[pid].cooldown || 1;
+      card.classList.toggle('cooling', cd > 0);
+      ov.style.height = cd > 0 ? Math.min(100, cd / max * 100) + '%' : '0%';
+    });
+    document.getElementById('hudWaveFill').style.width = Math.round(S.gaugeProgress * 100) + '%';
+    var wt = S.waveState === 'frozen' ? 'Préparation...'
+      : S.waveState === 'boss' ? 'BOSS : GARGANTUAR !'
+      : (S.wave >= S.totalWaves ? 'Vague FINALE !' : 'Vague ' + S.wave + '/' + S.totalWaves);
+    document.getElementById('hudWaveText').textContent = wt;
+    document.getElementById('hudZCount').textContent = S.zombies.filter(function(z) { return !z.dead; }).length;
+  },
+
+  // ── SETTINGS ──
+  openSettings: function() {
+    OG.Audio.click();
+    this.showScreen('screen-settings');
+    this.syncSettings();
+  },
+
+  syncSettings: function() {
+    var S = OG.State;
+    ['easy', 'normal', 'hardcore'].forEach(function(d) {
+      document.getElementById('diff-' + d).classList.toggle('selected', S.difficulty === d);
+    });
+    var map = [['swHP', S.showHPText], ['swLand', S.landscapeMode], ['swPC', S.pcMode]];
+    map.forEach(function(m) {
+      var b = document.getElementById(m[0]);
+      b.textContent = m[1] ? 'ON' : 'OFF';
+      b.classList.toggle('on', m[1]);
+    });
+    document.body.classList.toggle('pc-mode', S.pcMode);
+    document.body.classList.toggle('landscape', S.landscapeMode);
+  },
+
+  setDifficulty: function(d) { OG.State.difficulty = d; OG.State.save(); OG.Audio.click(); this.syncSettings(); },
+  toggleOpt: function(key) {
+    OG.State[key] = !OG.State[key]; OG.State.save(); OG.Audio.click(); this.syncSettings();
+    if (OG.State.running) OG.Engine.layout();
+  },
+  resetSave: function() {
+    if (!confirm('Effacer toute ta progression ?')) return;
+    OG.State.resetSave(); this.toast('Sauvegarde réinitialisée.');
+  },
+
+  toast: function(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg; el.style.opacity = '1';
+    clearTimeout(this._toastTO);
+    this._toastTO = setTimeout(function() { el.style.opacity = '0'; }, 2000);
+  }
+};

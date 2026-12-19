@@ -3,291 +3,344 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PvZ: Overgrowth — FloraForge Edition v1.1</title>
+  <title>PvZ: Overgrowth — FloraForge Edition</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
 
-  <!-- MENU PRINCIPAL -->
-  <div id="menu">
-    <div class="sun-bg"></div>
-    <div class="grass-deco"></div>
-    <h1>PvZ: Overgrowth</h1>
-    <div class="subtitle">FLORAFORGE EDITION &bull; v1.1</div>
-    <button class="menu-btn btn-worlds" onclick="PVZ.UI.showChapterSelect()">Jouer</button>
-    <button class="menu-btn btn-almanac" onclick="PVZ.Almanac.show()">Almanac</button>
-    <button class="menu-btn btn-mods" onclick="PVZ.Mods.show()">Mods</button>
-    <button class="menu-btn btn-settings" onclick="PVZ.UI.showSettings()">Param&egrave;tres</button>
-    <button class="menu-btn btn-admin" onclick="PVZ.Admin.showCodeModal()">Admin</button>
-  </div>
+  <!-- ECRAN TITRE VIVANT -->
+  <section id="screen-menu" class="screen active">
+    <canvas id="menuBgCanvas"></canvas>
+    <div class="menu-shell">
+      <div class="brand-crest">
+        <div class="brand-eyebrow">TOWER DEFENSE &bull; FUSION</div>
+        <h1 class="brand-title">PvZ: Overgrowth</h1>
+        <div class="brand-sub">FLORAFORGE EDITION <span class="ver-pill">v1.0</span></div>
+      </div>
+      <nav class="menu-dock">
+        <button class="wood-btn primary" onclick="OG.UI.openChapters()">
+          <span class="btn-tag">PLAY</span>
+          <span class="btn-label">Aventure</span>
+        </button>
+        <div class="menu-row">
+          <button class="wood-btn violet" onclick="OG.Grimoire.open()">
+            <span class="btn-label">Grimoire</span>
+          </button>
+          <button class="wood-btn teal" onclick="OG.ModsAdmin.openMods()">
+            <span class="btn-label">Mods</span>
+          </button>
+        </div>
+        <div class="menu-row">
+          <button class="wood-btn amber" onclick="OG.UI.openSettings()">
+            <span class="btn-label">Param&egrave;tres</span>
+          </button>
+          <button class="wood-btn crimson" onclick="OG.ModsAdmin.openAdminCode()">
+            <span class="btn-label">Admin</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </section>
 
   <!-- SELECTION DE CHAPITRE -->
-  <div id="chapterSelect" class="screen-panel">
-    <h2>Choisir un Chapitre</h2>
-    <div class="sub-label">PVZ: OVERGROWTH &bull; FLORAFORGE EDITION</div>
-    <div class="chapter-grid" id="chapterGrid"></div>
-    <button class="back-btn" onclick="PVZ.UI.showMenu()">&larr; Menu</button>
-  </div>
+  <section id="screen-chapters" class="screen modal-bg">
+    <div class="stone-frame wide">
+      <header class="frame-head">
+        <div>
+          <div class="frame-kicker">CAMPAGNE</div>
+          <h2>Choisir un Chapitre</h2>
+        </div>
+        <button class="ghost-btn" onclick="OG.UI.openMenu()">&larr; Menu</button>
+      </header>
+      <div id="chapterList" class="card-stack"></div>
+    </div>
+  </section>
 
   <!-- SELECTION D'ACTE -->
-  <div id="actSelect" class="screen-panel">
-    <div id="actSelectBg"></div>
-    <div id="actSelectContent">
-      <h2 id="actSelectTitle">Chapitre 1</h2>
-      <div class="sub-label" id="actSelectSub">S&eacute;lectionnez un Acte</div>
-      <div class="act-grid" id="actGrid"></div>
-      <button class="back-btn" onclick="PVZ.UI.showChapterSelect()">&larr; Chapitres</button>
+  <section id="screen-acts" class="screen modal-bg">
+    <div class="stone-frame wide">
+      <header class="frame-head">
+        <div>
+          <div class="frame-kicker" id="actKicker">CHAPITRE 1</div>
+          <h2 id="actHeading">Le D&eacute;but</h2>
+        </div>
+        <button class="ghost-btn" onclick="OG.UI.openChapters()">&larr; Chapitres</button>
+      </header>
+      <div id="actList" class="card-stack"></div>
     </div>
-  </div>
+  </section>
 
   <!-- CARTE DU MONDE -->
-  <div id="worldMap">
+  <section id="screen-worldmap" class="screen">
     <canvas id="worldMapCanvas"></canvas>
-    <div id="worldMapHUD">
-      <button id="worldMapBackBtn" onclick="PVZ.WorldMap.hide()">&larr; Actes</button>
-      <span id="worldMapTitle">Les Plaines</span>
+    <div class="wm-topbar">
+      <button class="ghost-btn dark" onclick="OG.WorldMap.back()">&larr; Actes</button>
+      <div class="wm-title-pill" id="wmTitle">Acte 1 &mdash; Les Plaines</div>
     </div>
-    <div id="levelTooltip">
-      <h4 id="ttLvlName">Niveau 1</h4>
-      <p id="ttLvlDesc"></p>
-      <p id="ttLvlStats" class="tt-stats"></p>
-      <button class="lv-btn" onclick="PVZ.UI.startSelectedLevel()">&#9654; Jouer</button>
+    <div id="wmTooltip" class="wm-tooltip">
+      <div class="wm-tt-head">
+        <h3 id="wmTtName">Niveau 1</h3>
+        <span class="wm-tt-diff" id="wmTtDiff">x1.0</span>
+      </div>
+      <p id="wmTtDesc"></p>
+      <div class="wm-tt-meta" id="wmTtMeta"></div>
+      <button class="wood-btn primary small" onclick="OG.UI.openPickFromMap()">Pr&eacute;parer le Deck &rarr;</button>
     </div>
-  </div>
+  </section>
 
-  <!-- SELECTION DES PLANTES (PICK SCREEN) -->
-  <div id="plantPick">
-    <div id="ppPanel">
-      <div id="ppTitle">Choisissez vos Plantes</div>
-      <div id="ppDeckWrap">
-        <div id="ppDeckLabel">Votre s&eacute;lection (<span id="ppDeckCount">0</span>/<span id="ppDeckMax">6</span>)</div>
-        <div id="ppDeck"></div>
-      </div>
-      <div id="ppAvailLabel">Plantes disponibles</div>
-      <div id="ppAvail"></div>
-      <div id="ppZombieSection">
-        <div id="ppZombieLabel">Zombies pr&eacute;sents</div>
-        <div id="ppZombieList"></div>
-      </div>
-      <div class="pp-actions">
-        <button class="back-btn" style="margin:0;" onclick="PVZ.UI.cancelPickScreen()">&larr; Carte</button>
-        <button id="ppStartBtn" onclick="PVZ.UI.startGameFromPick()" disabled>&#9654; Let's Rock!</button>
-      </div>
-    </div>
-  </div>
+  <!-- PREPARATION DU DECK (PICK SCREEN) -->
+  <section id="screen-pick" class="screen modal-bg">
+    <div class="stone-frame pick-frame">
+      <header class="frame-head">
+        <div>
+          <div class="frame-kicker" id="pickLevelTag">NIVEAU 1</div>
+          <h2>Pr&eacute;pare ton Jardin</h2>
+        </div>
+        <button class="ghost-btn" onclick="OG.UI.backFromPick()">&larr; Carte</button>
+      </header>
 
-  <!-- ALMANAC -->
-  <div id="almanac" class="screen-panel">
-    <h2>Almanac</h2>
-    <div class="alm-tabs">
-      <button class="alm-tab active" id="alm-tab-plants" onclick="PVZ.Almanac.showTab('plants')">Plantes</button>
-      <button class="alm-tab" id="alm-tab-zombies" onclick="PVZ.Almanac.showTab('zombies')">Zombies</button>
+      <div class="pick-block">
+        <div class="block-label">Ton Deck (<span id="pickCount">0</span>/<span id="pickMax">6</span>)</div>
+        <div id="pickDeck" class="seed-tray-pick"></div>
+      </div>
+
+      <div class="pick-block">
+        <div class="block-label">Plantes d&eacute;bloqu&eacute;es</div>
+        <div id="pickAvail" class="seed-grid-pick"></div>
+      </div>
+
+      <div class="pick-block">
+        <div class="block-label">Menaces d&eacute;tect&eacute;es dans ce niveau</div>
+        <div id="pickZombies" class="threat-strip"></div>
+      </div>
+
+      <footer class="pick-footer">
+        <button id="btnStartBattle" class="wood-btn primary" onclick="OG.UI.launchBattle()" disabled>D&eacute;fendre le Jardin !</button>
+      </footer>
     </div>
-    <div class="alm-layout">
-      <div id="almGrid"></div>
-      <div id="almDetail">
-        <div id="almName"></div>
-        <div id="almType"></div>
-        <div class="alm-art-wrap"><canvas id="almArtCanvas" width="110" height="120"></canvas></div>
-        <div id="almDesc"></div>
-        <div class="alm-stats" id="almStats"></div>
-        <div id="almExtraBtns"></div>
+  </section>
+
+  <!-- GRIMOIRE FLORAFORGE (ALMANAC + ARBRE DE FUSION) -->
+  <section id="screen-grimoire" class="screen modal-bg">
+    <div class="grimoire-book">
+      <header class="frame-head">
+        <div>
+          <div class="frame-kicker">ENCYCLOP&Eacute;DIE</div>
+          <h2>Grimoire FloraForge</h2>
+        </div>
+        <div class="tab-pills">
+          <button class="tab-pill active" id="grimTabPlants" onclick="OG.Grimoire.setTab('plants')">Plantes</button>
+          <button class="tab-pill" id="grimTabZombies" onclick="OG.Grimoire.setTab('zombies')">Zombies</button>
+        </div>
+        <button class="ghost-btn" onclick="OG.Grimoire.close()">&larr; Menu</button>
+      </header>
+      <div class="grimoire-pages">
+        <div class="page-left" id="grimGrid"></div>
+        <div class="page-right" id="grimDetail">
+          <div class="grim-empty">S&eacute;lectionne une entr&eacute;e pour ouvrir sa fiche et ses recettes de fusion.</div>
+        </div>
       </div>
     </div>
-    <button class="back-btn" onclick="PVZ.Almanac.hide()">&larr; Retour</button>
-  </div>
-
-  <!-- PANNEAU EVOLUTIONS / AMELIORATIONS -->
-  <div id="evoPanel" class="screen-panel">
-    <h2 id="evoPanelTitle">&Eacute;volutions</h2>
-    <div class="sub-label" id="evoPanelSub"></div>
-    <div id="evoGrid"></div>
-    <button class="back-btn" onclick="PVZ.Almanac.hideEvoPanel()">&larr; Retour</button>
-  </div>
+  </section>
 
   <!-- GESTIONNAIRE DE MODS -->
-  <div id="modsBrowser" class="screen-panel">
-    <h2 style="color:#cc88ff;">Gestionnaire de Mods</h2>
-    <div class="mods-tabs">
-      <button class="mods-tab active" id="mods-tab-browse" onclick="PVZ.Mods.showTab('browse')">Parcourir</button>
-      <button class="mods-tab" id="mods-tab-installed" onclick="PVZ.Mods.showTab('installed')">Install&eacute;s</button>
+  <section id="screen-mods" class="screen modal-bg">
+    <div class="stone-frame wide">
+      <header class="frame-head">
+        <div>
+          <div class="frame-kicker">EXTENSIONS</div>
+          <h2>Gestionnaire de Mods</h2>
+        </div>
+        <div class="tab-pills">
+          <button class="tab-pill active" id="modTabBrowse" onclick="OG.ModsAdmin.setModTab('browse')">Parcourir</button>
+          <button class="tab-pill" id="modTabInstalled" onclick="OG.ModsAdmin.setModTab('installed')">Install&eacute;s</button>
+        </div>
+        <button class="ghost-btn" onclick="OG.UI.openMenu()">&larr; Menu</button>
+      </header>
+      <div id="modsList" class="card-stack"></div>
     </div>
-    <div id="modsContent" class="mods-content"></div>
-    <button class="back-btn" onclick="PVZ.Mods.hide()">&larr; Menu</button>
-  </div>
+  </section>
 
   <!-- PARAMETRES -->
-  <div id="settings" class="screen-panel">
-    <h2>Param&egrave;tres</h2>
-    <div class="settings-box">
-      <div class="settings-section">
+  <section id="screen-settings" class="screen modal-bg">
+    <div class="stone-frame">
+      <header class="frame-head">
+        <div>
+          <div class="frame-kicker">CONFIGURATION</div>
+          <h2>Param&egrave;tres</h2>
+        </div>
+        <button class="ghost-btn" onclick="OG.UI.openMenu()">&larr; Menu</button>
+      </header>
+
+      <div class="set-section">
         <h3>Difficult&eacute;</h3>
-        <div class="diff-row">
-          <div class="diff-card" id="diff-easy" onclick="PVZ.UI.setDiff('easy')">
-            <div class="diff-name">Facile</div>
-            <ul class="diff-desc">
-              <li>Zombies lents (-50%)</li>
-              <li>+30% soleil</li>
-              <li>-10% d&eacute;g&acirc;ts</li>
-            </ul>
+        <div class="diff-grid">
+          <div class="diff-tile" id="diff-easy" onclick="OG.UI.setDifficulty('easy')">
+            <strong>Facile</strong>
+            <span>Zombies -45% vit. &bull; +30% soleil</span>
           </div>
-          <div class="diff-card selected" id="diff-normal" onclick="PVZ.UI.setDiff('normal')">
-            <div class="diff-name">Normal</div>
-            <ul class="diff-desc">
-              <li>Vitesse standard</li>
-              <li>Soleil standard</li>
-              <li>D&eacute;g&acirc;ts standards</li>
-            </ul>
-            <div class="diff-badge">D&eacute;faut</div>
+          <div class="diff-tile selected" id="diff-normal" onclick="OG.UI.setDifficulty('normal')">
+            <strong>Normal</strong>
+            <span>&Eacute;quilibr&eacute; &bull; Classique</span>
           </div>
-          <div class="diff-card" id="diff-hardcore" onclick="PVZ.UI.setDiff('hardcore')">
-            <div class="diff-name">HardCore</div>
-            <ul class="diff-desc">
-              <li>80% H&acirc;te</li>
-              <li>+35% vitesse</li>
-              <li>Aura rouge</li>
-            </ul>
+          <div class="diff-tile" id="diff-hardcore" onclick="OG.UI.setDifficulty('hardcore')">
+            <strong>HardCore</strong>
+            <span>80% H&acirc;te (+35% vit.)</span>
           </div>
-        </div>
-        <div class="diff-preview" id="diffPreview">Mode Normal &mdash; difficult&eacute; &eacute;quilibr&eacute;e.</div>
-      </div>
-
-      <div class="settings-section">
-        <h3>Affichage</h3>
-        <div class="toggle-row">
-          <span class="toggle-label">Texte HP sur les barres de vie</span>
-          <button class="toggle-btn" id="hpTextToggle" onclick="PVZ.UI.toggleHPText()">OFF</button>
-        </div>
-        <div class="toggle-row">
-          <span class="toggle-label">Mode Paysage (HUD lat&eacute;ral)</span>
-          <button class="toggle-btn" id="landscapeToggle" onclick="PVZ.UI.toggleLandscape()">OFF</button>
-        </div>
-        <div class="toggle-row">
-          <span class="toggle-label">Mode PC (Interface agrandie)</span>
-          <button class="toggle-btn" id="pcModeToggle" onclick="PVZ.UI.togglePCMode()">OFF</button>
         </div>
       </div>
 
-      <div class="settings-section">
-        <h3>Sauvegarde locale</h3>
-        <div class="toggle-row">
-          <span class="toggle-label">R&eacute;initialiser la progression</span>
-          <button class="toggle-btn danger-btn" onclick="PVZ.UI.resetSave()">R&eacute;initialiser</button>
+      <div class="set-section">
+        <h3>Affichage &amp; Ergonomie</h3>
+        <div class="set-row">
+          <span>Afficher les chiffres HP sur les barres</span>
+          <button class="switch-btn" id="swHP" onclick="OG.UI.toggleOpt('showHPText')">OFF</button>
+        </div>
+        <div class="set-row">
+          <span>Mode Paysage (HUD lat&eacute;ral)</span>
+          <button class="switch-btn" id="swLand" onclick="OG.UI.toggleOpt('landscapeMode')">OFF</button>
+        </div>
+        <div class="set-row">
+          <span>Mode PC (Interface agrandie)</span>
+          <button class="switch-btn" id="swPC" onclick="OG.UI.toggleOpt('pcMode')">OFF</button>
+        </div>
+      </div>
+
+      <div class="set-section">
+        <h3>Donn&eacute;es locales</h3>
+        <div class="set-row">
+          <span>Effacer la progression sauvegard&eacute;e</span>
+          <button class="switch-btn danger" onclick="OG.UI.resetSave()">R&eacute;initialiser</button>
         </div>
       </div>
     </div>
-    <button class="back-btn" onclick="PVZ.UI.showMenu()">&larr; Retour</button>
-  </div>
+  </section>
 
-  <!-- CODE ADMIN MODAL -->
-  <div id="codeModal">
-    <h2>Code Requis</h2>
-    <input id="codeInput" type="password" placeholder="Entrez le code..." maxlength="20" onkeydown="if(event.key==='Enter')PVZ.Admin.checkCode()">
-    <div id="codeError"></div>
-    <div class="code-btns">
-      <button class="admin-btn green" onclick="PVZ.Admin.checkCode()">Valider</button>
-      <button class="admin-btn" onclick="PVZ.Admin.hideCodeModal()">Annuler</button>
+  <!-- ECRAN DE JEU -->
+  <section id="screen-game" class="screen">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD SUPERIEUR (PLATEAU BOIS) -->
+    <div id="hudTop" class="hud-tray">
+      <div class="sun-bank">
+        <canvas id="hudSunIcon" width="28" height="28"></canvas>
+        <span id="hudSunVal">150</span>
+      </div>
+      <div id="hudDeck" class="hud-deck"></div>
+      <div id="hudItemSlot" class="item-slot empty" onclick="OG.Engine.clearHeldItem()" title="Objet tenu (cliquer pour rel&acirc;cher)">
+        <canvas id="hudItemCanvas" width="34" height="34"></canvas>
+        <span id="hudItemLabel">Vide</span>
+      </div>
+      <div class="hud-controls">
+        <button id="btnSpeed" class="hud-icon-btn" onclick="OG.Engine.toggleSpeed()">1x</button>
+        <button class="hud-icon-btn danger" onclick="OG.Engine.exitToMenu()">&#10005;</button>
+      </div>
+    </div>
+
+    <!-- HUD INFERIEUR -->
+    <div id="hudBottom" class="hud-footer">
+      <div class="wave-box">
+        <span id="hudWaveText">Pr&eacute;paration...</span>
+        <div class="wave-bar">
+          <div id="hudWaveFill"></div>
+          <div id="hudWaveFlags"></div>
+        </div>
+      </div>
+      <div class="zcount-pill">Zombies : <strong id="hudZCount">0</strong></div>
+      <button id="btnShovel" class="shovel-slot" onclick="OG.Engine.toggleShovel()" title="Pelle (retirer une plante)">
+        <canvas id="shovelCanvas" width="38" height="38"></canvas>
+      </button>
+    </div>
+
+    <!-- OVERLAY FIN DE PARTIE -->
+    <div id="battleOverlay" class="battle-overlay">
+      <div class="result-card">
+        <div class="result-kicker" id="resKicker">R&Eacute;SULTAT</div>
+        <h2 id="resTitle">VICTOIRE !</h2>
+        <p id="resSub"></p>
+        <div class="result-actions">
+          <button class="wood-btn primary" id="resBtnPrimary">Continuer</button>
+          <button class="wood-btn amber" id="resBtnSecondary">Rejouer</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL CODE ADMIN -->
+  <div id="adminCodeModal" class="overlay-modal">
+    <div class="stone-frame narrow">
+      <h2>Acc&egrave;s Admin</h2>
+      <input id="adminCodeInput" class="text-input" type="password" placeholder="Code secret..." maxlength="24" onkeydown="if(event.key==='Enter')OG.ModsAdmin.submitCode()">
+      <div id="adminCodeErr" class="err-msg"></div>
+      <div class="menu-row">
+        <button class="wood-btn primary small" onclick="OG.ModsAdmin.submitCode()">Valider</button>
+        <button class="ghost-btn" onclick="OG.ModsAdmin.closeAdminCode()">Annuler</button>
+      </div>
     </div>
   </div>
 
   <!-- PANNEAU ADMIN -->
-  <div id="adminPanel">
-    <h2>PANNEAU ADMIN</h2>
-    <div class="admin-sub">ACC&Egrave;S RESTREINT</div>
-    <div class="admin-grid">
-      <div class="admin-opt green" onclick="PVZ.Admin.giveAllPlants()">
-        <strong>Plantes</strong>
-        <span class="admin-opt-label">D&eacute;bloquer toutes les plantes</span>
-      </div>
-      <div class="admin-opt blue" onclick="PVZ.Admin.unlockAllLevels()">
-        <strong>Niveaux</strong>
-        <span class="admin-opt-label">D&eacute;bloquer tous les niveaux + Acte 2</span>
-      </div>
-      <div class="admin-opt gold" onclick="PVZ.Admin.unlockModMenu()">
-        <strong>Mod Menu</strong>
-        <span class="admin-opt-label">Activer le Mod Menu en jeu</span>
+  <div id="adminPanelModal" class="overlay-modal">
+    <div class="stone-frame">
+      <header class="frame-head">
+        <div>
+          <div class="frame-kicker">OUTILS DEV</div>
+          <h2>Panneau Admin</h2>
+        </div>
+        <button class="ghost-btn" onclick="OG.ModsAdmin.closeAdminPanel()">Fermer</button>
+      </header>
+      <div class="admin-actions">
+        <button class="wood-btn primary small" onclick="OG.ModsAdmin.unlockAllPlants()">D&eacute;bloquer toutes les Plantes</button>
+        <button class="wood-btn teal small" onclick="OG.ModsAdmin.unlockAllLevels()">D&eacute;bloquer Niveaux + Acte 2</button>
+        <button class="wood-btn amber small" onclick="OG.ModsAdmin.enableModMenu()">Activer le Mod Menu en jeu</button>
       </div>
     </div>
-    <button id="adminClose" onclick="PVZ.Admin.hideAdmin()">Fermer</button>
   </div>
 
-  <!-- MOD MENU EN JEU -->
-  <div id="modMenu">
-    <div id="modHandle">
+  <!-- MOD MENU FLOTTANT -->
+  <div id="modMenu" class="mod-drawer">
+    <div id="modHandle" class="mod-drawer-head">
       <span>MOD MENU</span>
-      <button id="modClose" onclick="PVZ.Admin.toggleModCollapse()" title="R&eacute;duire/Agrandir">&minus;</button>
+      <button id="modCollapseBtn" onclick="OG.ModsAdmin.toggleCollapse()">&minus;</button>
     </div>
-    <div id="modBodyWrap">
-      <div class="mod-body">
-        <div class="mod-section">
-          <div class="mod-section-title">Jeu</div>
-          <button class="mod-btn" onclick="PVZ.Admin.modGiveSun()">+10 000 Soleil</button>
-          <button class="mod-btn freeze-btn" id="modBtnFreeze" onclick="PVZ.Admin.modToggleFreeze()">Stopper le temps</button>
-          <button class="mod-btn" id="modBtnCool" onclick="PVZ.Admin.modToggleNoCool()">Cooldown &times;0</button>
-          <button class="mod-btn" onclick="PVZ.Admin.modDropItem('bucket')">Faire tomber un Seau</button>
-          <button class="mod-btn" onclick="PVZ.Admin.modDropItem('helmet')">Faire tomber un Casque</button>
-          <button class="mod-btn frag-btn" onclick="PVZ.Admin.modDropItem('pea_fragment')">Faire tomber un Fragment Pois</button>
-          <button class="mod-btn" onclick="PVZ.Admin.modKillAll()">&Eacute;liminer tous les zombies</button>
-          <button class="mod-btn" onclick="PVZ.Admin.modInstantWin()">Victoire instantan&eacute;e</button>
-        </div>
-        <div class="mod-section">
-          <div class="mod-section-title">Spawn Zombies</div>
-          <div class="mod-zombie-grid" id="modZombieGrid"></div>
-        </div>
+    <div id="modDrawerBody" class="mod-drawer-body">
+      <div class="mod-group-title">Actions</div>
+      <div class="mod-btn-grid">
+        <button class="mini-btn" onclick="OG.ModsAdmin.giveSun()">+10 000 Soleil</button>
+        <button class="mini-btn" id="mmFreeze" onclick="OG.ModsAdmin.toggleFreeze()">Freeze Temps</button>
+        <button class="mini-btn" id="mmCool" onclick="OG.ModsAdmin.toggleNoCool()">Cooldown x0</button>
+        <button class="mini-btn" onclick="OG.ModsAdmin.dropItem('bucket')">Drop Seau</button>
+        <button class="mini-btn" onclick="OG.ModsAdmin.dropItem('helmet')">Drop Casque</button>
+        <button class="mini-btn violet" onclick="OG.ModsAdmin.dropItem('pea_fragment')">Drop Frag. Pois</button>
+        <button class="mini-btn danger" onclick="OG.ModsAdmin.killAll()">Tuer Zombies</button>
+        <button class="mini-btn" onclick="OG.ModsAdmin.instantWin()">Win Instant</button>
       </div>
+      <div class="mod-group-title">Spawn Zombies</div>
+      <div id="mmZombieGrid" class="mm-zgrid"></div>
     </div>
   </div>
 
-  <!-- ECRAN DE JEU -->
-  <div id="game">
-    <canvas id="gameCanvas"></canvas>
-    <div id="hud">
-      <div id="sunCount"><span class="sun-dot"></span><span id="sunVal">150</span></div>
-      <div id="hudCards"></div>
-      <button id="backMenu" onclick="PVZ.Engine.exitToMenu()">&#10005;</button>
-    </div>
-    <div id="hudBottom">
-      <div id="waveProgressWrap">
-        <span id="waveProgressLabel">Zombies</span>
-        <div id="waveProgress"><div id="waveProgressFill"></div></div>
-      </div>
-      <div id="waveGauge">
-        <div id="waveGaugeFill"></div>
-        <div id="waveLabel">Pr&eacute;paration...</div>
-      </div>
-      <canvas id="shovelBtn" width="42" height="42" onclick="PVZ.Engine.toggleShovel()" title="Pelle"></canvas>
-    </div>
-    <div id="heldBadge"></div>
-    <div id="overlay">
-      <div id="overlayTitle"></div>
-      <div class="overlay-btns">
-        <button id="overlayBtn"></button>
-        <button id="overlayBtn2"></button>
-      </div>
-    </div>
-  </div>
-
-  <div id="notif"></div>
-  <div id="almTooltipDiv" class="alm-tooltip"></div>
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast"></div>
 
 </div>
 
-<!-- SCRIPTS MODULAIRES -->
-<script src="plants.js"></script>
-<script src="zombies.js"></script>
-<script src="levels.js"></script>
-<script src="state.js"></script>
-<script src="audio.js"></script>
-<script src="sprites-plants.js"></script>
-<script src="sprites-zombies.js"></script>
-<script src="renderer.js"></script>
-<script src="worldmap.js"></script>
-<script src="engine.js"></script>
-<script src="almanac.js"></script>
-<script src="mods.js"></script>
-<script src="admin.js"></script>
-<script src="menus.js"></script>
+<!-- SCRIPTS A PLAT (ZERO SOUS-DOSSIERS) -->
+<script src="data-plants.js"></script>
+<script src="data-zombies.js"></script>
+<script src="data-levels.js"></script>
+<script src="core-state.js"></script>
+<script src="core-audio.js"></script>
+<script src="art-plants.js"></script>
+<script src="art-zombies.js"></script>
+<script src="art-scene.js"></script>
+<script src="ui-titlebg.js"></script>
+<script src="ui-worldmap.js"></script>
+<script src="ui-grimoire.js"></script>
+<script src="ui-mods-admin.js"></script>
+<script src="ui-screens.js"></script>
+<script src="core-engine.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

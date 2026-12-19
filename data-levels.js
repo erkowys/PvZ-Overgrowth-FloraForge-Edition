@@ -1,0 +1,76 @@
+'use strict';
+window.OG = window.OG || {};
+
+OG.Levels = {
+  CHAPTERS: [
+    {
+      id: 0, title: 'Le Début', locked: false,
+      desc: 'Défends ton jardin à travers Les Plaines puis aventure-toi dans La Forêt Nocturne.',
+      acts: [
+        { id: 'plains',      title: 'Les Plaines',       locked: false, desc: '10 niveaux en plein jour + Boss Gargantuar.' },
+        { id: 'dark_forest', title: 'La Forêt Nocturne', locked: true,  desc: 'Champignons gratuits et zombies Sonnambuls.' },
+        { id: 'lake',        title: 'Le Lac',            locked: true,  desc: 'Bientôt disponible' },
+        { id: 'roof',        title: 'Le Toit',           locked: true,  desc: 'Bientôt disponible' }
+      ]
+    },
+    { id: 1, title: 'Le Voyage Temporel',     locked: true, desc: 'Une faille temporelle libère des zombies venus d\'autres époques.', acts: [] },
+    { id: 2, title: 'Le Monde des Plantes',   locked: true, desc: 'Explore le royaume végétal originel.', acts: [] },
+    { id: 3, title: 'Le Monde des Fusions !', locked: true, desc: 'L\'arène ultime des hybrides FloraForge.', acts: [] }
+  ],
+
+  NODES: {
+    plains: [
+      { x: .10, y: .74 }, { x: .22, y: .62 }, { x: .18, y: .44 }, { x: .32, y: .34 }, { x: .45, y: .45 },
+      { x: .56, y: .30 }, { x: .67, y: .44 }, { x: .74, y: .62 }, { x: .83, y: .46 }, { x: .90, y: .28 }
+    ],
+    dark_forest: [
+      { x: .12, y: .76 }, { x: .26, y: .64 }, { x: .38, y: .52 }, { x: .30, y: .36 }, { x: .46, y: .30 },
+      { x: .60, y: .42 }, { x: .54, y: .60 }, { x: .70, y: .66 }, { x: .82, y: .48 }, { x: .90, y: .30 }
+    ]
+  },
+
+  CONFIG: [
+    { id: 1,  act: 'plains', name: 'Niveau 1',  waves: 2,  spawnMs: 8200, diffMult: 0.68, sun: 150, desc: 'Premiers zombies. Teste la fusion 2x Lancepois !', unlocks: 'cherry_bomb' },
+    { id: 2,  act: 'plains', name: 'Niveau 2',  waves: 3,  spawnMs: 7400, diffMult: 0.80, sun: 150, desc: 'Le Zombie Vague booste ses alliés.', unlocks: 'strawberry' },
+    { id: 3,  act: 'plains', name: 'Niveau 3',  waves: 3,  spawnMs: 6800, diffMult: 0.92, sun: 150, desc: 'Cônes et premier Fat Zombie.', unlocks: null },
+    { id: 4,  act: 'plains', name: 'Niveau 4',  waves: 4,  spawnMs: 6200, diffMult: 1.04, sun: 150, desc: 'Les Seaux tombent au sol : fais évoluer tes plantes !', unlocks: 'wallnut' },
+    { id: 5,  act: 'plains', name: 'Niveau 5',  waves: 5,  spawnMs: 5600, diffMult: 1.15, sun: 150, desc: 'Apparition du Zombie Sorcier.', unlocks: 'chomper' },
+    { id: 6,  act: 'plains', name: 'Niveau 6',  waves: 5,  spawnMs: 5200, diffMult: 1.28, sun: 150, desc: 'Attention à la charge du Zombie Rugby.', unlocks: null },
+    { id: 7,  act: 'plains', name: 'Niveau 7',  waves: 6,  spawnMs: 4800, diffMult: 1.40, sun: 150, desc: 'Le Vieux Zombie débarque avec son journal.', unlocks: 'eggplant' },
+    { id: 8,  act: 'plains', name: 'Niveau 8',  waves: 6,  spawnMs: 4500, diffMult: 1.54, sun: 150, desc: 'Assaut blindé et rapide.', unlocks: null },
+    { id: 9,  act: 'plains', name: 'Niveau 9',  waves: 7,  spawnMs: 4200, diffMult: 1.68, sun: 150, desc: 'Dernier rempart avant le boss des Plaines.', unlocks: null },
+    { id: 10, act: 'plains', name: 'Niveau 10', waves: 10, spawnMs: 3600, diffMult: 1.90, sun: 200, desc: 'Le Boss Gargantuar t\'attend à la fin.', unlocks: 'puf_shroom', hasBoss: true },
+    { id: 11, act: 'dark_forest', name: 'Forêt 1', waves: 3, spawnMs: 8000, diffMult: 0.74, sun: 150, isNight: true, desc: 'Nuit tombée : ne réveille pas les Sonnambuls trop tôt.', unlocks: 'sun_shroom' },
+    { id: 12, act: 'dark_forest', name: 'Forêt 2', waves: 3, spawnMs: 7200, diffMult: 0.88, sun: 150, isNight: true, desc: 'Les champignons illuminent la clairière.', unlocks: null }
+  ],
+
+  WAVES: {
+    1: [ [{ type: 'basic', n: 2 }], [{ type: 'basic', n: 4 }] ],
+    2: [ [{ type: 'basic', n: 3 }], [{ type: 'basic', n: 4 }, { type: 'cone_zombie', n: 1 }], [{ type: 'basic', n: 4 }, { type: 'cone_zombie', n: 1 }, { type: 'wave_zombie', n: 1 }] ],
+    3: [ [{ type: 'basic', n: 3 }], [{ type: 'basic', n: 4 }, { type: 'cone_zombie', n: 1 }], [{ type: 'basic', n: 5 }, { type: 'cone_zombie', n: 2 }, { type: 'wave_zombie', n: 1 }, { type: 'fat_zombie', n: 1 }] ],
+    4: [ [{ type: 'basic', n: 3 }], [{ type: 'basic', n: 4 }, { type: 'cone_zombie', n: 1 }, { type: 'bucket_zombie', n: 1 }], [{ type: 'basic', n: 5 }, { type: 'cone_zombie', n: 2 }, { type: 'bucket_zombie', n: 1 }], [{ type: 'basic', n: 7 }, { type: 'cone_zombie', n: 3 }, { type: 'wave_zombie', n: 1 }, { type: 'bucket_zombie', n: 2 }, { type: 'fat_zombie', n: 1 }] ],
+    5: [ [{ type: 'basic', n: 4 }, { type: 'cone_zombie', n: 1 }], [{ type: 'basic', n: 5 }, { type: 'cone_zombie', n: 2 }, { type: 'bucket_zombie', n: 1 }], [{ type: 'basic', n: 6 }, { type: 'cone_zombie', n: 2 }, { type: 'fat_zombie', n: 1 }], [{ type: 'basic', n: 7 }, { type: 'cone_zombie', n: 3 }, { type: 'bucket_zombie', n: 2 }], [{ type: 'basic', n: 8 }, { type: 'cone_zombie', n: 3 }, { type: 'wave_zombie', n: 2 }, { type: 'bucket_zombie', n: 2 }, { type: 'sorcier_zombie', n: 1 }] ],
+    6: [ [{ type: 'basic', n: 4 }, { type: 'cone_zombie', n: 2 }], [{ type: 'basic', n: 5 }, { type: 'cone_zombie', n: 2 }, { type: 'wave_zombie', n: 1 }], [{ type: 'basic', n: 6 }, { type: 'cone_zombie', n: 3 }, { type: 'bucket_zombie', n: 1 }], [{ type: 'basic', n: 7 }, { type: 'cone_zombie', n: 3 }, { type: 'bucket_zombie', n: 2 }], [{ type: 'basic', n: 8 }, { type: 'cone_zombie', n: 4 }, { type: 'bucket_zombie', n: 2 }, { type: 'rugby_zombie', n: 1 }, { type: 'sorcier_zombie', n: 1 }] ],
+    7: [ [{ type: 'basic', n: 5 }, { type: 'cone_zombie', n: 2 }], [{ type: 'basic', n: 6 }, { type: 'cone_zombie', n: 2 }, { type: 'wave_zombie', n: 1 }], [{ type: 'basic', n: 7 }, { type: 'cone_zombie', n: 3 }, { type: 'bucket_zombie', n: 1 }], [{ type: 'basic', n: 8 }, { type: 'cone_zombie', n: 3 }, { type: 'bucket_zombie', n: 2 }], [{ type: 'basic', n: 9 }, { type: 'cone_zombie', n: 4 }, { type: 'fat_zombie', n: 2 }], [{ type: 'basic', n: 9 }, { type: 'cone_zombie', n: 4 }, { type: 'bucket_zombie', n: 3 }, { type: 'rugby_zombie', n: 2 }, { type: 'sorcier_zombie', n: 1 }, { type: 'vieux_zombie', n: 1 }] ],
+    8: [ [{ type: 'basic', n: 5 }, { type: 'cone_zombie', n: 2 }, { type: 'wave_zombie', n: 1 }], [{ type: 'basic', n: 7 }, { type: 'cone_zombie', n: 3 }, { type: 'bucket_zombie', n: 1 }], [{ type: 'basic', n: 8 }, { type: 'cone_zombie', n: 3 }, { type: 'bucket_zombie', n: 2 }], [{ type: 'basic', n: 9 }, { type: 'cone_zombie', n: 4 }, { type: 'fat_zombie', n: 2 }], [{ type: 'basic', n: 10 }, { type: 'cone_zombie', n: 4 }, { type: 'bucket_zombie', n: 3 }], [{ type: 'basic', n: 10 }, { type: 'cone_zombie', n: 5 }, { type: 'bucket_zombie', n: 3 }, { type: 'rugby_zombie', n: 2 }, { type: 'sorcier_zombie', n: 2 }, { type: 'vieux_zombie', n: 1 }] ],
+    9: [ [{ type: 'basic', n: 6 }, { type: 'cone_zombie', n: 2 }], [{ type: 'basic', n: 7 }, { type: 'cone_zombie', n: 3 }, { type: 'fat_zombie', n: 1 }], [{ type: 'basic', n: 8 }, { type: 'cone_zombie', n: 3 }, { type: 'bucket_zombie', n: 2 }], [{ type: 'basic', n: 9 }, { type: 'cone_zombie', n: 4 }, { type: 'bucket_zombie', n: 2 }], [{ type: 'basic', n: 10 }, { type: 'cone_zombie', n: 4 }, { type: 'bucket_zombie', n: 3 }], [{ type: 'basic', n: 11 }, { type: 'cone_zombie', n: 5 }, { type: 'bucket_zombie', n: 3 }], [{ type: 'basic', n: 11 }, { type: 'cone_zombie', n: 5 }, { type: 'bucket_zombie', n: 4 }, { type: 'rugby_zombie', n: 3 }, { type: 'sorcier_zombie', n: 2 }, { type: 'vieux_zombie', n: 2 }] ],
+    10: [
+      [{ type: 'basic', n: 4 }, { type: 'cone_zombie', n: 2 }],
+      [{ type: 'basic', n: 5 }, { type: 'cone_zombie', n: 3 }, { type: 'bucket_zombie', n: 2 }],
+      [{ type: 'basic', n: 8 }, { type: 'cone_zombie', n: 4 }, { type: 'bucket_zombie', n: 2 }],
+      [{ type: 'cone_zombie', n: 6 }, { type: 'bucket_zombie', n: 3 }, { type: 'sorcier_zombie', n: 1 }, { type: 'vieux_zombie', n: 2 }],
+      [{ type: 'cone_zombie', n: 7 }, { type: 'healer_zombie', n: 2 }, { type: 'fat_zombie', n: 3 }],
+      [{ type: 'rugby_zombie', n: 3 }, { type: 'healer_zombie', n: 1 }, { type: 'basic', n: 10 }],
+      [{ type: 'vieux_zombie', n: 5 }, { type: 'healer_zombie', n: 2 }, { type: 'sorcier_zombie', n: 2 }],
+      [{ type: 'wave_zombie', n: 4 }, { type: 'basic', n: 12 }],
+      [{ type: 'bucket_zombie', n: 6 }, { type: 'vieux_zombie', n: 5 }],
+      [{ type: 'basic', n: 10 }, { type: 'cone_zombie', n: 6 }, { type: 'bucket_zombie', n: 4 }, { type: 'rugby_zombie', n: 2 }, { type: 'fat_zombie', n: 3 }, { type: 'healer_zombie', n: 2 }, { type: 'sorcier_zombie', n: 2 }, { type: 'vieux_zombie', n: 3 }]
+    ],
+    11: [ [{ type: 'basic', n: 2 }], [{ type: 'basic', n: 3 }, { type: 'cone_zombie', n: 1 }], [{ type: 'wave_zombie', n: 1 }, { type: 'sonnambul', n: 1 }, { type: 'cone_zombie', n: 1 }] ],
+    12: [ [{ type: 'basic', n: 3 }, { type: 'sonnambul', n: 1 }], [{ type: 'basic', n: 4 }, { type: 'cone_zombie', n: 2 }, { type: 'sonnambul', n: 1 }], [{ type: 'basic', n: 5 }, { type: 'cone_zombie', n: 2 }, { type: 'sonnambul', n: 2 }, { type: 'wave_zombie', n: 1 }] ]
+  },
+
+  get: function(id) {
+    return this.CONFIG.find(function(c) { return c.id === id; }) || this.CONFIG[0];
+  }
+};
