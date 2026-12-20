@@ -182,6 +182,16 @@ OG.UI = {
   },
 
   clearDeck: function() { OG.State.deck = []; OG.Audio.click(); this._renderPick(); },
+  autoFillDeck: function() {
+    var S = OG.State;
+    var pref = ['sunflower', 'sun_shroom', 'peashooter', 'strawberry', 'wallnut', 'puf_shroom', 'chomper', 'eggplant', 'cherry_bomb'];
+    pref.forEach(function(pid) {
+      if (S.deck.length < S.MAX_DECK && S.unlockedPlants.indexOf(pid) >= 0 && S.deck.indexOf(pid) < 0) {
+        S.deck.push(pid);
+      }
+    });
+    OG.Audio.click(); this._renderPick();
+  },
   launchBattle: function() { if (OG.State.deck.length) { OG.State.lastDeck = OG.State.deck.slice(); OG.State.save(); OG.Engine.start(); } },
 
   buildHud: function() {
@@ -198,6 +208,7 @@ OG.UI = {
       c.insertAdjacentHTML('beforeend',
         '<span class="hud-card-key">' + (idx + 1) + '</span>' +
         '<span class="hud-card-cost">' + pd.cost + '</span>' +
+        '<span class="hud-card-miss" id="hmiss-' + pid + '"></span>' +
         '<div class="hud-card-cd" id="hcd-' + pid + '"></div>');
       c.onclick = function() { OG.Engine.selectPlant(pid); };
       deck.appendChild(c);
@@ -240,7 +251,10 @@ OG.UI = {
       var pd = OG.Plants.DATA[pid];
       var cd = S.cooldowns[pid] || 0, max = pd.cooldown || 1;
       card.classList.toggle('cooling', cd > 0);
-      card.classList.toggle('unaffordable', S.sun < pd.cost);
+      var unaff = S.sun < pd.cost;
+      card.classList.toggle('unaffordable', unaff);
+      var ms = document.getElementById('hmiss-' + pid);
+      if (ms) ms.textContent = unaff ? ('-' + (pd.cost - S.sun)) : '';
       ov.style.height = cd > 0 ? Math.min(100, cd / max * 100) + '%' : '0%';
     });
     document.getElementById('hudWaveFill').style.width = Math.round(S.gaugeProgress * 100) + '%';
@@ -252,6 +266,37 @@ OG.UI = {
     document.getElementById('hudZCount').textContent = S.zombies.filter(function(z) { return !z.dead; }).length;
     var cw = document.getElementById('btnCallWave');
     if (cw) cw.style.display = (S.waveState === 'frozen' || S.waveState === 'cooldown') ? 'inline-flex' : 'none';
+    var sr = document.getElementById('hudSunRate');
+    if (sr) {
+      sr.style.display = S.showSunRate ? 'inline-block' : 'none';
+      if (S.showSunRate) {
+        var mins = Math.max(0.15, (S.matchStats.timeSec || 1) / 60);
+        sr.textContent = Math.round((S.matchStats.sunEarned || 0) / mins) + '/m';
+      }
+    }
+  },
+
+  showWavePreview: function(show) {
+    var tip = document.getElementById('wavePreviewTip');
+    if (!tip) return;
+    if (!show) { tip.style.display = 'none'; return; }
+    var S = OG.State;
+    if (S.endlessMode) {
+      tip.innerHTML = '<b>Next Endless Wave (' + (S.wave + 1) + ') :</b> Vague aléatoire renforcée' + (((S.wave + 1) % 5 === 0) ? ' + <b>Gargantuar Boss !</b>' : '');
+      tip.style.display = 'block'; return;
+    }
+    var plan = OG.Levels.WAVES[S.levelId];
+    var nextIdx = S.waveState === 'frozen' ? 0 : S.wave;
+    if (!plan || !plan[nextIdx]) {
+      tip.innerHTML = OG.Levels.get(S.levelId).hasBoss ? '<b>Boss Final :</b> Gargantuar !' : '<b>Dernière vague en cours !</b>';
+      tip.style.display = 'block'; return;
+    }
+    var items = plan[nextIdx].map(function(e) {
+      var d = OG.Zombies.DATA[e.type];
+      return e.n + '× ' + (d ? d.name : e.type);
+    }).join(' • ');
+    tip.innerHTML = '<b>Vague ' + (nextIdx + 1) + ' :</b> ' + items;
+    tip.style.display = 'block';
   },
 
   openSettings: function() {
@@ -283,7 +328,7 @@ OG.UI = {
     ['easy', 'normal', 'hardcore'].forEach(function(d) {
       document.getElementById('diff-' + d).classList.toggle('selected', S.difficulty === d);
     });
-    [['swHP', S.showHPText], ['swLand', S.landscapeMode], ['swHoverSun', S.hoverSunCollect]].forEach(function(m) {
+    [['swHP', S.showHPText], ['swLand', S.landscapeMode], ['swHoverSun', S.hoverSunCollect], ['swAutoSun', S.autoCollectSun], ['swSunRate', S.showSunRate]].forEach(function(m) {
       var b = document.getElementById(m[0]);
       b.textContent = m[1] ? 'ON' : 'OFF';
       b.classList.toggle('on', m[1]);

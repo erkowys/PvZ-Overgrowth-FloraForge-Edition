@@ -98,6 +98,19 @@ OG.WorldMap = {
       if (self._dragMoved) return;
       self._onClick(e);
     });
+    // QoL #9 : Navigation clavier sur la World Map (Flèches / Q / D + Entrée)
+    window.addEventListener('keydown', function(e) {
+      if (!document.getElementById('screen-worldmap').classList.contains('active')) return;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        self.targetCamX = self._clampCam(self.targetCamX + 180);
+        document.getElementById('wmTooltip').style.display = 'none';
+      } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'q' || e.key === 'Q') {
+        self.targetCamX = self._clampCam(self.targetCamX - 180);
+        document.getElementById('wmTooltip').style.display = 'none';
+      } else if (e.key === 'Enter' && OG.State.selectedMapLevel && document.getElementById('wmTooltip').style.display === 'block') {
+        OG.UI.openPickFromMap();
+      }
+    });
   },
 
   _clampCam: function(x) {
@@ -222,9 +235,37 @@ OG.WorldMap = {
     }
     c.lineTo(W, horY + 110); c.lineTo(0, horY + 110); c.closePath(); c.fill();
 
-    // Moulin à vent sur la colline (rive gauche)
-    this._drawWindmill(c, W * 0.20, horY + 26, t);
-    this._drawWindmill(c, W * 0.74, horY + 24, t + 45);
+    // Oiseaux en vol dans le ciel
+    c.strokeStyle = 'rgba(30, 52, 74, 0.55)'; c.lineWidth = 2;
+    for (var bi = 0; bi < 6; bi++) {
+      var bx = ((bi * 380 + t * 0.9) % (W + 100)) - 50;
+      var by = h * (0.10 + (bi % 3) * 0.045) + Math.sin(t * 0.06 + bi) * 6;
+      var wing = Math.sin(t * 0.22 + bi * 1.4) * 5;
+      c.beginPath(); c.moveTo(bx - 8, by + wing); c.quadraticCurveTo(bx - 3, by - 4, bx, by);
+      c.quadraticCurveTo(bx + 3, by - 4, bx + 8, by + wing); c.stroke();
+    }
+
+    // Fermes rouges + silos + moulins à vent + bottes de foin
+    this._drawBarn(c, W * 0.13, horY + 34);
+    this._drawBarn(c, W * 0.64, horY + 30);
+    this._drawWindmill(c, W * 0.21, horY + 24, t);
+    this._drawWindmill(c, W * 0.75, horY + 22, t + 45);
+
+    // Clôtures en bois le long des prés
+    [[0.07, 0.44, 150], [0.52, 0.43, 170], [0.80, 0.45, 160]].forEach(function(fn) {
+      var fx0 = fn[0] * W, fy0 = fn[1] * h, fw = fn[2];
+      c.fillStyle = '#7e5024'; c.strokeStyle = '#341c08'; c.lineWidth = 1.4;
+      c.fillRect(fx0, fy0 - 11, fw, 4); c.fillRect(fx0, fy0 - 3, fw, 4);
+      for (var px = fx0; px <= fx0 + fw; px += 22) { c.fillRect(px - 2.5, fy0 - 16, 5, 22); c.strokeRect(px - 2.5, fy0 - 16, 5, 22); }
+    });
+
+    // Bottes de foin dorées + rochers moussus
+    [[0.17, 0.46], [0.22, 0.48], [0.68, 0.46], [0.71, 0.47]].forEach(function(hb) {
+      var hx = hb[0] * W, hy = hb[1] * h;
+      c.fillStyle = '#e2b844'; c.strokeStyle = '#6c4a0c'; c.lineWidth = 1.6;
+      c.beginPath(); c.ellipse(hx, hy, 14, 10, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = '#9c6e18'; c.beginPath(); c.arc(hx - 4, hy, 5, 0, Math.PI * 2); c.stroke();
+    });
 
     // 4. Rivière qui démarre PROPREMENT dans la vallée (à horY + 46, jamais sur les montagnes !)
     //    et sépare la rive gauche (niveaux 1-4) de la rive droite (niveaux 5-10)
@@ -264,6 +305,21 @@ OG.WorldMap = {
       c.restore();
     });
 
+    // Nénuphars sur la rivière + papillons animés
+    [[0.435, 0.52], [0.428, 0.74], [0.434, 0.88]].forEach(function(lp) {
+      var lx = lp[0] * W, ly = lp[1] * h;
+      c.fillStyle = '#2ea63a'; c.strokeStyle = '#144c18'; c.lineWidth = 1.4;
+      c.beginPath(); c.arc(lx, ly, 10, 0.25, Math.PI * 2 - 0.25); c.lineTo(lx, ly); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#ff98c4'; c.beginPath(); c.arc(lx - 2, ly - 2, 3, 0, Math.PI * 2); c.fill();
+    });
+    for (var bf = 0; bf < 7; bf++) {
+      var bfx = (bf * 340 + 180 + Math.sin(t * 0.03 + bf) * 45) % W;
+      var bfy = h * (0.48 + (bf % 3) * 0.14) + Math.cos(t * 0.05 + bf) * 18;
+      var flap = Math.abs(Math.sin(t * 0.25 + bf)) * 5 + 1.5;
+      c.fillStyle = bf % 2 === 0 ? '#ffe44d' : '#ff77aa';
+      c.beginPath(); c.ellipse(bfx - 3, bfy, flap, 3.2, -0.3, 0, Math.PI * 2); c.ellipse(bfx + 3, bfy, flap, 3.2, 0.3, 0, Math.PI * 2); c.fill();
+    }
+
     // 6. Champs de fleurs
     [[0.09, 0.86], [0.27, 0.86], [0.53, 0.86], [0.68, 0.84], [0.86, 0.86]].forEach(function(fl, idx) {
       var fx = fl[0] * W, fy = fl[1] * h;
@@ -301,6 +357,24 @@ OG.WorldMap = {
     c.fillStyle = '#683b14';
     c.fillRect(-len / 2 - 3, -20, len + 6, 5); c.strokeRect(-len / 2 - 3, -20, len + 6, 5);
     c.fillRect(-len / 2 - 3, 15, len + 6, 5); c.strokeRect(-len / 2 - 3, 15, len + 6, 5);
+    c.restore();
+  },
+
+  _drawBarn: function(c, x, y) {
+    c.save(); c.translate(x, y);
+    // Silo gris à droite
+    c.fillStyle = '#b4bcc4'; c.strokeStyle = '#2d343a'; c.lineWidth = 1.8;
+    c.fillRect(22, -26, 16, 42); c.strokeRect(22, -26, 16, 42);
+    c.fillStyle = '#8b96a0'; c.beginPath(); c.arc(30, -26, 8, Math.PI, 0); c.fill(); c.stroke();
+    // Grange rouge classique
+    c.fillStyle = '#b82c24'; c.strokeStyle = '#3a0e0c'; c.lineWidth = 2;
+    c.fillRect(-24, -14, 46, 30); c.strokeRect(-24, -14, 46, 30);
+    c.fillStyle = '#5a2c16';
+    c.beginPath(); c.moveTo(-28, -14); c.lineTo(-14, -30); c.lineTo(12, -30); c.lineTo(26, -14); c.closePath(); c.fill(); c.stroke();
+    // Grande porte en croix blanche
+    c.strokeStyle = '#f2ece0'; c.lineWidth = 2.4;
+    c.strokeRect(-10, -4, 18, 20);
+    c.beginPath(); c.moveTo(-10, -4); c.lineTo(8, 16); c.moveTo(8, -4); c.lineTo(-10, 16); c.stroke();
     c.restore();
   },
 
@@ -358,6 +432,16 @@ OG.WorldMap = {
       c.beginPath(); c.arc(mx + cr[0], my + cr[1], cr[2], 0, Math.PI * 2); c.fill();
     });
 
+    // Chauves-souris volant devant la lune
+    c.fillStyle = '#070a18';
+    for (var bt = 0; bt < 5; bt++) {
+      var btx = mx - 60 + ((bt * 34 + t * 0.7) % 130);
+      var bty = my - 22 + Math.sin(t * 0.08 + bt * 1.6) * 18 + (bt % 2) * 12;
+      var bw = 6 + Math.sin(t * 0.35 + bt) * 3;
+      c.beginPath(); c.moveTo(btx, bty); c.lineTo(btx - bw, bty - 4); c.lineTo(btx - bw * 0.5, bty + 2);
+      c.lineTo(btx + bw * 0.5, bty + 2); c.lineTo(btx + bw, bty - 4); c.closePath(); c.fill();
+    }
+
     // 2. Forêt de pins sur l'horizon (parallaxe intermédiaire)
     c.save();
     c.translate(-this.camX * 0.5, 0);
@@ -392,6 +476,41 @@ OG.WorldMap = {
         var rp = (ri * 0.33 + t * 0.006) % 1;
         c.strokeStyle = 'rgba(130, 240, 235, ' + ((1 - rp) * 0.35).toFixed(2) + ')'; c.lineWidth = 1.6;
         c.beginPath(); c.ellipse(px, py, pw * rp, ph * rp, 0.04, 0, Math.PI * 2); c.stroke();
+      }
+    });
+
+    // Arches en pierre anciennes envahies de lierre + stèles runiques
+    [[0.18, 0.42], [0.50, 0.42], [0.81, 0.42]].forEach(function(ar) {
+      var ax = ar[0] * W, ay = ar[1] * h;
+      c.save(); c.translate(ax, ay);
+      c.fillStyle = '#344240'; c.strokeStyle = '#0c1412'; c.lineWidth = 2;
+      c.fillRect(-26, -34, 12, 42); c.strokeRect(-26, -34, 12, 42);
+      c.fillRect(14, -34, 12, 42); c.strokeRect(14, -34, 12, 42);
+      c.beginPath(); c.arc(0, -34, 26, Math.PI, 0); c.lineTo(14, -34); c.arc(0, -34, 14, 0, Math.PI, true); c.closePath(); c.fill(); c.stroke();
+      // Lierre lumineux
+      c.strokeStyle = '#38c882'; c.lineWidth = 2.4;
+      c.beginPath(); c.moveTo(-20, -46); c.quadraticCurveTo(-8, -32, -18, -12); c.stroke();
+      c.restore();
+    });
+
+    // Vieux réverbères forestiers à flamme spectrale bleue-verte
+    [[0.12, 0.58], [0.32, 0.46], [0.60, 0.58], [0.80, 0.44]].forEach(function(lm, li) {
+      var lx = lm[0] * W, ly = lm[1] * h;
+      var flk = 0.85 + Math.sin(t * 0.14 + li * 2) * 0.15;
+      var lh = c.createRadialGradient(lx, ly - 32, 3, lx, ly - 32, 54 * flk);
+      lh.addColorStop(0, 'rgba(85, 255, 200, 0.40)'); lh.addColorStop(1, 'rgba(20, 120, 100, 0)');
+      c.fillStyle = lh; c.beginPath(); c.arc(lx, ly - 32, 54 * flk, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#1b2422'; c.fillRect(lx - 2.5, ly - 28, 5, 34);
+      c.fillStyle = '#7affd4'; c.strokeStyle = '#0c1412'; c.lineWidth = 1.6;
+      c.fillRect(lx - 6, ly - 38, 12, 12); c.strokeRect(lx - 6, ly - 38, 12, 12);
+    });
+
+    // Buissons sombres avec petits yeux lumineux qui clignent
+    [[0.04, 0.84], [0.40, 0.84], [0.68, 0.84], [0.95, 0.82]].forEach(function(bu, bi) {
+      var bx = bu[0] * W, by = bu[1] * h;
+      c.fillStyle = '#071b10'; c.beginPath(); c.arc(bx, by, 24, 0, Math.PI * 2); c.arc(bx - 18, by + 6, 16, 0, Math.PI * 2); c.arc(bx + 18, by + 6, 16, 0, Math.PI * 2); c.fill();
+      if (Math.sin(t * 0.04 + bi * 3) > -0.6) {
+        c.fillStyle = '#ffe055'; c.beginPath(); c.arc(bx - 5, by - 2, 2.4, 0, Math.PI * 2); c.arc(bx + 5, by - 2, 2.4, 0, Math.PI * 2); c.fill();
       }
     });
 

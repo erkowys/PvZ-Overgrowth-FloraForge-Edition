@@ -18,6 +18,7 @@ OG.Engine = {
       this.cv.addEventListener('touchstart', function(e) { e.preventDefault(); self._onTap(e); }, { passive: false });
       this.cv.addEventListener('mousemove', function(e) { self._onMove(e); });
       this.cv.addEventListener('contextmenu', function(e) { e.preventDefault(); self.cancelSelection(); });
+      this.cv.addEventListener('auxclick', function(e) { if (e.button === 1) { e.preventDefault(); self.quickReselect(); } });
       window.addEventListener('keydown', function(e) { self._onKey(e); });
     }
 
@@ -95,6 +96,7 @@ OG.Engine = {
     if (e.key === 'm' || e.key === 'M') { this.toggleMultiPlant(); return; }
     if (e.key === 's' || e.key === 'S') { this.toggleSpeed(); return; }
     if (e.key === 'q' || e.key === 'Q') { this.toggleMute(); return; }
+    if (e.key === 'r' || e.key === 'R') { this.quickReselect(); return; }
     var idx = parseInt(e.key, 10) - 1;
     if (idx >= 0 && idx < S.deck.length) this.selectPlant(S.deck[idx]);
   },
@@ -141,7 +143,8 @@ OG.Engine = {
     S.gaugeProgress = 0; S.spawnQueue = []; S.zombiesSpawned = 0; S.zombiesThisWave = 0;
     S.spawnTimer = 0; S.sunTimer = 9500; S.bossSpawned = false;
     S.gameOver = false; S.gameWon = false;
-    S.matchStats = { kills: 0, planted: 0, fusions: 0, timeSec: 0 };
+    S.matchStats = { kills: 0, planted: 0, fusions: 0, timeSec: 0, sunEarned: 0 };
+    S.lastPlantedType = null;
     document.getElementById('battleOverlay').style.display = 'none';
     document.getElementById('pauseOverlay').style.display = 'none';
   },
@@ -151,8 +154,8 @@ OG.Engine = {
     if (S.endlessMode) {
       var pool = ['basic', 'cone_zombie', 'wave_zombie', 'bucket_zombie'];
       if (w >= 2) pool.push('fat_zombie', 'phantom_zombie');
-      if (w >= 3) pool.push('sorcier_zombie', 'sonnambul');
-      if (w >= 4) pool.push('rugby_zombie', 'vieux_zombie', 'healer_zombie');
+      if (w >= 3) pool.push('sorcier_zombie', 'sonnambul', 'lantern_zombie');
+      if (w >= 4) pool.push('rugby_zombie', 'vieux_zombie', 'healer_zombie', 'spore_zombie');
       var total = 5 + w * 3;
       for (var ei = 0; ei < total; ei++) q.push(pool[Math.floor(Math.random() * pool.length)]);
       if (w % 5 === 0) q.push('gargantuar');
@@ -297,6 +300,14 @@ OG.Engine = {
     S.sunDrops.forEach(function(s) {
       if (s.collected) return;
       s.anim += dtMs * 0.005; s.timer -= dtMs;
+      s.age = (s.age || 0) + dtMs;
+      if (S.autoCollectSun && s.age >= 1500) {
+        s.collected = true;
+        var amtA = s.amount || 25;
+        S.sun += amtA; S.matchStats.sunEarned += amtA;
+        S.flyingSuns.push({ sx: s.x, sy: s.y, x: s.x, y: s.y, t: 0, done: false });
+        OG.Audio.sun(); return;
+      }
       if (s.timer <= 0) { s.collected = true; return; }
       if (s.fromSky) { s.y += dtMs * 0.045; if (s.y > S.H - S.HUD_BOT - 24) s.collected = true; }
       else if (s.targetY !== undefined) s.y += (s.targetY - s.y) * 0.05;
@@ -316,7 +327,9 @@ OG.Engine = {
     for (var r = 0; r < S.ROWS; r++) {
       for (var c = 0; c < S.COLS; c++) {
         var pl = S.grid[r][c]; if (!pl) continue;
-        pl.frame += dtMs * 0.05;
+        if ((pl.sporeSlowTimer || 0) > 0) pl.sporeSlowTimer = Math.max(0, pl.sporeSlowTimer - dtMs);
+        var pDtMs = (pl.sporeSlowTimer || 0) > 0 ? dtMs * 0.55 : dtMs;
+        pl.frame += pDtMs * 0.05;
         if (pl.recoil > 0) pl.recoil = Math.max(0, pl.recoil - dtMs / 180);
         if (pl.pop > 0) pl.pop = Math.max(0, pl.pop - dtMs / 240);
         if (pl.healFlash > 0) pl.healFlash = Math.max(0, pl.healFlash - dtMs / 450);
@@ -336,7 +349,7 @@ OG.Engine = {
             pl.digestTimer -= dtMs;
             if (pl.digestTimer <= 0) { pl.digesting = false; pl.hp = Math.min(pl.maxHp, Math.round(pl.maxHp * 0.75)); }
           } else {
-            pl.shootTimer -= dtMs;
+            pl.shootTimer -= pDtMs;
             var near = null, nd = S.cellW * 1.28;
             S.zombies.forEach(function(z) {
               if (z.dead || z.row !== r) return;
@@ -360,7 +373,7 @@ OG.Engine = {
         }
 
         if (pl.type === 'eggplant') {
-          pl.healTimer -= dtMs;
+          pl.healTimer -= pDtMs;
           if (pl.healTimer <= 0) {
             pl.healTimer = 2200;
             var best = null, br = 1;
@@ -403,7 +416,7 @@ OG.Engine = {
         }
 
         if (pl.type === 'peashooter' || pl.type === 'strawberry' || pl.type === 'metal_shooter' || pl.type === 'repeater' || pl.type === 'sun_shooter') {
-          pl.shootTimer -= dtMs;
+          pl.shootTimer -= pDtMs;
           if (pl.shootTimer <= 0) {
             var hasZ = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > self.cx(c) - 10 && z.x <= S.gridOffX + S.COLS * S.cellW + 16; });
             if (hasZ) {
@@ -433,7 +446,7 @@ OG.Engine = {
           var maxReachP = Math.min(lawnRight, cxR + S.cellW * 3.45);
           var hasNear = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > cxR - 8 && z.x <= maxReachP; });
           if (hasNear) {
-            pl.shootTimer -= dtMs;
+            pl.shootTimer -= pDtMs;
             if (pl.shootTimer <= 0) {
               pl.shootTimer = 1900; pl.recoil = 0.85;
               var pSc = OG.Scene.plantScale(S);
@@ -452,7 +465,7 @@ OG.Engine = {
         }
 
         if (pl.type === 'sunflower' || pl.type === 'double_sunflower' || pl.type === 'sun_shooter') {
-          pl.sunTimer -= dtMs;
+          pl.sunTimer -= pDtMs;
           if (pl.sunTimer <= 0) {
             pl.sunTimer = 9200; pl.recoil = 0.6;
             this._spawnSunNear(this.cx(c), this.cy(r));
@@ -467,7 +480,7 @@ OG.Engine = {
           var maxReachTB = Math.min(lawnRightTB, cxTB + S.cellW * 4.95);
           var hasTB = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > cxTB - 8 && z.x <= maxReachTB; });
           if (hasTB) {
-            pl.shootTimer -= dtMs;
+            pl.shootTimer -= pDtMs;
             if (pl.shootTimer <= 0) {
               pl.shootTimer = 780; pl.recoil = 0.7;
               var tbSc = OG.Scene.plantScale(S);
@@ -485,13 +498,13 @@ OG.Engine = {
         }
 
         if (pl.type === 'solar_lotus') {
-          pl.sunTimer -= dtMs;
+          pl.sunTimer -= pDtMs;
           if (pl.sunTimer <= 0) {
             pl.sunTimer = 9200; pl.recoil = 0.5;
             this._spawnSunNear(this.cx(c), this.cy(r), 25);
             OG.Audio.sun();
           }
-          pl.healTimer -= dtMs;
+          pl.healTimer -= pDtMs;
           if (pl.healTimer <= 0) {
             pl.healTimer = 3000;
             var lx = this.cx(c), ly = this.cy(r), lRad = S.cellW * 1.85;
@@ -518,7 +531,7 @@ OG.Engine = {
               OG.UI.toast('Sun-Shroom grandit (+27 soleils) !');
             }
           }
-          pl.sunTimer -= dtMs;
+          pl.sunTimer -= pDtMs;
           if (pl.sunTimer <= 0) {
             pl.sunTimer = pl.sunShroomPhase === 2 ? 9200 : 9800;
             pl.recoil = 0.5;
@@ -815,6 +828,10 @@ OG.Engine = {
       }
     } else {
       pl.hp -= z.eatDmg;
+      if (z.type === 'spore_zombie') {
+        pl.sporeSlowTimer = 4000;
+        this.spawnBurst(this.cx(c), this.cy(r), '#b848ff', 6);
+      }
       if (S.modsActive.dmg_teller) this.addFloat(this.cx(c), this.cy(r) - 20, '-' + Math.ceil(z.eatDmg), '#ff44ff');
       if ((pl.type === 'chomper' || pl.type === 'iron_chomper') && !pl.digesting) {
         pl.chomperGauge = Math.min(1, (pl.chomperGauge || 0) + 0.2);
@@ -832,7 +849,13 @@ OG.Engine = {
   },
 
   damageZombie: function(z, dmg) {
-    var S = OG.State;
+    var S = OG.State, self = this;
+    // Aura Brume de Lanterne : -30% dégâts dans un rayon de 2 cases d'un Lantern Zombie vivant
+    var zyL = this.cy(z.row);
+    var protectedByLantern = S.zombies.some(function(lz) {
+      return !lz.dead && lz.type === 'lantern_zombie' && Math.hypot(z.x - lz.x, zyL - self.cy(lz.row)) <= S.cellW * 2.0;
+    });
+    if (protectedByLantern) dmg = Math.max(1, Math.round(dmg * 0.70));
     if ((z.journalHp || 0) > 0) {
       z.journalHp = Math.max(0, z.journalHp - dmg);
       if (z.journalHp <= 0 && !z.enraged) {
@@ -879,6 +902,25 @@ OG.Engine = {
     if (z.hp <= 0 && !z.dead) {
       z.dead = true; z.deathProgress = 0; S.matchStats.kills++; OG.Audio.die();
       this.spawnBurst(z.x, this.cy(z.row), '#8cb070', 8);
+      if (z.type === 'lantern_zombie') {
+        var lzY = this.cy(z.row);
+        this.spawnShockwave(z.x, lzY, S.cellW * 1.6, '#55ffaa', 0.42);
+        this.spawnBurst(z.x, lzY, '#66ffbb', 16);
+        // Explose en flammes vertes (35 dmg à la plante la plus proche dans 1.8 case)
+        var bestP = null, bestD = S.cellW * 1.8;
+        for (var pr2 = 0; pr2 < S.ROWS; pr2++) for (var pc2 = 0; pc2 < S.COLS; pc2++) {
+          var cand = S.grid[pr2][pc2];
+          if (!cand) continue;
+          var d2 = Math.hypot(this.cx(pc2) - z.x, this.cy(pr2) - lzY);
+          if (d2 < bestD) { bestD = d2; bestP = { r: pr2, c: pc2, pl: cand }; }
+        }
+        if (bestP) {
+          bestP.pl.hp -= 35;
+          if (S.modsActive.dmg_teller) this.addFloat(this.cx(bestP.c), this.cy(bestP.r) - 20, '-35', '#55ffaa');
+          if (bestP.pl.hp <= 0) S.grid[bestP.r][bestP.c] = null;
+        }
+        OG.UI.toast('Lanterne explosée !');
+      }
     }
   },
 
@@ -938,7 +980,7 @@ OG.Engine = {
     return {
       type: type, hp: d.hp, displayHp: d.hp, maxHp: d.hp,
       helmetHpT: d.helmetHpT || 0, helmetMaxHpT: d.helmetHpT || 0, helmetLaunched: false,
-      frame: 0, recoil: 0, pop: 1, healFlash: 0,
+      frame: 0, recoil: 0, pop: 1, healFlash: 0, sporeSlowTimer: 0,
       shootTimer: d.shootInterval ? Math.min(700, d.shootInterval) : 1500,
       sunTimer: d.sunInterval || 9200, growTimer: d.growMs || 30000, sunShroomPhase: 1,
       fuseTimer: d.fuseMs || 3000, healTimer: d.healInterval || 2200,
@@ -959,7 +1001,7 @@ OG.Engine = {
       var s = S.sunDrops[i];
       if (!s.collected && Math.hypot(x - s.x, y - s.y) < 38) {
         s.collected = true;
-        S.sun += s.amount || 25;
+        var aC = s.amount || 25; S.sun += aC; S.matchStats.sunEarned += aC;
         S.flyingSuns.push({ sx: s.x, sy: s.y, x: s.x, y: s.y, t: 0, done: false });
         OG.Audio.sun(); return;
       }
@@ -995,7 +1037,15 @@ OG.Engine = {
     }
 
     if (S.shovelMode) {
-      if (cur) { this.spawnBurst(this.cx(c), this.cy(r), '#b88a48', 10); S.grid[r][c] = null; OG.Audio.shovel(); }
+      if (cur) {
+        var cData = OG.Plants.DATA[cur.type];
+        var refund = Math.floor((cData && cData.cost ? cData.cost : 0) * 0.25);
+        if (refund > 0) {
+          S.sun += refund;
+          this.addFloat(this.cx(c), this.cy(r) - 18, '+' + refund + ' Sun', '#ffd449');
+        }
+        this.spawnBurst(this.cx(c), this.cy(r), '#b88a48', 10); S.grid[r][c] = null; OG.Audio.shovel();
+      }
       S.shovelMode = false; OG.PlantArt.shovel(document.getElementById('shovelCanvas'), false);
       document.getElementById('btnShovel').classList.remove('active');
       return;
@@ -1011,6 +1061,7 @@ OG.Engine = {
         if (!upg) { OG.Audio.error(); OG.UI.toast('Case déjà occupée !'); return; }
         S.sun -= def.cost; S.cooldowns[S.selectedPlant] = def.cooldown;
         S.grid[r][c] = this._makePlant(upg.result);
+        S.lastPlantedType = S.selectedPlant;
         S.matchStats.fusions++;
         this.spawnBurst(this.cx(c), this.cy(r), '#88ff66', 20);
         OG.Audio.fusion(); OG.UI.toast('Upgrade : ' + OG.Plants.DATA[upg.result].name + ' !');
@@ -1021,6 +1072,7 @@ OG.Engine = {
       } else {
         S.sun -= def.cost; S.cooldowns[S.selectedPlant] = def.cooldown;
         S.grid[r][c] = this._makePlant(S.selectedPlant);
+        S.lastPlantedType = S.selectedPlant;
         S.matchStats.planted++;
         OG.Audio.plant();
       }
@@ -1041,7 +1093,7 @@ OG.Engine = {
         var s = S.sunDrops[i];
         if (!s.collected && Math.hypot(mx - s.x, my - s.y) < 36) {
           s.collected = true;
-          S.sun += s.amount || 25;
+          var aH = s.amount || 25; S.sun += aH; S.matchStats.sunEarned += aH;
           S.flyingSuns.push({ sx: s.x, sy: s.y, x: s.x, y: s.y, t: 0, done: false });
           OG.Audio.sun();
         }
@@ -1085,10 +1137,16 @@ OG.Engine = {
 
   toggleSpeed: function() {
     var S = OG.State; OG.Audio.click();
-    S.speedMult = S.speedMult === 1 ? 2 : 1;
+    S.speedMult = S.speedMult === 1 ? 2 : (S.speedMult === 2 ? 3 : 1);
     var b = document.getElementById('btnSpeed');
     b.textContent = S.speedMult + 'x';
-    b.classList.toggle('fast', S.speedMult === 2);
+    b.classList.toggle('fast', S.speedMult > 1);
+  },
+
+  quickReselect: function() {
+    var S = OG.State;
+    if (!S.lastPlantedType || S.deck.indexOf(S.lastPlantedType) < 0) return;
+    if (S.selectedPlant !== S.lastPlantedType) this.selectPlant(S.lastPlantedType);
   },
 
   toggleMute: function() {

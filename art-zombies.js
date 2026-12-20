@@ -45,6 +45,8 @@ OG.ZombieArt = {
       : def.isSorcier ? '#321054'
       : def.isHealer ? '#d8e8dc'
       : def.isSonnambul ? '#7884b4'
+      : def.isLantern ? '#1d362c'
+      : def.isSpore ? '#381e4a'
       : '#3b4238';
 
     // Jambes articulées (pas naturel alterné)
@@ -90,6 +92,22 @@ OG.ZombieArt = {
       ct.beginPath(); ct.moveTo(jx + 1, jy); ct.lineTo(jx + 1, jy + 22); ct.stroke();
       ct.fillStyle = '#3a2c18'; ct.font = 'bold 5px sans-serif'; ct.fillText('NEWS', jx - 6, jy + 7);
     }
+    if (def.isLantern) {
+      var lx = -24, ly = -8 - armBob * 0.7;
+      var flick = 0.85 + Math.sin(t * 1.6) * 0.15;
+      // Halo spectral vert de la lanterne
+      var lg = ct.createRadialGradient(lx, ly + 10, 2, lx, ly + 10, 26 * flick);
+      lg.addColorStop(0, 'rgba(90, 255, 180, 0.65)'); lg.addColorStop(1, 'rgba(30, 180, 110, 0)');
+      ct.fillStyle = lg; ct.beginPath(); ct.arc(lx, ly + 10, 26 * flick, 0, Math.PI * 2); ct.fill();
+      // Chaîne + cage en fer forgé
+      ct.strokeStyle = '#1b2622'; ct.lineWidth = 2;
+      ct.beginPath(); ct.moveTo(lx, ly - 2); ct.lineTo(lx, ly + 4); ct.stroke();
+      ct.fillStyle = '#182420'; ct.fillRect(lx - 7, ly + 3, 14, 3); ct.fillRect(lx - 7, ly + 16, 14, 3);
+      ct.fillStyle = '#55ffaa'; ct.strokeStyle = '#14201c'; ct.lineWidth = 1.6;
+      ct.fillRect(lx - 5.5, ly + 6, 11, 10); ct.strokeRect(lx - 5.5, ly + 6, 11, 10);
+      // Flamme interne lumineuse
+      ct.fillStyle = '#e8fff4'; ct.beginPath(); ct.ellipse(lx, ly + 11, 2.5, 4 * flick, 0, 0, Math.PI * 2); ct.fill();
+    }
     if (def.isSorcier) {
       // Bâton magique tenu devant lui
       var sx = -22, sy = -10 - armBob * 0.7;
@@ -129,6 +147,22 @@ OG.ZombieArt = {
 
   _torso: function(ct, def, z, flash) {
     ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    if (def.isLantern) {
+      var lx = -24, ly = -8 - armBob * 0.7;
+      var flick = 0.85 + Math.sin(t * 1.6) * 0.15;
+      // Halo spectral vert de la lanterne
+      var lg = ct.createRadialGradient(lx, ly + 10, 2, lx, ly + 10, 26 * flick);
+      lg.addColorStop(0, 'rgba(90, 255, 180, 0.65)'); lg.addColorStop(1, 'rgba(30, 180, 110, 0)');
+      ct.fillStyle = lg; ct.beginPath(); ct.arc(lx, ly + 10, 26 * flick, 0, Math.PI * 2); ct.fill();
+      // Chaîne + cage en fer forgé
+      ct.strokeStyle = '#1b2622'; ct.lineWidth = 2;
+      ct.beginPath(); ct.moveTo(lx, ly - 2); ct.lineTo(lx, ly + 4); ct.stroke();
+      ct.fillStyle = '#182420'; ct.fillRect(lx - 7, ly + 3, 14, 3); ct.fillRect(lx - 7, ly + 16, 14, 3);
+      ct.fillStyle = '#55ffaa'; ct.strokeStyle = '#14201c'; ct.lineWidth = 1.6;
+      ct.fillRect(lx - 5.5, ly + 6, 11, 10); ct.strokeRect(lx - 5.5, ly + 6, 11, 10);
+      // Flamme interne lumineuse
+      ct.fillStyle = '#e8fff4'; ct.beginPath(); ct.ellipse(lx, ly + 11, 2.5, 4 * flick, 0, 0, Math.PI * 2); ct.fill();
+    }
     if (def.isSorcier) {
       // Robe longue de sorcier violette avec étoiles
       ct.fillStyle = flash ? '#fff' : '#4a1878';
@@ -170,6 +204,24 @@ OG.ZombieArt = {
       ct.fillRect(-11, -24, 22, 24); ct.strokeRect(-11, -24, 22, 24);
       ct.strokeStyle = 'rgba(255,255,255,0.45)'; ct.lineWidth = 2;
       for (var sx = -7; sx <= 7; sx += 5) { ct.beginPath(); ct.moveTo(sx, -23); ct.lineTo(sx, -1); ct.stroke(); }
+      return;
+    }
+    if (def.isLantern) {
+      // Manteau de rôdeur forestier déchiré
+      ct.fillStyle = flash ? '#fff' : '#1f4234';
+      ct.beginPath(); ct.moveTo(-12, -25); ct.lineTo(12, -25); ct.lineTo(14, 4); ct.lineTo(-14, 4); ct.closePath();
+      ct.fill(); ct.stroke();
+      ct.strokeStyle = '#52d898'; ct.lineWidth = 1.5;
+      ct.beginPath(); ct.moveTo(-2, -24); ct.lineTo(-2, 2); ct.stroke();
+      return;
+    }
+    if (def.isSpore) {
+      // Tunique infectée avec pustules/champignons violets sur l'épaule
+      ct.fillStyle = flash ? '#fff' : '#4a2662';
+      ct.fillRect(-11, -24, 22, 24); ct.strokeRect(-11, -24, 22, 24);
+      ct.fillStyle = '#c066ff'; ct.strokeStyle = this.INK; ct.lineWidth = 1.4;
+      ct.beginPath(); ct.arc(8, -22, 6, Math.PI, 0); ct.closePath(); ct.fill(); ct.stroke();
+      ct.fillStyle = '#9eff66'; ct.beginPath(); ct.arc(-4, -14, 2.2, 0, Math.PI * 2); ct.arc(3, -8, 2.5, 0, Math.PI * 2); ct.fill();
       return;
     }
     // Chemise classique (Basic, Wave, Cone, Bucket) + cravate
@@ -234,6 +286,18 @@ OG.ZombieArt = {
       ct.fillStyle = '#4c1496'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
       ct.beginPath(); ct.ellipse(-1, -49, 16, 4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
       ct.beginPath(); ct.moveTo(-11, -49); ct.lineTo(-1, -74); ct.lineTo(9, -49); ct.closePath(); ct.fill(); ct.stroke();
+    } else if (def.isLantern) {
+      // Capuche sombre de rôdeur
+      ct.fillStyle = '#18342a'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+      ct.beginPath(); ct.arc(0, -40, 15.5, Math.PI * 0.92, Math.PI * 2.15);
+      ct.lineTo(14, -26); ct.lineTo(6, -30); ct.closePath(); ct.fill(); ct.stroke();
+    } else if (def.isSpore) {
+      // Champignons toxiques poussant sur la tête
+      ct.fillStyle = '#e6eed8'; ct.fillRect(-4, -56, 6, 8);
+      ct.fillStyle = '#a83ef2'; ct.strokeStyle = this.INK; ct.lineWidth = 1.9;
+      ct.beginPath(); ct.arc(-1, -55, 14, Math.PI, 0); ct.closePath(); ct.fill(); ct.stroke();
+      ct.fillStyle = '#9eff66';
+      ct.beginPath(); ct.arc(-6, -61, 2.2, 0, Math.PI * 2); ct.arc(4, -60, 2.0, 0, Math.PI * 2); ct.arc(0, -64, 1.6, 0, Math.PI * 2); ct.fill();
     } else if (def.isHealer) {
       ct.fillStyle = '#f2f6f2'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
       ct.fillRect(-10, -65, 18, 16); ct.strokeRect(-10, -65, 18, 16);

@@ -51,39 +51,144 @@ OG.Scene = {
   },
 
   _drawLawn: function(ctx, S, isNight) {
-    ctx.fillStyle = isNight ? '#0a120c' : '#2f5a1e';
+    var now = Date.now() * 0.001;
+    var lawnW = S.COLS * S.cellW, lawnH = S.ROWS * S.cellH;
+    var px = S.gridOffX - S.PORCH_W;
+    var rx = S.gridOffX + lawnW;
+    var rightW = Math.max(40, S.W - rx);
+
+    // 1. Fond général confortable
+    ctx.fillStyle = isNight ? '#070f0c' : '#264d1c';
     ctx.fillRect(0, 0, S.W, S.H);
 
-    var px = S.gridOffX - S.PORCH_W;
-    ctx.fillStyle = isNight ? '#242a32' : '#6c6860';
-    ctx.fillRect(px, S.gridOffY, S.PORCH_W, S.cellH * S.ROWS);
-    ctx.strokeStyle = isNight ? '#3e4856' : '#8a857c'; ctx.lineWidth = 2;
-    var nowP = Date.now() * 0.008;
-    for (var pr = 0; pr < S.ROWS; pr++) {
-      ctx.strokeRect(px + 4, S.gridOffY + pr * S.cellH + 4, S.PORCH_W - 8, S.cellH - 8);
-      // QoL : Alerte de danger rouge si un zombie approche du porche sur cette rangée
-      var danger = S.zombies.some(function(z) { return !z.dead && z.row === pr && z.x < S.gridOffX + S.cellW * 2.1; });
-      if (danger) {
-        var pulseD = 0.28 + 0.32 * Math.abs(Math.sin(nowP));
-        ctx.fillStyle = 'rgba(255, 45, 45, ' + pulseD.toFixed(2) + ')';
-        ctx.fillRect(px, S.gridOffY + pr * S.cellH, S.PORCH_W + S.cellW * 0.35, S.cellH);
-      }
-    }
-
-    var rx = S.gridOffX + S.COLS * S.cellW;
-    ctx.fillStyle = isNight ? '#1c1a16' : '#826b4e';
-    ctx.fillRect(rx, S.gridOffY, S.W - rx, S.cellH * S.ROWS);
-
+    // 2. Pelouse principale (tons doux et confortables pour les yeux, bordures subtiles)
     for (var r = 0; r < S.ROWS; r++) {
       for (var c = 0; c < S.COLS; c++) {
         var x = S.gridOffX + c * S.cellW, y = S.gridOffY + r * S.cellH;
         var even = (r + c) % 2 === 0;
-        ctx.fillStyle = isNight ? (even ? '#18301b' : '#122515') : (even ? '#6bc234' : '#5cae2a');
+        if (isNight) {
+          ctx.fillStyle = even ? '#1a3624' : '#152c1d';
+        } else {
+          ctx.fillStyle = even ? '#63b43c' : '#56a332';
+        }
         ctx.fillRect(x, y, S.cellW, S.cellH);
-        ctx.strokeStyle = isNight ? 'rgba(90,180,100,0.12)' : 'rgba(220,255,150,0.22)';
-        ctx.lineWidth = 1.5;
-        var gx = x + S.cellW * 0.25, gy = y + S.cellH * 0.80;
-        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 3, gy - 6); ctx.moveTo(gx, gy); ctx.lineTo(gx + 3, gy - 5); ctx.stroke();
+
+        // Légère texture d'herbe douce (sans surcharger)
+        ctx.strokeStyle = isNight ? 'rgba(110, 210, 150, 0.13)' : 'rgba(210, 255, 165, 0.19)';
+        ctx.lineWidth = 1.4;
+        var gx = x + S.cellW * 0.24, gy = y + S.cellH * 0.78;
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 3, gy - 5); ctx.moveTo(gx, gy); ctx.lineTo(gx + 3, gy - 4); ctx.stroke();
+        if ((r * 7 + c * 13) % 5 === 0) {
+          var fx = x + S.cellW * 0.76, fy = y + S.cellH * 0.24;
+          ctx.fillStyle = isNight ? 'rgba(140, 240, 210, 0.22)' : 'rgba(255, 245, 175, 0.36)';
+          ctx.beginPath(); ctx.arc(fx, fy, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+
+    // Légère ombre douce entre le porche et la pelouse
+    var pShad = ctx.createLinearGradient(S.gridOffX, 0, S.gridOffX + 18, 0);
+    pShad.addColorStop(0, 'rgba(0,0,0,0.24)'); pShad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = pShad; ctx.fillRect(S.gridOffX, S.gridOffY, 18, lawnH);
+
+    // 3. Porche détaillé à gauche (dalles + paillasson + alerte de danger)
+    var pg = ctx.createLinearGradient(px, 0, S.gridOffX, 0);
+    if (isNight) { pg.addColorStop(0, '#1e252e'); pg.addColorStop(1, '#2a333f'); }
+    else { pg.addColorStop(0, '#787268'); pg.addColorStop(1, '#948e82'); }
+    ctx.fillStyle = pg; ctx.fillRect(px, S.gridOffY, S.PORCH_W, lawnH);
+
+    var nowP = now * 8;
+    for (var pr = 0; pr < S.ROWS; pr++) {
+      var py = S.gridOffY + pr * S.cellH;
+      ctx.strokeStyle = isNight ? '#3a4654' : '#666056'; ctx.lineWidth = 1.8;
+      ctx.strokeRect(px + 3, py + 3, S.PORCH_W - 6, S.cellH - 6);
+      // Petit paillasson sur la rangée du milieu
+      if (pr === 2) {
+        ctx.fillStyle = isNight ? '#3a2c24' : '#9c6834';
+        ctx.fillRect(px + 8, py + S.cellH * 0.22, S.PORCH_W - 16, S.cellH * 0.56);
+        ctx.strokeStyle = isNight ? '#5c4638' : '#c89254'; ctx.lineWidth = 1.4;
+        ctx.strokeRect(px + 11, py + S.cellH * 0.27, S.PORCH_W - 22, S.cellH * 0.46);
+      }
+      // QoL : Alerte de danger rouge si un zombie approche du porche
+      var danger = S.zombies.some(function(z) { return !z.dead && z.row === pr && z.x < S.gridOffX + S.cellW * 2.1; });
+      if (danger) {
+        var pulseD = 0.28 + 0.32 * Math.abs(Math.sin(nowP));
+        ctx.fillStyle = 'rgba(255, 45, 45, ' + pulseD.toFixed(2) + ')';
+        ctx.fillRect(px, py, S.PORCH_W + S.cellW * 0.35, S.cellH);
+      }
+    }
+
+    // 4. ZONE DE SPAWN 10x MEILLEURE À DROITE (Acte 1 vs Acte 2)
+    if (!isNight) {
+      // ACTE 1 : Bordure trottoir + route pavée chaleureuse + clôture bois + buissons fleuris + boîte aux lettres
+      ctx.fillStyle = '#c4baa8'; ctx.fillRect(rx, S.gridOffY, 10, lawnH);
+      ctx.strokeStyle = '#8a806e'; ctx.lineWidth = 1.5;
+      for (var cy = S.gridOffY; cy < S.gridOffY + lawnH; cy += 26) {
+        ctx.beginPath(); ctx.moveTo(rx, cy); ctx.lineTo(rx + 10, cy); ctx.stroke();
+      }
+      var roadG = ctx.createLinearGradient(rx + 10, 0, S.W, 0);
+      roadG.addColorStop(0, '#786e62'); roadG.addColorStop(0.5, '#686058'); roadG.addColorStop(1, '#524c46');
+      ctx.fillStyle = roadG; ctx.fillRect(rx + 10, S.gridOffY, rightW, lawnH);
+      // Ligne pointillée discrète de route
+      ctx.strokeStyle = 'rgba(245, 225, 160, 0.35)'; ctx.lineWidth = 3; ctx.setLineDash([16, 18]);
+      ctx.beginPath(); ctx.moveTo(rx + Math.min(34, rightW * 0.55), S.gridOffY); ctx.lineTo(rx + Math.min(34, rightW * 0.55), S.gridOffY + lawnH); ctx.stroke();
+      ctx.setLineDash([]);
+      // Buissons fleuris & poteaux de clôture en haut et en bas du spawn
+      [[rx + 18, S.gridOffY + 18], [rx + 22, S.gridOffY + lawnH - 22]].forEach(function(b) {
+        ctx.fillStyle = '#2c7e22'; ctx.beginPath(); ctx.arc(b[0], b[1], 16, 0, Math.PI * 2); ctx.arc(b[0] + 12, b[1] + 5, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffdf44'; ctx.beginPath(); ctx.arc(b[0] - 4, b[1] - 3, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff6688'; ctx.beginPath(); ctx.arc(b[0] + 8, b[1] + 2, 2.8, 0, Math.PI * 2); ctx.fill();
+      });
+      // Petite boîte aux lettres sur la bordure en haut à droite
+      var mbx = rx + 6, mby = S.gridOffY + 46;
+      ctx.fillStyle = '#5c3a1e'; ctx.fillRect(mbx - 2, mby, 4, 18);
+      ctx.fillStyle = '#2d5c9a'; ctx.strokeStyle = '#141812'; ctx.lineWidth = 1.4;
+      ctx.fillRect(mbx - 8, mby - 10, 16, 11); ctx.strokeRect(mbx - 8, mby - 10, 16, 11);
+      ctx.fillStyle = '#e83030'; ctx.fillRect(mbx + 4, mby - 14, 2.5, 7);
+    } else {
+      // ACTE 2 : Lisière de forêt mystique + racines + pierres moussues + lanterne vacillante + brume animée
+      var fG = ctx.createLinearGradient(rx, 0, S.W, 0);
+      fG.addColorStop(0, '#12281c'); fG.addColorStop(0.55, '#0b1914'); fG.addColorStop(1, '#050c0a');
+      ctx.fillStyle = fG; ctx.fillRect(rx, S.gridOffY, rightW, lawnH);
+
+      // Pierres moussues et racines en bordure
+      for (var sr = 0; sr < S.ROWS; sr++) {
+        var sy = S.gridOffY + sr * S.cellH + S.cellH * 0.5;
+        ctx.fillStyle = '#283834'; ctx.strokeStyle = '#0d1512'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(rx + 14, sy + 18, 12, 7, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#286442'; ctx.beginPath(); ctx.ellipse(rx + 12, sy + 15, 7, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // Vieille lanterne forestière vacillante sur la lisière
+      var flx = rx + 18, fly = S.gridOffY + 52;
+      var flick = 0.85 + Math.sin(now * 5.2) * 0.15;
+      var lHalo = ctx.createRadialGradient(flx, fly, 3, flx, fly, 42 * flick);
+      lHalo.addColorStop(0, 'rgba(95, 255, 195, 0.42)'); lHalo.addColorStop(1, 'rgba(30, 160, 120, 0)');
+      ctx.fillStyle = lHalo; ctx.beginPath(); ctx.arc(flx, fly, 42 * flick, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1b2622'; ctx.fillRect(flx - 2, fly + 6, 4, 22);
+      ctx.fillStyle = '#7affcc'; ctx.strokeStyle = '#0c1814'; ctx.lineWidth = 1.5;
+      ctx.fillRect(flx - 5, fly - 5, 10, 11); ctx.strokeRect(flx - 5, fly - 5, 10, 11);
+
+      // Nappe de brume douce animée sur la zone de spawn
+      var mistG = ctx.createLinearGradient(rx - 18, 0, S.W, 0);
+      mistG.addColorStop(0, 'rgba(40, 130, 105, 0)');
+      mistG.addColorStop(0.6, 'rgba(55, 155, 125, ' + (0.14 + Math.sin(now * 1.4) * 0.04).toFixed(2) + ')');
+      mistG.addColorStop(1, 'rgba(30, 95, 85, 0.28)');
+      ctx.fillStyle = mistG; ctx.fillRect(rx - 18, S.gridOffY, rightW + 18, lawnH);
+    }
+
+    // 5. Marqueur discret d'arrivée imminente sur le bord droit d'une rangée
+    for (var ir = 0; ir < S.ROWS; ir++) {
+      var incoming = S.zombies.some(function(z) { return !z.dead && z.row === ir && z.x > rx - 6 && z.x < S.W + 35; });
+      if (incoming) {
+        var iy = OG.Engine.cy(ir);
+        var ia = 0.45 + 0.45 * Math.abs(Math.sin(now * 7));
+        ctx.save();
+        ctx.strokeStyle = isNight ? ('rgba(130, 255, 210, ' + ia.toFixed(2) + ')') : ('rgba(255, 215, 75, ' + ia.toFixed(2) + ')');
+        ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(rx + 12, iy - 10); ctx.lineTo(rx + 2, iy); ctx.lineTo(rx + 12, iy + 10);
+        ctx.stroke();
+        ctx.restore();
       }
     }
   },
@@ -109,6 +214,23 @@ OG.Scene = {
         ctx.strokeStyle = 'rgba(255, 235, 110, ' + ((1 - p) * 0.65).toFixed(2) + ')';
         ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.arc(z.x, zy, rad * p, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      if (z.type === 'lantern_zombie') {
+        var lr2 = S.cellW * 2.0;
+        ctx.save();
+        var lp2 = 0.5 + 0.5 * Math.sin(now * 3.5);
+        var lg2 = ctx.createRadialGradient(z.x, zy, lr2 * 0.1, z.x, zy, lr2);
+        lg2.addColorStop(0, 'rgba(80, 255, 190, 0.22)');
+        lg2.addColorStop(0.7, 'rgba(40, 190, 145, 0.09)');
+        lg2.addColorStop(1, 'rgba(20, 120, 90, 0)');
+        ctx.fillStyle = lg2;
+        ctx.beginPath(); ctx.arc(z.x, zy, lr2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(95, 255, 200, ' + (0.42 + lp2 * 0.30).toFixed(2) + ')';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([8, 6]); ctx.lineDashOffset = -now * 14;
+        ctx.beginPath(); ctx.arc(z.x, zy, lr2, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
         ctx.restore();
       }
       if (z.type === 'healer_zombie' && z.healerAuraActive) {
@@ -254,6 +376,23 @@ OG.Scene = {
           ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, baseY - sc * 20, S.cellW * 0.72, 0, Math.PI * 2); ctx.fill();
         }
 
+        // QoL #5 : Surlignage rouge pulsant si la plante est en danger (<30% HP)
+        if (pl.hp > 0 && pl.hp / pl.maxHp < 0.30) {
+          var dPulse = 0.35 + 0.45 * Math.abs(Math.sin(Date.now() * 0.01));
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 55, 55, ' + dPulse.toFixed(2) + ')';
+          ctx.lineWidth = 2.8;
+          ctx.strokeRect(S.gridOffX + c * S.cellW + 4, S.gridOffY + r * S.cellH + 4, S.cellW - 8, S.cellH - 8);
+          ctx.restore();
+        }
+        // Effet visuel Spore Zombie : aura violette de ralentissement
+        if ((pl.sporeSlowTimer || 0) > 0) {
+          ctx.save();
+          var sg2 = ctx.createRadialGradient(cx, baseY - sc * 24, 4, cx, baseY - sc * 24, S.cellW * 0.42);
+          sg2.addColorStop(0, 'rgba(180, 70, 255, 0.34)'); sg2.addColorStop(1, 'rgba(110, 20, 180, 0)');
+          ctx.fillStyle = sg2; ctx.beginPath(); ctx.arc(cx, baseY - sc * 24, S.cellW * 0.42, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
         OG.PlantArt.draw(ctx, pl.type, cx, baseY, sc, pl.frame, {
           hpRatio: pl.hp / pl.maxHp,
           helmetRatio: pl.helmetMaxHpT ? pl.helmetHpT / pl.helmetMaxHpT : 1,

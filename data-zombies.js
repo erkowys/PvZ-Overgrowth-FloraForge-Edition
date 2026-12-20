@@ -5,7 +5,7 @@ OG.Zombies = {
   LIST: [
     'basic', 'wave_zombie', 'cone_zombie', 'fat_zombie', 'bucket_zombie',
     'rugby_zombie', 'sorcier_zombie', 'vieux_zombie', 'healer_zombie',
-    'sonnambul', 'phantom_zombie', 'gargantuar'
+    'sonnambul', 'phantom_zombie', 'lantern_zombie', 'spore_zombie', 'gargantuar'
   ],
 
   DATA: {
@@ -85,6 +85,20 @@ OG.Zombies = {
       shirt: '#3e6288', hair: '#a0e8ff', isPhantom: true,
       ability: { name: 'Phase Spectrale', desc: 'Traverse la toute première plante qu\'il rencontre sans s\'arrêter, puis combat normalement.' },
       desc: 'Spectre nocturne translucide. Traverse ta première ligne de défense comme un fantôme !'
+    },
+    lantern_zombie: {
+      id: 'lantern_zombie', name: 'Lantern Zombie', role: 'Protecteur v2.3',
+      hp: 340, speed: 20, dmg: 20, speedTxt: 'Normale', topPx: 80,
+      shirt: '#224438', hair: '#18241e', isLantern: true,
+      ability: { name: 'Brume de Lanterne', desc: 'Son aura spectrale (2 cases) réduit de 30% les dégâts reçus par lui et ses alliés proches. À sa mort, sa lanterne explose (35 dmg à la plante la plus proche).' },
+      desc: 'Rôdeur encapuchonné de la Forêt Nocturne. Sa lanterne protège les zombies proches et explose en flammes vertes à sa mort.'
+    },
+    spore_zombie: {
+      id: 'spore_zombie', name: 'Spore Zombie', role: 'Saboteur v2.3',
+      hp: 310, speed: 18, dmg: 18, speedTxt: 'Normale', topPx: 76,
+      shirt: '#48285e', hair: '#9a40e8', isSpore: true,
+      ability: { name: 'Spores Paralysantes', desc: 'Chaque morsure relâche des spores toxiques qui ralentissent de 45% la cadence d\'attaque et de production de la plante pendant 4 secondes.' },
+      desc: 'Infecté par des champignons violets lumineux. Ralentit fortement les plantes qu\'il mord avec ses spores paralysantes.'
     },
     gargantuar: {
       id: 'gargantuar', name: 'Gargantuar', role: 'Boss',

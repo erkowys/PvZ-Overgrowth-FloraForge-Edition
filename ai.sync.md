@@ -1,12 +1,10 @@
-# PvZ: Overgrowth — FloraForge Edition (v2.2)
+# PvZ: Overgrowth — FloraForge Edition (v2.3)
 
 ## Changelog
-### v2.2 — "Panoramic World Maps, Rebalance & QoL Overhaul"
-- **World Maps panoramiques zoomées & scrollables (Actes 1 & 2)** : largeur 2.45× avec glissement souris/tactile + molette, centrage automatique sur le niveau en cours et barre de scroll en bas.
-- **Corrections graphiques Acte 1** : montagnes ancrées sous la ligne de collines (zéro flottement), rivière prenant sa source naturellement dans la vallée (et non sur la montagne), pont en bois sur la rivière.
-- **Équilibrage Soleil & Cadence** :
-  - Production solaire : `9.2s` (Sunflower, Double Sunflower, Sun Shooter, Solar Lotus), Sun-Shroom `+15 / 9.8s` -> `+27 / 9.2s`, soleils du ciel `14s` (jour) / `22s` (nuit).
-  - Cadences : Peashooter/Repeater/Sun Shooter `2.35s`, Metal Shooter `2.5s`, Strawberry `0.85s`, Puff-Shroom `1.9s`, Toxic Berry `0.78s`, Chomper `2.4s`, Iron Chomper `2.2s`.
-- **Aperçu de portée universel** : toutes les plantes offensives (tireurs pleine ligne, mêlée, gaz, explosions) + Solar Lotus affichent leur portée au survol avant placement.
-- **Menu principal 10× plus cool** : parallaxe 3D à la souris sur tout le décor, barre de progression de campagne, barres d'accent lumineuses et plante animée en direct dans le **FloraForge Spotlight**.
-- **QoL** : clignotement avant disparition des soleils/objets (<3s), alerte rouge de danger sur le porche, bouton **Call Wave** entre les vagues et récap de stats en fin de partie.
+### v2.3 — "Nocturnal Expansion, 10x Visuals & 10 QoL"
+- **2 nouveaux Zombies Acte 2** (intégrés dans Campaign, Endless, Grimoire & Mod Menu) :
+  - **Lantern Zombie** (dès Forêt 2 / niv. 12) : 340 HP, aura spectrale (2 cases) réduisant de 30% les dégâts reçus par lui et ses alliés proches, explosion verte à sa mort (35 dmg à la plante la plus proche).
+  - **Spore Zombie** (dès Forêt 5 / niv. 15) : 310 HP, chaque morsure ralentit de 45% la cadence d'attaque/production de la plante pendant 4s.
+- **Terrains & Zones de spawn 10× plus beaux** : Acte 1 (route pavée, trottoir, buissons fleuris, boîte aux lettres, porche avec paillasson) et Acte 2 (lisière brumeuse, pierres moussues, lanterne vacillante, brume animée) + marqueurs d'arrivée par rangée.
+- **World Maps 10× plus décorées** : Acte 1 (granges rouges & silos, clôtures, bottes de foin, nénuphars, oiseaux, papillons) et Acte 2 (arches en pierre envahies de lierre, réverbères spectraux, yeux lumineux dans les buissons, chauves-souris devant la lune).
+- **10 nouveaux ajouts QoL** : vitesse `3x`, remboursement Pelle `+25%`, Auto-Collect Soleils (option 1.5s), Next Wave Preview au survol, surlignage rouge des plantes <30% HP, re-sélection rapide (`R` ou clic molette), bouton Auto-Fill Deck, indicateur de soleil manquant (`-X`) sur les cartes, navigation clavier World Map (Flèches/Q/D/Entrée) et mini-compteur `Sun/min`.

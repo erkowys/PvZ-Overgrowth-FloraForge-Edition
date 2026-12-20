@@ -17,6 +17,8 @@ OG.State = {
   showHPText: false,
   landscapeMode: false,
   hoverSunCollect: true,
+  autoCollectSun: false,
+  showSunRate: true,
   muted: false,
   lastDeck: [],
   modsInstalled: { dmg_teller: false },
@@ -39,6 +41,7 @@ OG.State = {
 
   sun: 150,
   selectedPlant: null,
+  lastPlantedType: null,
   shovelMode: false,
   multiPlant: false,
   heldItem: null,
@@ -53,7 +56,7 @@ OG.State = {
   running: false, paused: false, gameOver: false, gameWon: false,
   timeFrozen: false, noCooldown: false, speedMult: 1,
   shakeTime: 0, shakeAmp: 0,
-  matchStats: { kills: 0, planted: 0, fusions: 0, timeSec: 0 },
+  matchStats: { kills: 0, planted: 0, fusions: 0, timeSec: 0, sunEarned: 0 },
 
   W: 0, H: 0, cellW: 90, cellH: 90, gridOffX: 54, gridOffY: 74,
   HUD_TOP: 74, HUD_BOT: 54, PORCH_W: 54, ROAD_W: 48,
@@ -70,6 +73,8 @@ OG.State = {
       this.showHPText = !!s.showHPText;
       this.landscapeMode = !!s.landscapeMode;
       if (typeof s.hoverSunCollect === 'boolean') this.hoverSunCollect = s.hoverSunCollect;
+      if (typeof s.autoCollectSun === 'boolean') this.autoCollectSun = s.autoCollectSun;
+      if (typeof s.showSunRate === 'boolean') this.showSunRate = s.showSunRate;
       if (typeof s.muted === 'boolean') { this.muted = s.muted; if (OG.Audio) OG.Audio.muted = s.muted; }
       if (Array.isArray(s.lastDeck)) this.lastDeck = s.lastDeck;
       if (s.modsInstalled) this.modsInstalled = Object.assign({ dmg_teller: false }, s.modsInstalled);
@@ -88,6 +93,8 @@ OG.State = {
         showHPText: this.showHPText,
         landscapeMode: this.landscapeMode,
         hoverSunCollect: this.hoverSunCollect,
+        autoCollectSun: this.autoCollectSun,
+        showSunRate: this.showSunRate,
         muted: this.muted,
         lastDeck: this.lastDeck,
         modsInstalled: this.modsInstalled,
