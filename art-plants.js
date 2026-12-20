@@ -451,27 +451,40 @@ OG.PlantArt = {
   },
 
   _solarLotus: function(ct, f) {
-    var bob = Math.sin((f || 0) * 0.09) * 2.2;
-    this._baseLeaves(ct, '#3ce074', '#167838');
-    // Pétales de lotus dorés & violets
-    ct.save(); ct.translate(0, -38 + bob);
-    for (var i = 0; i < 10; i++) {
-      ct.save(); ct.rotate(i * Math.PI * 2 / 10 + (f || 0) * 0.012);
-      ct.fillStyle = i % 2 === 0 ? '#ffd83b' : '#c678ff';
-      ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
-      ct.beginPath(); ct.ellipse(0, -18, 6.5, 13, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    var bob = Math.sin((f || 0) * 0.09) * 2.5;
+    // Aura douce de soin autour du Tournesol soigneur
+    var halo = ct.createRadialGradient(0, -45 + bob, 8, 0, -45 + bob, 32);
+    halo.addColorStop(0, 'rgba(90, 255, 150, 0.34)');
+    halo.addColorStop(1, 'rgba(90, 255, 150, 0)');
+    ct.fillStyle = halo; ct.beginPath(); ct.arc(0, -45 + bob, 32, 0, Math.PI * 2); ct.fill();
+
+    this._baseLeaves(ct, '#46e278', '#1a843e');
+    this._stem(ct, 0, -35 + bob, '#34b448');
+    // Tête de Tournesol dorée reconnaissable + pétales alternés or & lilas
+    ct.save(); ct.translate(0, -47 + bob);
+    var p = 1 + Math.sin((f || 0) * 0.14) * 0.04;
+    ct.scale(p, p);
+    for (var i = 0; i < 12; i++) {
+      ct.save(); ct.rotate(i * Math.PI * 2 / 12 + (f || 0) * 0.01);
+      ct.fillStyle = i % 3 === 0 ? '#c880ff' : (i % 2 ? '#ffbe18' : '#ffe44a');
+      ct.strokeStyle = this.INK; ct.lineWidth = 1.6;
+      ct.beginPath(); ct.ellipse(0, -16.5, 4.8, 9.2, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
       ct.restore();
     }
-    var cg = ct.createRadialGradient(-3, -3, 2, 0, 0, 15);
-    cg.addColorStop(0, '#fff6a8'); cg.addColorStop(0.55, '#a848e8'); cg.addColorStop(1, '#4a127a');
-    ct.fillStyle = cg; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
-    ct.beginPath(); ct.arc(0, 0, 14, 0, Math.PI * 2); ct.fill(); ct.stroke();
-    [[-5, -2], [5, -2]].forEach(function(e) {
-      ct.fillStyle = '#fff'; ct.beginPath(); ct.arc(e[0], e[1], 3.4, 0, Math.PI * 2); ct.fill();
-      ct.fillStyle = '#180a28'; ct.beginPath(); ct.arc(e[0], e[1], 1.6, 0, Math.PI * 2); ct.fill();
+    // Visage de Tournesol chaleureux
+    var g = ct.createRadialGradient(-2, -3, 1, 0, 0, 13);
+    g.addColorStop(0, '#d27c2e'); g.addColorStop(1, '#6e2e0c');
+    ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.beginPath(); ct.arc(0, 0, 13, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    [[-4.5, -2], [4.5, -2]].forEach(function(e) {
+      ct.fillStyle = '#fff'; ct.beginPath(); ct.arc(e[0], e[1], 2.9, 0, Math.PI * 2); ct.fill();
+      ct.fillStyle = '#18100a'; ct.beginPath(); ct.arc(e[0], e[1], 1.5, 0, Math.PI * 2); ct.fill();
     });
-    ct.strokeStyle = '#fff'; ct.lineWidth = 1.8;
-    ct.beginPath(); ct.arc(0, 2.5, 4.5, 0.15, Math.PI - 0.15); ct.stroke();
+    ct.strokeStyle = '#18100a'; ct.lineWidth = 1.8;
+    ct.beginPath(); ct.arc(0, 2.5, 4.6, 0.15, Math.PI - 0.15); ct.stroke();
+    // Petit emblème '+' vert au sommet du front
+    ct.strokeStyle = '#66ff99'; ct.lineWidth = 2.2; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(0, -10.5); ct.lineTo(0, -6.5); ct.moveTo(-2, -8.5); ct.lineTo(2, -8.5); ct.stroke();
     ct.restore();
   },
 

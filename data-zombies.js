@@ -83,7 +83,7 @@ OG.Zombies = {
       id: 'phantom_zombie', name: 'Zombie Fantôme', role: 'Spectre v2.0',
       hp: 260, speed: 24, dmg: 18, speedTxt: 'Flottante', topPx: 74,
       shirt: '#3e6288', hair: '#a0e8ff', isPhantom: true,
-      ability: { name: 'Phase Spectrale', desc: 'Traverse la toute première plante qu'il rencontre sans s'arrêter, puis combat normalement.' },
+      ability: { name: 'Phase Spectrale', desc: 'Traverse la toute première plante qu\'il rencontre sans s\'arrêter, puis combat normalement.' },
       desc: 'Spectre nocturne translucide. Traverse ta première ligne de défense comme un fantôme !'
     },
     gargantuar: {

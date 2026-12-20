@@ -145,7 +145,7 @@ OG.Plants = {
       note: 'Double production solaire sur une case' },
     { kind: 'upgrade', base: 'strawberry', withPlant: 'puf_shroom', result: 'toxic_berry', chance: 1.0,
       note: 'NOUVEAU v2.0 : Rafale de nuages toxiques perforants' },
-    { kind: 'upgrade', base: 'eggplant', withPlant: 'sunflower', result: 'solar_lotus', chance: 1.0,
+    { kind: 'upgrade', base: 'sunflower', withPlant: 'eggplant', result: 'solar_lotus', chance: 1.0,
       note: 'NOUVEAU v2.0 : Soleil + Soin de zone autour de lui' },
     { kind: 'evo', base: 'peashooter', withItem: 'bucket', result: 'metal_shooter', chance: 1.0,
       note: 'Seau lâché par le Zombie Seau' },
@@ -175,7 +175,7 @@ OG.Plants = {
 
   getRecipesFor: function(plantId) {
     return this.RECIPES.filter(function(r) {
-      return r.base === plantId || r.withPlant === plantId;
+      return r.base === plantId;
     });
   }
 };

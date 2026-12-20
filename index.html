@@ -3,72 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PvZ: Overgrowth — FloraForge Edition v2.0</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v2.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
 
-  <!-- ECRAN TITRE PC PLEIN ECRAN (v2.0) -->
+  <!-- ECRAN TITRE HYBRIDE PC (SIDEBAR GAUCHE + DA VERRE EMERAUDE v2.1) -->
   <section id="screen-menu" class="screen active">
     <canvas id="menuBgCanvas"></canvas>
-    <div class="pc-menu-shell">
-      <header class="pc-hero-banner">
-        <div class="hero-eyebrow">FLORAFORGE EDITION &bull; v2.0 &bull; PC EDITION</div>
+    <div class="menu-layout">
+      <aside class="menu-sidebar glass-sidebar">
+        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v2.1</div>
+        <nav class="sidebar-nav">
+          <button class="nav-btn primary" onclick="OG.UI.openChapters()">
+            <span class="nav-kicker">CAMPAGNE &bull; 2 ACTES</span>
+            <span class="nav-title">Aventure</span>
+          </button>
+          <button class="nav-btn emerald" onclick="OG.UI.openEndless()">
+            <span class="nav-kicker">SURVIE &bull; RECORD : <b id="menuStatEndless">Vague 0</b></span>
+            <span class="nav-title">Survie Infinie</span>
+          </button>
+          <button class="nav-btn violet" onclick="OG.Grimoire.open()">
+            <span class="nav-kicker">ENCYCLOP&Eacute;DIE &amp; CAPACIT&Eacute;S</span>
+            <span class="nav-title">Grimoire &amp; Fusions</span>
+          </button>
+          <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
+            <span class="nav-kicker">NOUVEAUT&Eacute;S</span>
+            <span class="nav-title">Changelog v2.1</span>
+          </button>
+          <div class="sidebar-split">
+            <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
+            <button class="nav-btn slate compact" onclick="OG.UI.openSettings()">Param&egrave;tres</button>
+          </div>
+          <button class="nav-btn crimson compact" onclick="OG.ModsAdmin.openAdminCode()">Admin Panel</button>
+        </nav>
+        <div class="sidebar-hint">Raccourcis : <b>1-6</b> Plantes &bull; <b>X</b> Pelle &bull; <b>Espace</b> Pause &bull; <b>Clic droit</b> Annuler</div>
+      </aside>
+
+      <div class="menu-hero">
+        <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION <span class="ver-pill">v2.0</span></div>
-      </header>
-
-      <div class="pc-menu-grid">
-        <button class="pc-tile primary span2" onclick="OG.UI.openChapters()">
-          <span class="tile-kicker">CAMPAGNE &bull; 2 ACTES (15 NIVEAUX)</span>
-          <span class="tile-title">Aventure</span>
-          <span class="tile-sub">Les Plaines Ensoleill&eacute;es &amp; La For&ecirc;t Nocturne</span>
-        </button>
-
-        <button class="pc-tile emerald" onclick="OG.UI.openEndless()">
-          <span class="tile-kicker">NOUVEAU MODE v2.0</span>
-          <span class="tile-title">Survie Infinie</span>
-          <span class="tile-sub">Record : <b id="menuStatEndless">Vague 0</b></span>
-        </button>
-
-        <button class="pc-tile violet" onclick="OG.Grimoire.open()">
-          <span class="tile-kicker">ENCYCLOP&Eacute;DIE &amp; CAPACIT&Eacute;S</span>
-          <span class="tile-title">Grimoire FloraForge</span>
-          <span class="tile-sub">Plantes, 9 Fusions &amp; 12 Zombies</span>
-        </button>
-
-        <button class="pc-tile amber" onclick="OG.UI.openChangelog()">
-          <span class="tile-kicker">HISTORIQUE</span>
-          <span class="tile-title">Changelog v2.0</span>
-          <span class="tile-sub">Nouvelles fusions, maps 10x &amp; &eacute;quilibrage</span>
-        </button>
-
-        <button class="pc-tile teal" onclick="OG.ModsAdmin.openMods()">
-          <span class="tile-kicker">EXTENSIONS</span>
-          <span class="tile-title">Mods</span>
-          <span class="tile-sub">DMG Teller &amp; plus</span>
-        </button>
-
-        <button class="pc-tile slate" onclick="OG.UI.openSettings()">
-          <span class="tile-kicker">CONFIGURATION</span>
-          <span class="tile-title">Param&egrave;tres</span>
-          <span class="tile-sub">Difficult&eacute; : <b id="menuStatDiff">Normal</b></span>
-        </button>
-
-        <button class="pc-tile crimson" onclick="OG.ModsAdmin.openAdminCode()">
-          <span class="tile-kicker">OUTILS DEV</span>
-          <span class="tile-title">Admin Panel</span>
-          <span class="tile-sub">Mod Menu &amp; D&eacute;blocage</span>
-        </button>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v2.1</span></div>
+        <div class="hero-progress-card glass-card">
+          <div class="hp-stats">
+            <div><small>PROGRESSION</small><strong id="menuStatLvl">Niveau 1</strong></div>
+            <div><small>PLANTES</small><strong id="menuStatPlants">2 / 9</strong></div>
+            <div><small>DIFFICULT&Eacute;</small><strong id="menuStatDiff">Normal</strong></div>
+          </div>
+          <button class="wood-btn primary" onclick="OG.UI.quickContinue()">Continuer l'Aventure &rarr;</button>
+        </div>
       </div>
-
-      <footer class="pc-menu-footer">
-        <div class="footer-stat">Progression : <strong id="menuStatLvl">Niveau 1</strong></div>
-        <div class="footer-stat">Plantes : <strong id="menuStatPlants">2 / 9</strong></div>
-        <button class="wood-btn primary small" onclick="OG.UI.quickContinue()">Continuer &rarr;</button>
-      </footer>
     </div>
   </section>
 
@@ -85,9 +71,21 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v2.1</span>
+            <strong>&laquo; Stability, Hybrid Menu &amp; Logical Maps &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Correction du crash JS :</b> fix de l'erreur de syntaxe dans <code>data-zombies.js</code> qui bloquait le Grimoire et les zombies.</li>
+            <li><b>Menu hybride PC :</b> retour de la colonne de navigation &agrave; gauche avec la nouvelle DA verre &eacute;meraude/obsidienne + d&eacute;cor de jardin propre et anim&eacute; &agrave; droite (fini la mini-bataille bugg&eacute;e).</li>
+            <li><b>World Maps 100% logiques :</b> Acte 1 avec rivi&egrave;re entre les rives et <b>pont en bois</b> (z&eacute;ro niveau sur l'eau) ; Acte 2 avec horizon rehauss&eacute; pour que tous les niveaux soient pos&eacute;s sur le sol forestier (z&eacute;ro niveau dans le ciel).</li>
+            <li><b>Solar Lotus rattach&eacute; au Tournesol :</b> visible uniquement dans la fiche du Tournesol au Grimoire, avec un sprite de Tournesol lumineux soigneur bien reconnaissable.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v2.0</span>
             <strong>&laquo; FloraForge Overhaul &amp; New Content &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>Nouvelle identit&eacute; visuelle PC :</b> menu principal plein &eacute;cran &eacute;quilibr&eacute; (fini le vide &agrave; droite), HUD moderne en verre &eacute;meraude/obsidienne, Grimoire grand format et <b>vrai sprite de pelle</b> (poign&eacute;e en D + lame arrondie).</li>

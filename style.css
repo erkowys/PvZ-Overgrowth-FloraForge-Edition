@@ -581,3 +581,19 @@ body.landscape .wave-bar { width: 14px; height: 100%; }
 .pick-frame { width: min(96vw, 860px); }
 .seed-slot { width: 96px; height: 98px; }
 .seed-name { font-size: 11.5px; max-width: 88px; }
+
+/* ── v2.1 HYBRID SIDEBAR + GLASS DA ── */
+#screen-menu { align-items: stretch; justify-content: flex-start; padding: 0; }
+.glass-sidebar {
+  width: min(440px, 90vw);
+  background: linear-gradient(180deg, rgba(10, 22, 18, 0.90), rgba(6, 14, 12, 0.96));
+  border-right: 2px solid rgba(114, 224, 72, 0.42);
+  box-shadow: 16px 0 56px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(12px);
+}
+.nav-btn.emerald { background: linear-gradient(135deg, #10a878, #0a564a); border-color: #66ffd2; }
+.glass-card {
+  background: rgba(10, 22, 18, 0.84);
+  border: 2px solid rgba(114, 224, 72, 0.45);
+  backdrop-filter: blur(10px);
+}
