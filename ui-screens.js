@@ -156,8 +156,8 @@ OG.UI = {
     OG.State.deck.forEach(function(pid, idx) {
       var pd = OG.Plants.DATA[pid];
       var c = document.createElement('div'); c.className = 'hud-card'; c.id = 'hcard-' + pid;
-      var cv = document.createElement('canvas'); cv.width = 56; cv.height = 52;
-      OG.PlantArt.drawPreview(cv.getContext('2d'), pid, 56, 52, 0);
+      var cv = document.createElement('canvas'); cv.width = 64; cv.height = 58;
+      OG.PlantArt.drawPreview(cv.getContext('2d'), pid, 64, 58, 0);
       c.appendChild(cv);
       c.insertAdjacentHTML('beforeend',
         '<span class="hud-card-key">' + (idx + 1) + '</span>' +
@@ -175,6 +175,8 @@ OG.UI = {
     }
     this.syncHeldSlot();
     OG.PlantArt.shovel(document.getElementById('shovelCanvas'), false);
+    var mp = document.getElementById('btnMultiPlant');
+    if (mp) mp.classList.toggle('active', OG.State.multiPlant);
   },
 
   syncHeldSlot: function() {

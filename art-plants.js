@@ -212,29 +212,54 @@ OG.PlantArt = {
     } else {
       g.addColorStop(0, '#f2cc74'); g.addColorStop(0.55, '#c28c38'); g.addColorStop(1, '#684010');
     }
+    var biteLvl = (variant === 'wood' && hpRatio !== undefined) ? (hpRatio < 0.33 ? 2 : hpRatio < 0.66 ? 1 : 0) : 0;
     ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.8;
-    ct.beginPath(); ct.ellipse(0, -25, 24, 27, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.beginPath();
+    if (biteLvl === 0) {
+      ct.ellipse(0, -25, 24, 27, 0, 0, Math.PI * 2);
+    } else if (biteLvl === 1) {
+      // Un gros croc manquant en haut à droite du crâne (style vrai PvZ)
+      ct.moveTo(0, -52);
+      ct.bezierCurveTo(-18, -52, -24, -40, -24, -25);
+      ct.bezierCurveTo(-24, -8, -14, 2, 0, 2);
+      ct.bezierCurveTo(16, 2, 24, -10, 24, -24);
+      ct.lineTo(16, -28); ct.lineTo(20, -34); ct.lineTo(11, -37); ct.lineTo(14, -44); ct.lineTo(5, -45); ct.lineTo(0, -52);
+    } else {
+      // Deux gros crocs manquants (crâne très entamé)
+      ct.moveTo(-4, -48);
+      ct.bezierCurveTo(-18, -48, -24, -38, -24, -24);
+      ct.bezierCurveTo(-24, -8, -14, 2, 0, 2);
+      ct.bezierCurveTo(14, 2, 22, -8, 22, -18);
+      ct.lineTo(12, -22); ct.lineTo(17, -28); ct.lineTo(8, -32); ct.lineTo(12, -39);
+      ct.lineTo(2, -40); ct.lineTo(4, -46); ct.lineTo(-4, -48);
+    }
+    ct.closePath(); ct.fill(); ct.stroke();
+
+    // Chair claire visible à l'intérieur du croc
+    if (biteLvl > 0) {
+      ct.strokeStyle = '#f5dfb0'; ct.lineWidth = 2;
+      ct.beginPath();
+      if (biteLvl === 1) { ct.moveTo(22, -25); ct.lineTo(15, -29); ct.lineTo(18, -35); ct.lineTo(10, -38); ct.lineTo(12, -44); }
+      else { ct.moveTo(20, -19); ct.lineTo(11, -23); ct.lineTo(15, -29); ct.lineTo(7, -33); ct.lineTo(10, -40); ct.lineTo(1, -41); }
+      ct.stroke();
+    }
+
     if (variant === 'metal') {
       ct.fillStyle = '#eef6ff';
       [[-15, -36], [15, -36], [-18, -22], [18, -22], [-12, -8], [12, -8]].forEach(function(r) {
         ct.beginPath(); ct.arc(r[0], r[1], 2.6, 0, Math.PI * 2); ct.fill();
       });
     }
-    [[-9, -30], [9, -30]].forEach(function(e) {
+    [[-9, -30], [7, -29]].forEach(function(e) {
       ct.fillStyle = '#fff'; ct.strokeStyle = OG.PlantArt.INK; ct.lineWidth = 1.8;
-      ct.beginPath(); ct.ellipse(e[0], e[1], 6.2, 7.2, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
-      ct.fillStyle = '#141414'; ct.beginPath(); ct.arc(e[0], e[1], 2.7, 0, Math.PI * 2); ct.fill();
+      ct.beginPath(); ct.ellipse(e[0], e[1], 6, 7, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#141414'; ct.beginPath(); ct.arc(e[0], e[1], 2.6, 0, Math.PI * 2); ct.fill();
     });
     ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
-    ct.beginPath(); ct.arc(0, -17, 7.5, 0.2, Math.PI - 0.2); ct.stroke();
-    if (variant === 'wood' && hpRatio !== undefined && hpRatio < 0.65) {
-      ct.strokeStyle = '#3a2008'; ct.lineWidth = 2.2;
-      ct.beginPath(); ct.moveTo(-12, -36); ct.lineTo(-4, -23); ct.lineTo(-9, -10); ct.stroke();
-    }
-    if (variant === 'wood' && hpRatio !== undefined && hpRatio < 0.33) {
-      ct.strokeStyle = '#3a2008'; ct.lineWidth = 2.4;
-      ct.beginPath(); ct.moveTo(7, -38); ct.lineTo(14, -24); ct.lineTo(8, -8); ct.stroke();
-    }
+    ct.beginPath();
+    if (biteLvl === 2) ct.arc(0, -12, 6, Math.PI + 0.3, Math.PI * 2 - 0.3); // inquiet quand très mangé
+    else ct.arc(0, -17, 7.5, 0.2, Math.PI - 0.2);
+    ct.stroke();
     if (variant === 'rugby' && (helmetRatio === undefined || helmetRatio > 0)) {
       this.itemIcon(ct, 'helmet', 0, -46, 1.55);
     }

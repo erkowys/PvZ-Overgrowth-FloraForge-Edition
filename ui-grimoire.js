@@ -5,6 +5,7 @@ OG.Grimoire = {
   tab: 'plants',
   rafId: null,
   animTargets: [],
+  _tipTO: null,
 
   open: function() {
     OG.Audio.click();
@@ -15,6 +16,7 @@ OG.Grimoire = {
   close: function() {
     OG.Audio.click();
     this._stopAnim();
+    this.hideTooltip();
     OG.UI.openMenu();
   },
 
@@ -26,10 +28,11 @@ OG.Grimoire = {
   setTab: function(tab) {
     this.tab = tab;
     this._stopAnim();
+    this.hideTooltip();
     document.getElementById('grimTabPlants').classList.toggle('active', tab === 'plants');
     document.getElementById('grimTabZombies').classList.toggle('active', tab === 'zombies');
     document.getElementById('grimDetail').innerHTML =
-      '<div class="grim-empty">Sélectionne une entrée à gauche pour ouvrir sa fiche et ses fusions.</div>';
+      '<div class="grim-empty">Sélectionne une entrée à gauche pour ouvrir sa fiche, sa capacité et ses fusions.</div>';
 
     var grid = document.getElementById('grimGrid');
     grid.innerHTML = '';
@@ -40,9 +43,9 @@ OG.Grimoire = {
       var data = tab === 'plants' ? OG.Plants.DATA[id] : OG.Zombies.DATA[id];
       var tile = document.createElement('div');
       tile.className = 'grim-tile';
-      var cv = document.createElement('canvas'); cv.width = 66; cv.height = 70;
-      if (tab === 'plants') OG.PlantArt.drawPreview(cv.getContext('2d'), id, 66, 70, 0);
-      else OG.ZombieArt.drawPreview(cv.getContext('2d'), id, 66, 70, 0);
+      var cv = document.createElement('canvas'); cv.width = 72; cv.height = 76;
+      if (tab === 'plants') OG.PlantArt.drawPreview(cv.getContext('2d'), id, 72, 76, 0);
+      else OG.ZombieArt.drawPreview(cv.getContext('2d'), id, 72, 76, 0);
       var sp = document.createElement('span'); sp.textContent = data.name;
       tile.appendChild(cv); tile.appendChild(sp);
       tile.onclick = function() {
@@ -57,15 +60,17 @@ OG.Grimoire = {
 
   _renderDetail: function(id, tab) {
     this._stopAnim();
+    this.hideTooltip();
     var box = document.getElementById('grimDetail');
     box.innerHTML = '';
     var d = tab === 'plants' ? OG.Plants.DATA[id] : OG.Zombies.DATA[id];
+    var self = this;
 
     var hero = document.createElement('div'); hero.className = 'grim-hero';
-    var hcv = document.createElement('canvas'); hcv.width = 100; hcv.height = 108;
+    var hcv = document.createElement('canvas'); hcv.width = 112; hcv.height = 120;
     this.animTargets.push({ cv: hcv, kind: tab, id: id });
     var hinfo = document.createElement('div');
-    hinfo.innerHTML = '<h3 style="font-size:22px;color:#ffe678;">' + d.name + '</h3>' +
+    hinfo.innerHTML = '<h3 style="font-size:25px;color:#ffe678;">' + d.name + '</h3>' +
       '<span class="grim-role">' + d.role + '</span>';
     hero.appendChild(hcv); hero.appendChild(hinfo);
     box.appendChild(hero);
@@ -82,6 +87,28 @@ OG.Grimoire = {
       st.innerHTML = '<small>' + p[0] + '</small><strong>' + p[1] + '</strong>';
       stats.appendChild(st);
     });
+
+    // Ligne CAPACITÉ + bouton 'i' interactif !
+    var capBox = document.createElement('div');
+    capBox.className = 'gstat full';
+    var capLbl = document.createElement('small'); capLbl.textContent = 'Capacité spéciale';
+    var capRow = document.createElement('div'); capRow.className = 'cap-row';
+    var capVal = document.createElement('strong'); capVal.textContent = d.ability ? d.ability.name : 'Aucune';
+    capRow.appendChild(capVal);
+    if (d.ability && d.ability.desc) {
+      var ibtn = document.createElement('button');
+      ibtn.className = 'info-i-btn';
+      ibtn.textContent = 'i';
+      ibtn.title = 'Voir le détail de la capacité';
+      ibtn.onclick = function(e) {
+        e.stopPropagation();
+        OG.Audio.click();
+        self.showTooltip(d.ability.name, d.ability.desc, e);
+      };
+      capRow.appendChild(ibtn);
+    }
+    capBox.appendChild(capLbl); capBox.appendChild(capRow);
+    stats.appendChild(capBox);
     box.appendChild(stats);
 
     if (tab === 'plants') {
@@ -89,27 +116,34 @@ OG.Grimoire = {
       if (recs.length) {
         var tree = document.createElement('div'); tree.className = 'fusion-tree';
         tree.innerHTML = '<div class="fusion-tree-title">ARBRE DE FUSION &amp; &Eacute;VOLUTION</div>';
-        var self = this;
         recs.forEach(function(r) {
           var res = OG.Plants.DATA[r.result];
           var row = document.createElement('div');
           row.className = 'recipe-row' + (r.kind === 'upgrade' ? ' upg' : '');
 
-          var c1 = document.createElement('canvas'); c1.width = 46; c1.height = 48;
-          OG.PlantArt.drawPreview(c1.getContext('2d'), r.base, 46, 48, 0);
+          var c1 = document.createElement('canvas'); c1.width = 48; c1.height = 50;
+          OG.PlantArt.drawPreview(c1.getContext('2d'), r.base, 48, 50, 0);
           var op1 = document.createElement('span'); op1.className = 'recipe-op'; op1.textContent = '+';
 
-          var c2 = document.createElement('canvas'); c2.width = 46; c2.height = 48;
-          if (r.withPlant) OG.PlantArt.drawPreview(c2.getContext('2d'), r.withPlant, 46, 48, 0);
-          else OG.PlantArt.itemIcon(c2.getContext('2d'), r.withItem, 23, 27, 1.08);
+          var c2 = document.createElement('canvas'); c2.width = 48; c2.height = 50;
+          if (r.withPlant) OG.PlantArt.drawPreview(c2.getContext('2d'), r.withPlant, 48, 50, 0);
+          else OG.PlantArt.itemIcon(c2.getContext('2d'), r.withItem, 24, 28, 1.1);
 
           var op2 = document.createElement('span'); op2.className = 'recipe-op'; op2.textContent = '→';
 
-          var c3 = document.createElement('canvas'); c3.width = 54; c3.height = 56;
+          var c3 = document.createElement('canvas'); c3.width = 56; c3.height = 58;
           self.animTargets.push({ cv: c3, kind: 'plants', id: r.result });
 
           var ri = document.createElement('div'); ri.className = 'recipe-info';
           ri.innerHTML = '<strong>' + res.name + '</strong><span>' + res.hp + ' HP • ' + (res.dmg || 0) + ' dmg — ' + r.note + '</span>';
+
+          if (res.ability && res.ability.desc) {
+            var ib2 = document.createElement('button');
+            ib2.className = 'info-i-btn'; ib2.textContent = 'i';
+            ib2.onclick = function(e) { e.stopPropagation(); OG.Audio.click(); self.showTooltip(res.ability.name, res.ability.desc, e); };
+            ri.firstChild.appendChild(document.createTextNode(' '));
+            ri.firstChild.appendChild(ib2);
+          }
 
           row.appendChild(c1); row.appendChild(op1); row.appendChild(c2);
           row.appendChild(op2); row.appendChild(c3); row.appendChild(ri);
@@ -119,15 +153,35 @@ OG.Grimoire = {
       }
     }
 
-    var frame = 0, self2 = this;
+    var frame = 0;
     function loop() {
       frame++;
-      self2.animTargets.forEach(function(t) {
+      self.animTargets.forEach(function(t) {
         if (t.kind === 'plants') OG.PlantArt.drawPreview(t.cv.getContext('2d'), t.id, t.cv.width, t.cv.height, frame);
         else OG.ZombieArt.drawPreview(t.cv.getContext('2d'), t.id, t.cv.width, t.cv.height, frame);
       });
-      self2.rafId = requestAnimationFrame(loop);
+      self.rafId = requestAnimationFrame(loop);
     }
     this.rafId = requestAnimationFrame(loop);
+  },
+
+  showTooltip: function(title, desc, e) {
+    var tt = document.getElementById('grimTooltip');
+    if (!tt) return;
+    tt.innerHTML = '<div class="gt-title">' + title + '</div><div class="gt-body">' + desc + '</div>';
+    tt.style.display = 'block';
+    var tw = tt.offsetWidth || 280, th = tt.offsetHeight || 90;
+    var x = Math.min(window.innerWidth - tw - 12, e.clientX + 14);
+    var y = Math.min(window.innerHeight - th - 12, e.clientY + 14);
+    tt.style.left = Math.max(10, x) + 'px';
+    tt.style.top = Math.max(10, y) + 'px';
+    clearTimeout(this._tipTO);
+    this._tipTO = setTimeout(function() { tt.style.display = 'none'; }, 5000);
+    document.addEventListener('click', function hideOnce() { tt.style.display = 'none'; }, { once: true });
+  },
+
+  hideTooltip: function() {
+    var tt = document.getElementById('grimTooltip');
+    if (tt) tt.style.display = 'none';
   }
 };

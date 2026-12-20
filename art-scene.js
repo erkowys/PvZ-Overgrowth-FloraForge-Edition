@@ -207,16 +207,16 @@ OG.Scene = {
         });
 
         // Position exacte AU-DESSUS du sommet réel du sprite
-        var bw = S.cellW * 0.64;
+        var bw = Math.max(66, S.cellW * 0.72);
         var spriteTop = baseY - (def.topPx || 64) * sc;
-        var topY = Math.max(S.gridOffY + 4, spriteTop - 12);
+        var topY = Math.max(S.gridOffY + 4, spriteTop - 16);
 
         if (pl.type === 'rugby_nut' && (pl.helmetHpT || 0) > 0) {
-          this._bar(ctx, cx, Math.max(S.gridOffY + 2, topY - 10), bw, pl.helmetHpT, pl.helmetHpT, pl.helmetMaxHpT, '#3282ff', 'HPT', S.showHPText);
+          this._bar(ctx, cx, Math.max(S.gridOffY + 2, topY - 15), bw, pl.helmetHpT, pl.helmetHpT, pl.helmetMaxHpT, '#3282ff', 'HPT', S.showHPText);
           this._hpBar(ctx, cx, topY, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
         } else if (pl.type === 'chomper') {
           this._hpBar(ctx, cx, topY - 4, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
-          ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(cx - bw / 2, topY + 6, bw, 5);
+          ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(cx - bw / 2, topY + 12, bw, 6);
           ctx.fillStyle = pl.digesting ? '#b975ff' : '#ff3838';
           ctx.fillRect(cx - bw / 2, topY + 6, bw * (pl.chomperGauge || 0), 5);
         } else if (pl.hp < pl.maxHp || S.showHPText) {
@@ -268,7 +268,7 @@ OG.Scene = {
       }
 
       // Position exacte AU-DESSUS du sommet réel du zombie (y compris cône/seau/chapeau/Gargantuar)
-      var bw = def.isGargantuar ? S.cellW * 1.1 : S.cellW * 0.64;
+      var bw = def.isGargantuar ? Math.max(105, S.cellW * 1.15) : Math.max(66, S.cellW * 0.72);
       var spriteTop = baseY - (def.topPx || 68) * sc;
       var extras = [];
       if ((z.journalHp || 0) > 0) extras.push([z.journalHp, z.journalMaxHp, '#3888ff', 'HPT']);
@@ -278,9 +278,9 @@ OG.Scene = {
       if ((z.sorcierShieldHp || 0) > 0) extras.push([z.sorcierShieldHp, z.sorcierShieldMaxHp, '#9a44ff', 'BLC']);
       if ((z.healerShieldHp || 0) > 0) extras.push([z.healerShieldHp, z.healerShieldMaxHp, '#ee4499', 'BLC']);
 
-      var totalH = (extras.length + 1) * 10;
+      var totalH = (extras.length + 1) * 15;
       var yCur = Math.max(S.gridOffY + 4, spriteTop - totalH - 4);
-      extras.forEach(function(b) { self._bar(ctx, z.x, yCur, bw, b[0], b[0], b[1], b[2], b[3], S.showHPText); yCur += 10; });
+      extras.forEach(function(b) { self._bar(ctx, z.x, yCur, bw, b[0], b[0], b[1], b[2], b[3], S.showHPText); yCur += 15; });
       self._hpBar(ctx, z.x, yCur, bw, z.hp, z.displayHp, z.maxHp, S.showHPText);
     });
   },
@@ -331,10 +331,26 @@ OG.Scene = {
         ctx.fillStyle = 'rgba(255, 220, 60, 0.35)';
         ctx.beginPath(); ctx.ellipse(-baseR * 1.2, 0, baseR * 1.3, baseR * 0.55, 0, 0, Math.PI * 2); ctx.fill();
         OG.PlantArt.sunOrb(ctx, 0, 0, baseR * 1.05);
-      } else if (p.isPufCloud) {
-        var rCloud = Math.max(7, S.cellH * 0.092) * (p.rScale || 1);
-        ctx.fillStyle = 'rgba(185, 80, 255, ' + Math.max(0.2, p.life / p.maxLife * 0.85) + ')';
-        ctx.beginPath(); ctx.arc(0, 0, rCloud, 0, Math.PI * 2); ctx.fill();
+      } else if (p.isToxicGas) {
+        var rGas = Math.max(15, S.cellH * 0.19);
+        var lifeA = Math.min(1, p.life / (p.maxLife * 0.35));
+        var tG = Date.now() * 0.012;
+        ctx.globalAlpha = Math.max(0.15, lifeA * 0.9);
+        // Nuage de gaz toxique violet en 3 volutes
+        var gHalo = ctx.createRadialGradient(0, 0, rGas * 0.2, 0, 0, rGas * 1.55);
+        gHalo.addColorStop(0, 'rgba(215, 120, 255, 0.85)');
+        gHalo.addColorStop(0.55, 'rgba(140, 35, 215, 0.55)');
+        gHalo.addColorStop(1, 'rgba(70, 0, 130, 0)');
+        ctx.fillStyle = gHalo;
+        ctx.beginPath(); ctx.arc(0, 0, rGas * 1.55, 0, Math.PI * 2); ctx.fill();
+        for (var vi = 0; vi < 3; vi++) {
+          var va = tG + vi * 2.1;
+          var vx = Math.cos(va) * rGas * 0.32 - vi * 4;
+          var vy = Math.sin(va) * rGas * 0.25;
+          ctx.fillStyle = vi === 0 ? 'rgba(235, 175, 255, 0.85)' : 'rgba(165, 60, 235, 0.65)';
+          ctx.beginPath(); ctx.arc(vx, vy, rGas * (0.72 - vi * 0.12), 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
       } else if (p.isHeal) {
         // GROS orbe curatif magique de l'Aubergine
         var hr = baseR * 1.48;
@@ -459,26 +475,30 @@ OG.Scene = {
   },
 
   _bar: function(ctx, x, y, w, val, trailVal, maxVal, col, tag, showText) {
-    var h = 8.5, left = x - w / 2;
+    var h = 13.5, left = x - w / 2;
     var pct = Math.max(0, Math.min(1, val / Math.max(1, maxVal)));
     var tPct = Math.max(pct, Math.min(1, trailVal / Math.max(1, maxVal)));
-    ctx.fillStyle = 'rgba(0,0,0,0.62)';
+    ctx.fillStyle = 'rgba(0,0,0,0.72)';
     ctx.fillRect(left, y, w, h);
     if (tPct > pct) {
-      ctx.fillStyle = 'rgba(255, 240, 170, 0.85)';
+      ctx.fillStyle = 'rgba(255, 240, 170, 0.9)';
       ctx.fillRect(left, y, w * tPct, h);
     }
     ctx.fillStyle = col;
     ctx.fillRect(left, y, w * pct, h);
-    ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.lineWidth = 1.5;
     ctx.strokeRect(left, y, w, h);
     if (tag) {
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 7.5px sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText(tag, left + 2.5, y + 6.8);
+      ctx.fillStyle = '#fff'; ctx.font = '900 9.5px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(tag, left + 3, y + 10.2);
     }
     if (showText) {
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 7.5px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(Math.ceil(val) + '/' + Math.ceil(maxVal), x, y + 6.8);
+      var txt = Math.ceil(val) + '/' + Math.ceil(maxVal);
+      ctx.font = '900 10.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.strokeStyle = 'rgba(0,0,0,0.88)'; ctx.lineWidth = 2.6;
+      ctx.strokeText(txt, x, y + 10.5);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(txt, x, y + 10.5);
     }
   }
 };

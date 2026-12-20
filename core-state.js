@@ -35,6 +35,7 @@ OG.State = {
   sun: 150,
   selectedPlant: null,
   shovelMode: false,
+  multiPlant: false,
   heldItem: null,
   cooldowns: {},
   hoverCell: { r: -1, c: -1 },

@@ -109,7 +109,7 @@ OG.Engine = {
       S.cellW = (S.W - S.HUD_TOP - S.HUD_BOT - S.PORCH_W - S.ROAD_W) / S.COLS;
       S.cellH = S.H / S.ROWS;
     } else {
-      S.HUD_TOP = 74; S.HUD_BOT = 54;
+      S.HUD_TOP = 86; S.HUD_BOT = 52;
       S.gridOffX = S.PORCH_W;
       S.gridOffY = S.HUD_TOP;
       S.cellW = (S.W - S.PORCH_W - S.ROAD_W) / S.COLS;
@@ -408,18 +408,20 @@ OG.Engine = {
 
         if (pl.type === 'puf_shroom') {
           var cxR = this.cx(c);
-          var hasNear = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > cxR - 10 && z.x <= cxR + S.cellW * 4; });
+          var hasNear = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > cxR - 10 && z.x <= cxR + S.cellW * 3.6; });
           if (hasNear) {
             pl.shootTimer -= dtMs;
             if (pl.shootTimer <= 0) {
               pl.shootTimer = 1500; pl.recoil = 0.85;
-              var cyR = this.cy(r);
-              for (var bi = 0; bi < 6; bi++) {
-                S.projectiles.push({
-                  x: cxR + (0.15 + Math.random() * 0.25) * S.cellW, y: cyR + (Math.random() - 0.5) * 16,
-                  row: r, dmg: 15, speed: 135, isPufCloud: true, life: 2000, maxLife: 2000, rScale: 0.8 + Math.random() * 0.45
-                });
-              }
+              var pSc = OG.Scene.plantScale(S);
+              // Aligné pile devant la bouche/embout du Puf-Shroom (baseY - 9*sc)
+              var mouthX = cxR + pSc * 18;
+              var mouthY = OG.Scene.groundY(S, r) - pSc * 9;
+              S.projectiles.push({
+                x: mouthX, y: mouthY, startX: mouthX, maxDist: S.cellW * 3.5,
+                row: r, dmg: 15, speed: 230, isToxicGas: true,
+                life: 1600, maxLife: 1600, hitSet: []
+              });
               OG.Audio.shoot();
             }
           }
@@ -490,13 +492,16 @@ OG.Engine = {
         }
         continue;
       }
-      if (p.isPufCloud) {
-        p.life -= dtMs; if (p.life <= 0) { p.gone = true; continue; }
+      if (p.isToxicGas) {
+        p.life -= dtMs;
         p.x += p.speed * dt;
+        if (p.life <= 0 || (p.x - p.startX) >= p.maxDist) { p.gone = true; continue; }
         for (var zi = 0; zi < S.zombies.length; zi++) {
           var z = S.zombies[zi];
-          if (!z.dead && z.row === p.row && Math.abs(z.x - p.x) < S.cellW * 0.25) {
-            this.damageZombie(z, p.dmg); this.spawnBurst(p.x, p.y, '#cc77ff', 4); p.gone = true; break;
+          if (!z.dead && z.row === p.row && p.hitSet.indexOf(z) < 0 && Math.abs(z.x - p.x) < S.cellW * 0.28) {
+            p.hitSet.push(z);
+            this.damageZombie(z, p.dmg);
+            this.spawnBurst(p.x, p.y, '#cc77ff', 5);
           }
         }
         continue;
@@ -629,7 +634,7 @@ OG.Engine = {
         }
       }
 
-      // Gargantuar Smash avec ONDE DE CHOC + SCREEN SHAKE !
+      // Gargantuar Smash : animation de 2 secondes (levée + impact au sol à 72% + onde de choc)
       if (z.type === 'gargantuar') {
         if (z.hp / z.maxHp < 0.5 && z.gargPhase === 1) {
           z.gargPhase = 2; z.originalSpeed = z.baseSpeed * 2; spd = z.originalSpeed;
@@ -638,22 +643,34 @@ OG.Engine = {
           OG.UI.toast('GARGANTUAR PHASE 2 !'); this.spawnBurst(z.x, zy, '#ff3300', 20);
         }
         var gc = this._rightmostCol(z.row);
-        z.gargSmashTimer -= dtMs;
-        if (z.gargSmashTimer <= 0 && gc >= 0 && (z.x - this.cx(gc)) < S.cellW * 2.2) {
-          z.gargSmashTimer = 2200; z.gargSmashing = 600;
-          var rad = S.cellW * 2.0;
-          this.spawnShockwave(z.x, zy, rad, '#ff5500', 0.50);
-          this.spawnShockwave(z.x, zy, rad * 0.72, '#ffcc33', 0.38);
-          this.triggerShake(12, 0.36);
-          for (var r2 = 0; r2 < S.ROWS; r2++) for (var c2 = 0; c2 < S.COLS; c2++) {
-            if (S.grid[r2][c2] && Math.hypot(this.cx(c2) - z.x, this.cy(r2) - zy) < rad) {
-              S.grid[r2][c2].hp -= 450; this.spawnBurst(this.cx(c2), this.cy(r2), '#ff4400', 8);
-              if (S.grid[r2][c2].hp <= 0) S.grid[r2][c2] = null;
+        if ((z.gargSmashAnim || 0) > 0) {
+          var prevP = z.gargSmashAnim;
+          z.gargSmashAnim += dtMs / 2000; // 2 secondes complètes
+          if (prevP < 0.72 && z.gargSmashAnim >= 0.72) {
+            // Impact exact du poteau au sol !
+            var rad = S.cellW * 2.0;
+            var hitX = z.x - S.cellW * 0.45;
+            this.spawnShockwave(hitX, zy, rad, '#ff5500', 0.55);
+            this.spawnShockwave(hitX, zy, rad * 0.7, '#ffcc33', 0.40);
+            this.triggerShake(13, 0.38);
+            for (var r2 = 0; r2 < S.ROWS; r2++) for (var c2 = 0; c2 < S.COLS; c2++) {
+              if (S.grid[r2][c2] && Math.hypot(this.cx(c2) - hitX, this.cy(r2) - zy) < rad) {
+                S.grid[r2][c2].hp -= 450; this.spawnBurst(this.cx(c2), this.cy(r2), '#ff4400', 10);
+                if (S.grid[r2][c2].hp <= 0) S.grid[r2][c2] = null;
+              }
             }
+            OG.Audio.boom(); OG.UI.toast('SMASH ! 450 dégâts !');
           }
-          OG.Audio.boom(); OG.UI.toast('SMASH ! 450 dégâts !');
+          if (z.gargSmashAnim >= 1) {
+            z.gargSmashAnim = 0;
+            z.gargSmashTimer = 1800;
+          }
+        } else {
+          z.gargSmashTimer -= dtMs;
+          if (z.gargSmashTimer <= 0 && gc >= 0 && (z.x - this.cx(gc)) < S.cellW * 2.1) {
+            z.gargSmashAnim = 0.001; // démarre l'animation de 2s
+          }
         }
-        if (z.gargSmashing > 0) z.gargSmashing -= dtMs;
       }
 
       if (z.type === 'fat_zombie') {
@@ -661,8 +678,9 @@ OG.Engine = {
         if (z.lastCol === undefined) z.lastCol = cn;
         if (cn !== z.lastCol && cn >= 0 && cn < S.COLS) {
           z.lastCol = cn;
-          var nr = Math.floor(Math.random() * S.ROWS);
-          z.row = nr === z.row ? (nr + 1) % S.ROWS : nr;
+          if (z.row <= 0) z.row = 1;
+          else if (z.row >= S.ROWS - 1) z.row = S.ROWS - 2;
+          else z.row += (Math.random() < 0.5 ? -1 : 1);
         }
       }
 
@@ -688,7 +706,7 @@ OG.Engine = {
         var pdt = Math.min(z.pushTimer, dtMs);
         z.x += (z.pushTarget - z.x) * Math.cos((1 - z.pushTimer / z.pushTotal) * Math.PI * 0.5) * 8 * dt;
         z.pushTimer -= pdt; if (z.pushTimer <= 0) z.x = z.pushTarget;
-      } else if (!z.eating) {
+      } else if (!z.eating && !(z.type === 'gargantuar' && (z.gargSmashAnim || 0) > 0)) {
         var ranged = (z.type === 'sorcier_zombie' || z.type === 'healer_zombie');
         if (!ranged || ((z.shootingPause || 0) <= 0 && (z.stopX === undefined || z.x > z.stopX))) z.x -= spd * dt;
       }
@@ -799,7 +817,7 @@ OG.Engine = {
       shootTimer: 2600, shootingPause: 0,
       healerAuraActive: false, healerAuraTimer: 2000, healerHealTimer: 4500,
       healerTotalHealed: 0, healerShieldDone: false, healerShieldHp: 0, healerShieldMaxHp: 0,
-      gargPhase: 1, gargSmashTimer: 2200, gargSmashing: 0, sonnambulAwake: false
+      gargPhase: 1, gargSmashTimer: 2000, gargSmashAnim: 0, sonnambulAwake: false
     };
     S.zombies.push(z);
     return z;
@@ -917,7 +935,7 @@ OG.Engine = {
         S.grid[r][c] = this._makePlant(S.selectedPlant);
         OG.Audio.plant();
       }
-      S.selectedPlant = null; this._clearSelectUI();
+      if (!S.multiPlant) { S.selectedPlant = null; this._clearSelectUI(); }
     }
   },
 
@@ -952,6 +970,14 @@ OG.Engine = {
     this._clearSelectUI(); OG.UI.syncHeldSlot();
     document.getElementById('btnShovel').classList.toggle('active', S.shovelMode);
     OG.PlantArt.shovel(document.getElementById('shovelCanvas'), S.shovelMode);
+  },
+
+  toggleMultiPlant: function() {
+    OG.State.multiPlant = !OG.State.multiPlant;
+    OG.Audio.click();
+    var b = document.getElementById('btnMultiPlant');
+    if (b) b.classList.toggle('active', OG.State.multiPlant);
+    OG.UI.toast(OG.State.multiPlant ? 'Plantage multiple : ON' : 'Plantage multiple : OFF');
   },
 
   toggleSpeed: function() {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PvZ: Overgrowth — FloraForge Edition v1.2</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v1.3</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,7 +15,7 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar">
-        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v1.2</div>
+        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v1.3</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAGNE</span>
@@ -27,7 +27,7 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">NOUVEAUT&Eacute;S</span>
-            <span class="nav-title">Changelog v1.2</span>
+            <span class="nav-title">Changelog v1.3</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
@@ -41,7 +41,7 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v1.2</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v1.3</span></div>
         <div class="hero-progress-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Niveau 1</strong></div>
@@ -67,9 +67,23 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v1.3</span>
+            <strong>&laquo; PC Edition, Zombies Rework &amp; World Maps &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Interface 100% PC-first :</b> menu principal agrandi, gros boutons lisibles, barres de vie plus &eacute;paisses avec chiffres HP bien visibles.</li>
+            <li><b>Pelle en haut + Plantage multiple :</b> la pelle passe dans le HUD sup&eacute;rieur avec le nouveau bouton carr&eacute; <b>Plantage / Fusion multiple</b> juste &agrave; sa droite.</li>
+            <li><b>Grimoire complet :</b> retour du bouton <b>i</b> (infobulle de capacit&eacute;) sur chaque plante, fusion et zombie.</li>
+            <li><b>Zombies uniques &amp; animations refaites :</b> tous les zombies marchent bras tendus vers l'avant avec leur propre tenue ; <b>Fat Zombie</b> a son gros ventre vert et ne change plus que vers une rang&eacute;e voisine ; <b>Gargantuar</b> muscl&eacute; inspir&eacute; de PvZ avec animation de frappe de <b>2 secondes</b>.</li>
+            <li><b>Puf-Shroom &amp; Wall-Nut :</b> Puf-Shroom tire 1 seul nuage de gaz toxique (15 dmg) align&eacute; pile sur sa bouche ; Wall-Nut perd un vrai morceau croqu&eacute; quand elle est mang&eacute;e.</li>
+            <li><b>World Maps compl&egrave;tes :</b> d&eacute;cors restaur&eacute;s (montagnes, rivi&egrave;re, arbres, fleurs, for&ecirc;t nocturne, lune, mare, lucioles), plantes d&eacute;coratives aux niveaux de d&eacute;blocage et <b>&eacute;toile dor&eacute;e</b> sur les niveaux termin&eacute;s.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v1.2</span>
             <strong>&laquo; Arcane Fire &amp; Polish Update &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>Proportions &amp; Barres de vie exactes :</b> plantes et zombies recalibr&eacute;s et ancr&eacute;s au sol (z&eacute;ro flottement), barres de vie positionn&eacute;es math&eacute;matiquement au-dessus de chaque t&ecirc;te/chapeau.</li>
@@ -293,8 +307,16 @@
       </div>
       <div id="hudDeck" class="hud-deck"></div>
       <div id="hudItemSlot" class="item-slot empty" onclick="OG.Engine.clearHeldItem()" title="Objet tenu (clic droit ou cliquer ici pour rel&acirc;cher)">
-        <canvas id="hudItemCanvas" width="38" height="38"></canvas>
+        <canvas id="hudItemCanvas" width="40" height="40"></canvas>
         <span id="hudItemLabel">Vide</span>
+      </div>
+      <div class="hud-tools">
+        <button id="btnShovel" class="shovel-slot" onclick="OG.Engine.toggleShovel()" title="Pelle (Touche X)">
+          <canvas id="shovelCanvas" width="44" height="44"></canvas>
+        </button>
+        <button id="btnMultiPlant" class="multi-slot" onclick="OG.Engine.toggleMultiPlant()" title="Plantage / Fusion multiple (ON/OFF)">
+          <span class="multi-sq"></span>
+        </button>
       </div>
       <div class="hud-controls">
         <button id="btnSpeed" class="hud-icon-btn" onclick="OG.Engine.toggleSpeed()" title="Vitesse de jeu">1x</button>
@@ -312,9 +334,6 @@
         </div>
       </div>
       <div class="zcount-pill">Zombies : <strong id="hudZCount">0</strong></div>
-      <button id="btnShovel" class="shovel-slot" onclick="OG.Engine.toggleShovel()" title="Pelle (Touche X)">
-        <canvas id="shovelCanvas" width="42" height="42"></canvas>
-      </button>
     </div>
 
     <!-- MENU PAUSE -->
@@ -401,6 +420,7 @@
 
   <!-- TOAST NOTIFICATION -->
   <div id="toast"></div>
+  <div id="grimTooltip" class="grim-tooltip"></div>
 
 </div>
 

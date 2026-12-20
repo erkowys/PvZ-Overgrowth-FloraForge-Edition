@@ -11,125 +11,388 @@ OG.ZombieArt = {
       bucketHp: def.hptType === 'bucket' ? 700 : 0, bucketMaxHp: 700,
       helmetHp: def.hptType === 'helmet' ? 1000 : 0, helmetMaxHp: 1000,
       journalHp: def.hptType === 'journal' ? 300 : 0, journalMaxHp: 300,
-      enraged: false, sonnambulAwake: false, gargPhase: 1, gargSmashing: 0, hitFlash: 0, eating: false
+      enraged: false, sonnambulAwake: false, gargPhase: 1, gargSmashAnim: 0, hitFlash: 0, eating: false
     };
+    if (def.isGargantuar) { this._drawGargantuar(ct, frame, ratio, z); return; }
+    if (def.isFat) { this._drawFat(ct, def, frame, ratio, z); return; }
+    this._drawHumanoid(ct, def, frame, ratio, z);
+  },
+
+  // ── ZOMBIE HUMANOIDE (Basic, Wave, Cone, Bucket, Rugby, Vieux, Sorcier, Healer, Sonnambul) ──
+  // Posture PvZ : tourné vers la GAUCHE, les DEUX bras tendus vers l'avant (gauche)
+  _drawHumanoid: function(ct, def, frame, ratio, z) {
     var t = frame || 0;
     var eating = !!z.eating;
-    var bob = eating ? Math.sin(t * 1.8) * 2.5 : -Math.abs(Math.sin(t * 0.75)) * 3;
-    var walk = eating ? 0 : Math.sin(t * 0.75) * 9;
-    var tilt = eating ? (-0.16 + Math.sin(t * 1.8) * 0.1) : (Math.sin(t * 0.75) * 0.05);
-    var scaleW = def.isGargantuar ? 1.48 : def.isFat ? 1.24 : 1.0;
-    var scaleH = def.isGargantuar ? 1.48 : 1.0;
     var flash = (z.hitFlash || 0) > 0;
+    var walk = eating ? 0 : Math.sin(t * 0.72);
+    var bob = eating ? Math.sin(t * 1.9) * 2.5 : -Math.abs(walk) * 2.5;
+    var tilt = eating ? (-0.18 + Math.sin(t * 1.9) * 0.08) : (-0.06 + walk * 0.04);
+    var skin = flash ? '#ffffff' : '#8eb372';
+    var skinDark = flash ? '#ffffff' : '#6c8e54';
 
     ct.save();
-    ct.scale((ratio || 1) * scaleW, (ratio || 1) * scaleH);
+    ct.scale(ratio || 1, ratio || 1);
 
-    // Ombre ancrée à y=0 (sol)
+    // Ombre au sol (y = 0)
     ct.fillStyle = 'rgba(0,0,0,0.30)';
-    ct.beginPath(); ct.ellipse(0, 1, 17, 4.8, 0, 0, Math.PI * 2); ct.fill();
+    ct.beginPath(); ct.ellipse(0, 1, 16, 4.5, 0, 0, Math.PI * 2); ct.fill();
 
-    // Jambes articulées posées au sol (pieds à y=0)
-    ct.fillStyle = flash ? '#ffffff' : '#333b32'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
-    ct.save(); ct.translate(-6, -15); ct.rotate(walk * 0.035);
-    ct.fillRect(-3.5, 0, 7, 15); ct.strokeRect(-3.5, 0, 7, 15);
-    ct.restore();
-    ct.save(); ct.translate(6, -15); ct.rotate(-walk * 0.035);
-    ct.fillRect(-3.5, 0, 7, 15); ct.strokeRect(-3.5, 0, 7, 15);
-    ct.restore();
+    // Couleur pantalon selon type
+    var pantsCol = flash ? '#ffffff'
+      : def.isRugby ? '#c8c8cc'
+      : def.isVieux ? '#2e303a'
+      : def.isSorcier ? '#321054'
+      : def.isHealer ? '#d8e8dc'
+      : def.isSonnambul ? '#7884b4'
+      : '#3b4238';
 
-    // Buste + tête inclinés autour des hanches (y=-14)
+    // Jambes articulées (pas naturel alterné)
+    var leg1 = walk * 0.32, leg2 = -walk * 0.32;
+    this._leg(ct, 3, -16, leg2, pantsCol, def.isRugby);
+    this._leg(ct, -3, -16, leg1, pantsCol, def.isRugby);
+
+    // Buste + bras + tête inclinés autour des hanches (y = -15)
     ct.save();
-    ct.translate(0, -14 + bob);
+    ct.translate(0, -15 + bob);
     ct.rotate(tilt);
 
-    // Torse
-    ct.fillStyle = flash ? '#ffffff' : (z.enraged ? '#7a1c1c' : def.shirt);
-    ct.fillRect(-12, -24, 24, 24); ct.strokeRect(-12, -24, 24, 24);
-    if (def.isRugby) {
-      ct.fillStyle = flash ? '#ffffff' : '#eef2f6';
-      ct.beginPath(); ct.ellipse(-13, -22, 7, 4.5, -0.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
-      ct.beginPath(); ct.ellipse(13, -22, 7, 4.5, 0.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
-    }
+    // Bras arrière (tendu vers la GAUCHE, légèrement plus haut)
+    var armBob = eating ? Math.sin(t * 2.2) * 4 : Math.sin(t * 0.72 + 1) * 2.5;
+    this._forwardArm(ct, -4, -18, -24, -16 + armBob, skinDark, def.isRugby ? '#c41e22' : null);
 
-    // Bras
-    var skin = flash ? '#ffffff' : ((def.isGargantuar && z.gargPhase === 2) ? '#b8823c' : '#8cb070');
-    var armSwing = eating ? Math.sin(t * 2.2) * 5 : walk * 0.4;
-    ct.strokeStyle = this.INK; ct.lineWidth = 9; ct.lineCap = 'round';
-    ct.beginPath(); ct.moveTo(-7, -17); ct.lineTo(-22 - armSwing, -8); ct.stroke();
-    ct.beginPath(); ct.moveTo(7, -16); ct.lineTo(20 + armSwing, -7); ct.stroke();
-    ct.strokeStyle = skin; ct.lineWidth = 5;
-    ct.beginPath(); ct.moveTo(-7, -17); ct.lineTo(-22 - armSwing, -8); ct.stroke();
-    ct.beginPath(); ct.moveTo(7, -16); ct.lineTo(20 + armSwing, -7); ct.stroke();
+    // Torse / Tenue unique par type
+    this._torso(ct, def, z, flash);
 
-    // Accessoires main
+    // Tête (tournée vers la gauche)
+    this._head(ct, def, z, flash, eating, t);
+
+    // Bras avant (tendu vers la GAUCHE, au premier plan)
+    this._forwardArm(ct, 2, -16, -22, -10 - armBob * 0.7, skin, def.isRugby ? '#c41e22' : null);
+
+    // Accessoires tenus en main (à gauche devant lui)
     if (def.hasFlag) {
-      var fx = 20 + armSwing;
-      ct.strokeStyle = '#6a3c12'; ct.lineWidth = 2.6;
-      ct.beginPath(); ct.moveTo(fx, -7); ct.lineTo(fx, -44); ct.stroke();
+      var fx = -22, fy = -10 - armBob * 0.7;
+      ct.strokeStyle = '#6a3c12'; ct.lineWidth = 2.8;
+      ct.beginPath(); ct.moveTo(fx, fy + 6); ct.lineTo(fx, fy - 38); ct.stroke();
       ct.fillStyle = '#e82424'; ct.strokeStyle = this.INK; ct.lineWidth = 1.6;
-      ct.beginPath(); ct.moveTo(fx, -44); ct.lineTo(fx - 21, -37 + Math.sin(t * 0.2) * 3); ct.lineTo(fx, -29); ct.closePath();
-      ct.fill(); ct.stroke();
+      ct.beginPath();
+      ct.moveTo(fx, fy - 38);
+      ct.lineTo(fx + 22, fy - 31 + Math.sin(t * 0.25) * 3);
+      ct.lineTo(fx, fy - 23);
+      ct.closePath(); ct.fill(); ct.stroke();
     }
     if (def.isVieux && !z.enraged && (z.journalHp || 0) > 0) {
-      ct.fillStyle = '#e4ddc8'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
-      ct.fillRect(-30, -23, 20, 21); ct.strokeRect(-30, -23, 20, 21);
-      ct.fillStyle = '#4a3c28'; ct.font = 'bold 5.5px sans-serif'; ct.fillText('NEWS', -28, -14);
+      var jx = -26, jy = -26;
+      ct.fillStyle = '#e8e2ce'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+      ct.fillRect(jx - 8, jy, 18, 22); ct.strokeRect(jx - 8, jy, 18, 22);
+      ct.strokeStyle = '#8a8268'; ct.lineWidth = 1;
+      ct.beginPath(); ct.moveTo(jx + 1, jy); ct.lineTo(jx + 1, jy + 22); ct.stroke();
+      ct.fillStyle = '#3a2c18'; ct.font = 'bold 5px sans-serif'; ct.fillText('NEWS', jx - 6, jy + 7);
     }
-    if (def.isGargantuar) {
-      ct.save(); ct.translate(20 + armSwing, -7); ct.rotate((z.gargSmashing || 0) > 0 ? 0.65 : -0.15);
-      ct.fillStyle = '#5a3210'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
-      ct.fillRect(-4, -14, 8, 52); ct.strokeRect(-4, -14, 8, 52);
-      ct.restore();
+    if (def.isSorcier) {
+      // Bâton magique tenu devant lui
+      var sx = -22, sy = -10 - armBob * 0.7;
+      ct.strokeStyle = '#4a2810'; ct.lineWidth = 3;
+      ct.beginPath(); ct.moveTo(sx, sy + 14); ct.lineTo(sx - 2, sy - 24); ct.stroke();
+      ct.fillStyle = '#cc55ff'; ct.strokeStyle = this.INK; ct.lineWidth = 1.5;
+      ct.beginPath(); ct.arc(sx - 2, sy - 27, 5.5, 0, Math.PI * 2); ct.fill(); ct.stroke();
     }
 
-    // Tête
-    if (flash) {
-      ct.fillStyle = '#ffffff';
-    } else {
-      var hg = ct.createRadialGradient(-4, -41, 3, 0, -37, 15);
-      hg.addColorStop(0, '#aad088'); hg.addColorStop(1, '#587842');
+    ct.restore();
+    ct.restore();
+  },
+
+  _leg: function(ct, x, y, rot, col, cleats) {
+    ct.save(); ct.translate(x, y); ct.rotate(rot);
+    ct.fillStyle = col; ct.strokeStyle = this.INK; ct.lineWidth = 1.9;
+    ct.fillRect(-3.5, 0, 7, 13); ct.strokeRect(-3.5, 0, 7, 13);
+    // Chaussure orientée à gauche
+    ct.fillStyle = cleats ? '#181414' : '#3a2210';
+    ct.beginPath(); ct.ellipse(-2.5, 14, 6.5, 3.2, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.restore();
+  },
+
+  _forwardArm: function(ct, x0, y0, x1, y1, skinCol, sleeveCol) {
+    ct.strokeStyle = this.INK; ct.lineWidth = 8.5; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(x0, y0); ct.lineTo(x1, y1); ct.stroke();
+    ct.strokeStyle = skinCol; ct.lineWidth = 4.8;
+    ct.beginPath(); ct.moveTo(x0, y0); ct.lineTo(x1, y1); ct.stroke();
+    if (sleeveCol) {
+      ct.strokeStyle = sleeveCol; ct.lineWidth = 5.5;
+      ct.beginPath(); ct.moveTo(x0, y0); ct.lineTo((x0 + x1) * 0.55, (y0 + y1) * 0.55); ct.stroke();
+    }
+    // Main
+    ct.fillStyle = skinCol; ct.strokeStyle = this.INK; ct.lineWidth = 1.5;
+    ct.beginPath(); ct.arc(x1 - 1, y1, 3.8, 0, Math.PI * 2); ct.fill(); ct.stroke();
+  },
+
+  _torso: function(ct, def, z, flash) {
+    ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    if (def.isSorcier) {
+      // Robe longue de sorcier violette avec étoiles
+      ct.fillStyle = flash ? '#fff' : '#4a1878';
+      ct.beginPath(); ct.moveTo(-11, -24); ct.lineTo(11, -24); ct.lineTo(14, 4); ct.lineTo(-14, 4); ct.closePath();
+      ct.fill(); ct.stroke();
+      ct.fillStyle = '#ffe055'; ct.font = '8px serif'; ct.fillText('★', -4, -10);
+      return;
+    }
+    if (def.isHealer) {
+      // Blouse médicale blanche + ceinture verte
+      ct.fillStyle = flash ? '#fff' : '#eef4f0';
+      ct.fillRect(-11, -24, 22, 25); ct.strokeRect(-11, -24, 22, 25);
+      ct.fillStyle = '#22bb44'; ct.fillRect(-2, -19, 4, 10); ct.fillRect(-5, -16, 10, 4);
+      return;
+    }
+    if (def.isRugby) {
+      // Maillot rouge + épaulières blanches + numéro 0
+      ct.fillStyle = flash ? '#fff' : '#c81c20';
+      ct.fillRect(-13, -25, 26, 25); ct.strokeRect(-13, -25, 26, 25);
+      ct.strokeStyle = '#fff'; ct.lineWidth = 1.8;
+      ct.beginPath(); ct.ellipse(-2, -13, 4.5, 6, 0, 0, Math.PI * 2); ct.stroke();
+      ct.fillStyle = flash ? '#fff' : '#eef2f6'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+      ct.beginPath(); ct.ellipse(-11, -24, 8, 5, -0.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.beginPath(); ct.ellipse(11, -24, 8, 5, 0.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      return;
+    }
+    if (def.isVieux) {
+      // Veste de bureau grise + chemise + cravate rouge
+      ct.fillStyle = flash ? '#fff' : (z.enraged ? '#6e1c1c' : '#40424e');
+      ct.fillRect(-11, -24, 22, 24); ct.strokeRect(-11, -24, 22, 24);
+      ct.fillStyle = '#e0dac8'; ct.beginPath(); ct.moveTo(-4, -24); ct.lineTo(2, -24); ct.lineTo(-1, -13); ct.closePath(); ct.fill();
+      ct.fillStyle = z.enraged ? '#ff2200' : '#a01c1c';
+      ct.beginPath(); ct.moveTo(-2, -23); ct.lineTo(1, -23); ct.lineTo(-0.5, -11); ct.closePath(); ct.fill();
+      return;
+    }
+    if (def.isSonnambul) {
+      // Pyjama bleu rayé
+      ct.fillStyle = flash ? '#fff' : '#7a88ba';
+      ct.fillRect(-11, -24, 22, 24); ct.strokeRect(-11, -24, 22, 24);
+      ct.strokeStyle = 'rgba(255,255,255,0.45)'; ct.lineWidth = 2;
+      for (var sx = -7; sx <= 7; sx += 5) { ct.beginPath(); ct.moveTo(sx, -23); ct.lineTo(sx, -1); ct.stroke(); }
+      return;
+    }
+    // Chemise classique (Basic, Wave, Cone, Bucket) + cravate
+    ct.fillStyle = flash ? '#fff' : def.shirt;
+    ct.fillRect(-11, -24, 22, 24); ct.strokeRect(-11, -24, 22, 24);
+    ct.fillStyle = '#7a1818';
+    ct.beginPath(); ct.moveTo(-3, -23); ct.lineTo(1, -23); ct.lineTo(-1, -12); ct.closePath(); ct.fill();
+  },
+
+  _head: function(ct, def, z, flash, eating, t) {
+    if (flash) ct.fillStyle = '#ffffff';
+    else {
+      var hg = ct.createRadialGradient(-5, -40, 2, -1, -37, 15);
+      hg.addColorStop(0, '#aed48c'); hg.addColorStop(1, '#587842');
       ct.fillStyle = hg;
     }
     ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
-    ct.beginPath(); ct.ellipse(0, -38, 14, 14, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.beginPath(); ct.ellipse(-1, -37, 13.5, 13.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
 
-    // Yeux
+    // Cheveux
+    ct.fillStyle = def.hair || '#2a1b10';
+    ct.beginPath();
+    ct.moveTo(-8, -49); ct.lineTo(-10, -55); ct.lineTo(-3, -50); ct.lineTo(2, -55); ct.lineTo(7, -49); ct.closePath();
+    ct.fill();
+
+    // Yeux orientés vers la GAUCHE
     if (def.isSonnambul && !z.sonnambulAwake) {
       ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
-      ct.beginPath(); ct.moveTo(-10, -38); ct.lineTo(-3, -38); ct.moveTo(3, -38); ct.lineTo(10, -38); ct.stroke();
-      ct.fillStyle = '#a0c8ff'; ct.font = 'bold 10px sans-serif'; ct.fillText('zZ', 13, -46);
+      ct.beginPath(); ct.moveTo(-11, -38); ct.lineTo(-5, -38); ct.moveTo(-1, -38); ct.lineTo(5, -38); ct.stroke();
+      ct.fillStyle = '#a0c8ff'; ct.font = 'bold 10px sans-serif'; ct.fillText('zZ', 8, -48);
     } else {
-      var eyeFill = (z.enraged || (def.isGargantuar && z.gargPhase === 2)) ? '#ff4444' : (def.isSonnambul ? '#ffe030' : '#f8f6ee');
-      [[-5.5, -38, 5], [5.5, -38, 5.4]].forEach(function(e) {
-        ct.fillStyle = eyeFill; ct.strokeStyle = OG.ZombieArt.INK; ct.lineWidth = 1.6;
+      var eyeCol = z.enraged ? '#ff4444' : (def.isSonnambul ? '#ffe030' : '#f8f6ee');
+      [[-8, -38, 4.6], [1, -38, 5.2]].forEach(function(e) {
+        ct.fillStyle = eyeCol; ct.strokeStyle = OG.ZombieArt.INK; ct.lineWidth = 1.5;
         ct.beginPath(); ct.arc(e[0], e[1], e[2], 0, Math.PI * 2); ct.fill(); ct.stroke();
-        ct.fillStyle = '#121518'; ct.beginPath(); ct.arc(e[0] - 0.8, e[1], 2.1, 0, Math.PI * 2); ct.fill();
+        ct.fillStyle = '#121518'; ct.beginPath(); ct.arc(e[0] - 1.4, e[1], 2.0, 0, Math.PI * 2); ct.fill();
       });
     }
-    // Bouche (s'ouvre quand il mange)
+
+    // Lunettes Vieux Zombie
+    if (def.isVieux) {
+      ct.strokeStyle = '#1a1a1a'; ct.lineWidth = 1.6;
+      ct.strokeRect(-13, -42, 9, 8); ct.strokeRect(-3, -42, 9, 8);
+      ct.beginPath(); ct.moveTo(-4, -38); ct.lineTo(-3, -38); ct.stroke();
+    }
+
+    // Bouche (morsure)
     ct.fillStyle = '#2d060a';
-    ct.beginPath(); ct.ellipse(0, -28, 7.5, eating ? (3.5 + Math.abs(Math.sin(t * 2)) * 3.5) : 3, 0, 0, Math.PI); ct.fill();
+    ct.beginPath(); ct.ellipse(-4, -28, 6.5, eating ? (3.2 + Math.abs(Math.sin(t * 2)) * 3.2) : 2.6, 0, 0, Math.PI); ct.fill();
 
     // Couvre-chefs / HPT
     if (def.hptType === 'cone' && (z.coneHp || 0) > 0) {
-      var cr = Math.max(0.3, z.coneHp / (z.coneMaxHp || 300));
+      var cr = Math.max(0.35, z.coneHp / (z.coneMaxHp || 300));
       ct.fillStyle = '#ff7e14'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
-      ct.beginPath(); ct.moveTo(-13, -47); ct.lineTo(0, -47 - 24 * cr); ct.lineTo(13, -47); ct.closePath();
+      ct.beginPath(); ct.moveTo(-13, -46); ct.lineTo(-1, -46 - 24 * cr); ct.lineTo(11, -46); ct.closePath();
       ct.fill(); ct.stroke();
     } else if (def.hptType === 'bucket' && (z.bucketHp || 0) > 0) {
-      OG.PlantArt.itemIcon(ct, 'bucket', 0, -48, 1.15);
+      OG.PlantArt.itemIcon(ct, 'bucket', -1, -47, 1.15);
     } else if (def.hptType === 'helmet' && (z.helmetHp || 0) > 0) {
-      OG.PlantArt.itemIcon(ct, 'helmet', 0, -46, 1.25);
+      OG.PlantArt.itemIcon(ct, 'helmet', -1, -45, 1.25);
     } else if (def.isSorcier) {
       ct.fillStyle = '#4c1496'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
-      ct.beginPath(); ct.ellipse(0, -51, 15, 4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
-      ct.beginPath(); ct.moveTo(-10, -51); ct.lineTo(0, -74); ct.lineTo(10, -51); ct.closePath(); ct.fill(); ct.stroke();
+      ct.beginPath(); ct.ellipse(-1, -49, 16, 4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.beginPath(); ct.moveTo(-11, -49); ct.lineTo(-1, -74); ct.lineTo(9, -49); ct.closePath(); ct.fill(); ct.stroke();
     } else if (def.isHealer) {
       ct.fillStyle = '#f2f6f2'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
-      ct.fillRect(-10, -67, 20, 16); ct.strokeRect(-10, -67, 20, 16);
-      ct.fillStyle = '#22bb44'; ct.fillRect(-2.5, -64, 5, 10); ct.fillRect(-6, -61, 12, 4);
+      ct.fillRect(-10, -65, 18, 16); ct.strokeRect(-10, -65, 18, 16);
+      ct.fillStyle = '#22bb44'; ct.fillRect(-3, -62, 4.5, 10); ct.fillRect(-6, -59, 10.5, 4);
     }
+  },
+
+  // ── FAT ZOMBIE : vraiment gros avec son gros ventre vert qui ressort ! ──
+  _drawFat: function(ct, def, frame, ratio, z) {
+    var t = frame || 0, eating = !!z.eating, flash = (z.hitFlash || 0) > 0;
+    var walk = eating ? 0 : Math.sin(t * 0.55);
+    var bob = -Math.abs(walk) * 2.5;
+    var skin = flash ? '#ffffff' : '#8cb070';
+
+    ct.save();
+    ct.scale(ratio || 1, ratio || 1);
+
+    ct.fillStyle = 'rgba(0,0,0,0.34)';
+    ct.beginPath(); ct.ellipse(0, 1, 24, 6, 0, 0, Math.PI * 2); ct.fill();
+
+    // Grosses jambes épaisses
+    this._leg(ct, 6, -15, -walk * 0.25, '#30382a', false);
+    this._leg(ct, -6, -15, walk * 0.25, '#30382a', false);
+
+    ct.save();
+    ct.translate(0, -14 + bob);
+
+    // Bras arrière massif vers la gauche
+    this._forwardArm(ct, -8, -22, -30, -16, flash ? '#fff' : '#6e9054', null);
+
+    // Corps énorme + débardeur déchiré
+    ct.fillStyle = flash ? '#fff' : '#4a5840'; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.beginPath(); ct.ellipse(1, -18, 20, 20, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    // GROS VENTRE VERT QUI RESSORT EN AVANT (vers la gauche) !
+    ct.fillStyle = skin; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.beginPath(); ct.ellipse(-8, -11, 16, 13, 0.1, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    // Nombril
+    ct.fillStyle = '#3a5228'; ct.beginPath(); ct.arc(-15, -9, 2.2, 0, Math.PI * 2); ct.fill();
+
+    // Ceinture tendue sous le ventre
+    ct.fillStyle = '#22140a'; ct.fillRect(-19, -2, 36, 4.5);
+    ct.fillStyle = '#c89840'; ct.fillRect(-11, -2.5, 7, 5.5);
+
+    // Tête grosse
+    this._head(ct, def, z, flash, eating, t);
+
+    // Gros bras avant vers la gauche
+    ct.strokeStyle = this.INK; ct.lineWidth = 11.5; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(4, -20); ct.lineTo(-28, -10); ct.stroke();
+    ct.strokeStyle = skin; ct.lineWidth = 7;
+    ct.beginPath(); ct.moveTo(4, -20); ct.lineTo(-28, -10); ct.stroke();
+
+    ct.restore();
+    ct.restore();
+  },
+
+  // ── GARGANTUAR (inspiré du vrai PvZ) : géant musclé + animation de frappe de 2 secondes ! ──
+  _drawGargantuar: function(ct, frame, ratio, z) {
+    var t = frame || 0, flash = (z.hitFlash || 0) > 0, isP2 = z.gargPhase === 2;
+    var smashP = z.gargSmashAnim || 0; // 0 = idle/marche, 0..1 = progression sur 2.0 secondes
+    var walk = smashP > 0 ? 0 : Math.sin(t * 0.45);
+    var bob = smashP > 0 ? 0 : -Math.abs(walk) * 3.5;
+    var skin = flash ? '#ffffff' : (isP2 ? '#b8823c' : '#89ad68');
+    var skinDark = flash ? '#ffffff' : (isP2 ? '#8f5e24' : '#658548');
+
+    // Calcul de l'angle du bras & du poteau sur 2 secondes :
+    // 0.00 -> 0.55 : lève lentement le poteau très haut en arrière (tension)
+    // 0.55 -> 0.72 : coup violent vers le sol devant lui !
+    // 0.72 -> 1.00 : reste planté au sol puis remonte
+    var poleAngle = -0.35;
+    var torsoLean = -0.10;
+    if (smashP > 0) {
+      if (smashP < 0.55) {
+        var u1 = smashP / 0.55;
+        poleAngle = -0.35 + u1 * 1.45; // lève haut vers l'arrière (+1.1 rad)
+        torsoLean = -0.10 + u1 * 0.22;
+      } else if (smashP < 0.72) {
+        var u2 = (smashP - 0.55) / 0.17;
+        poleAngle = 1.10 - u2 * 2.55; // abat brutalement devant (-1.45 rad)
+        torsoLean = 0.12 - u2 * 0.42;
+      } else {
+        var u3 = (smashP - 0.72) / 0.28;
+        poleAngle = -1.45 + u3 * 1.10; // remonte doucement
+        torsoLean = -0.30 + u3 * 0.20;
+      }
+    }
+
+    ct.save();
+    ct.scale((ratio || 1) * 1.38, (ratio || 1) * 1.38);
+
+    // Grande ombre au sol
+    ct.fillStyle = 'rgba(0,0,0,0.36)';
+    ct.beginPath(); ct.ellipse(0, 2, 28, 7, 0, 0, Math.PI * 2); ct.fill();
+
+    // Jambes musclées + pantalon brun déchiré
+    this._leg(ct, 8, -20, -walk * 0.25, '#543822', false);
+    this._leg(ct, -8, -20, walk * 0.25, '#543822', false);
+
+    ct.save();
+    ct.translate(0, -18 + bob);
+    ct.rotate(torsoLean);
+
+    // Bras arrière énorme (tendu vers la gauche)
+    ct.strokeStyle = this.INK; ct.lineWidth = 14; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(-10, -28); ct.lineTo(-32, -16); ct.stroke();
+    ct.strokeStyle = skinDark; ct.lineWidth = 9;
+    ct.beginPath(); ct.moveTo(-10, -28); ct.lineTo(-32, -16); ct.stroke();
+
+    // Torse géant musclé en V + salopette/chemise déchirée style PvZ
+    ct.fillStyle = skin; ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
+    ct.beginPath();
+    ct.moveTo(-22, -38); ct.quadraticCurveTo(0, -48, 22, -36);
+    ct.lineTo(16, 0); ct.lineTo(-16, 0); ct.closePath();
+    ct.fill(); ct.stroke();
+
+    // Trapèzes / Pectoraux musclés
+    ct.strokeStyle = 'rgba(20,35,15,0.45)'; ct.lineWidth = 2;
+    ct.beginPath(); ct.arc(-7, -26, 8, 0.2, Math.PI - 0.2); ct.stroke();
+    ct.beginPath(); ct.arc(7, -26, 8, 0.2, Math.PI - 0.2); ct.stroke();
+
+    // Bretelle / Tablier brun PvZ
+    ct.fillStyle = flash ? '#fff' : '#644226'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.fillRect(-16, -14, 32, 15); ct.strokeRect(-16, -14, 32, 15);
+    ct.beginPath(); ct.moveTo(-12, -14); ct.lineTo(-16, -38); ct.lineTo(-9, -39); ct.lineTo(-6, -14); ct.closePath(); ct.fill(); ct.stroke();
+
+    // Petite tête massive enfoncée entre les épaules (signature Gargantuar PvZ)
+    ct.fillStyle = skin; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.beginPath(); ct.ellipse(-6, -48, 13, 12.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    // Mâchoire carrée
+    ct.fillRect(-16, -45, 16, 8);
+    // Yeux furieux (rouges en Phase 2)
+    [[-12, -50], [-3, -50]].forEach(function(e) {
+      ct.fillStyle = isP2 ? '#ff2222' : '#f8f2d8'; ct.strokeStyle = OG.ZombieArt.INK; ct.lineWidth = 1.5;
+      ct.beginPath(); ct.arc(e[0], e[1], 3.8, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#120808'; ct.beginPath(); ct.arc(e[0] - 1, e[1], 1.7, 0, Math.PI * 2); ct.fill();
+    });
+    // Gros sourcils froncés
+    ct.strokeStyle = this.INK; ct.lineWidth = 2.8;
+    ct.beginPath(); ct.moveTo(-17, -55); ct.lineTo(-8, -52); ct.moveTo(2, -55); ct.lineTo(-7, -52); ct.stroke();
+
+    // Bras avant géant + POTEAU EN BOIS animé sur 2 secondes
+    ct.save();
+    ct.translate(8, -32);
+    ct.rotate(poleAngle);
+
+    // Poteau en bois cerclé de fer
+    ct.fillStyle = '#5e3412'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.fillRect(-5, -58, 10, 74); ct.strokeRect(-5, -58, 10, 74);
+    ct.fillStyle = '#8b96a4';
+    [-50, -30, -10].forEach(function(by) { ct.fillRect(-6, by, 12, 5); ct.strokeRect(-6, by, 12, 5); });
+    // Fil / isolateur en haut du poteau
+    ct.fillStyle = '#485460'; ct.fillRect(-12, -54, 24, 4); ct.strokeRect(-12, -54, 24, 4);
+
+    // Bras avant musclé tenant le poteau
+    ct.strokeStyle = this.INK; ct.lineWidth = 15; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(0, 0); ct.lineTo(0, -12); ct.stroke();
+    ct.strokeStyle = skin; ct.lineWidth = 10;
+    ct.beginPath(); ct.moveTo(0, 0); ct.lineTo(0, -12); ct.stroke();
+    ct.restore();
 
     ct.restore();
     ct.restore();
@@ -139,8 +402,8 @@ OG.ZombieArt = {
     ct.clearRect(0, 0, w, h);
     var def = OG.Zombies.DATA[type] || OG.Zombies.DATA.basic;
     ct.save();
-    var sc = def.isGargantuar ? Math.min(w / 120, h / 145) : Math.min(w / 72, h / 96);
-    ct.translate(w / 2, h * 0.90);
+    var sc = def.isGargantuar ? Math.min(w / 128, h / 145) : Math.min(w / 78, h / 96);
+    ct.translate(w / 2 + 4, h * 0.90);
     ct.scale(sc, sc);
     this.draw(ct, type, frame || 0, 1, null);
     ct.restore();

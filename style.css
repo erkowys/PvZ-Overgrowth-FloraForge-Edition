@@ -452,3 +452,63 @@ body.landscape .wave-bar { width: 14px; height: 100%; }
 .hp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
 .hp-stats small { display: block; font-size: 9.5px; letter-spacing: 1.5px; color: var(--muted); font-weight: 800; }
 .hp-stats strong { font-size: 15px; color: var(--gold); }
+
+/* ── v1.3 PC-FIRST POLISH ── */
+.menu-sidebar { width: min(430px, 90vw); padding: 34px 30px; gap: 20px; }
+.nav-btn { padding: 16px 22px; }
+.nav-title { font-size: 22px; }
+.nav-btn.compact { padding: 14px 14px; font-size: 16px; }
+.hero-title { font-size: clamp(48px, 6.4vw, 82px); }
+.hero-sub { font-size: 18px; }
+.hero-progress-card { width: min(92%, 440px); padding: 18px 22px; }
+.hp-stats strong { font-size: 18px; }
+
+.hud-tray { height: 86px; gap: 12px; padding: 0 16px; }
+.sun-bank { padding: 7px 14px; }
+#hudSunVal { font-size: 26px; min-width: 52px; }
+.hud-card { width: 76px; height: 68px; }
+.hud-card-cost { font-size: 13px; }
+.hud-card-key { font-size: 11px; }
+.hud-footer { height: 52px; }
+#hudWaveText { font-size: 15px; }
+.zcount-pill { font-size: 14px; }
+
+.hud-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.shovel-slot, .multi-slot {
+  width: 50px; height: 50px; border-radius: 11px;
+  border: 2px solid #8a6234; background: rgba(55, 34, 16, 0.94);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: border-color .12s, box-shadow .12s, background .12s;
+}
+.multi-slot { border-color: #5c7a62; background: rgba(24, 42, 30, 0.94); }
+.multi-slot:hover { border-color: var(--moss); }
+.multi-slot.active {
+  border-color: var(--gold); background: rgba(56, 130, 38, 0.92);
+  box-shadow: 0 0 14px rgba(114, 224, 72, 0.7);
+}
+.multi-sq {
+  width: 22px; height: 22px; border-radius: 4px;
+  border: 3px solid #d6f5d6; background: rgba(255,255,255,0.12);
+  display: block; position: relative;
+}
+.multi-slot.active .multi-sq {
+  border-color: #fff; background: rgba(255, 220, 80, 0.45);
+}
+
+/* ── GRIMOIRE 'i' BUTTON & TOOLTIP ── */
+.gstat.full { grid-column: 1 / -1; }
+.cap-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.info-i-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #1f4ec0; border: 1.5px solid #6ea4ff; color: #fff;
+  font-weight: 900; font-size: 12px; font-style: italic; cursor: pointer;
+}
+.info-i-btn:hover { background: #3368ea; }
+.grim-tooltip {
+  position: fixed; display: none; z-index: 260; max-width: 310px;
+  background: rgba(12, 14, 34, 0.98); border: 2px solid #6ea4ff;
+  border-radius: 12px; padding: 12px 15px; box-shadow: 0 12px 32px rgba(0,0,0,0.75);
+}
+.gt-title { font-size: 15px; font-weight: 900; color: #9cc4ff; margin-bottom: 5px; }
+.gt-body { font-size: 13px; color: #e2eaff; line-height: 1.45; }
