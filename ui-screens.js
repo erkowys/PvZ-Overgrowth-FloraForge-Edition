@@ -29,15 +29,22 @@ OG.UI = {
 
   _renderMenuSpotlight: function() {
     var box = document.getElementById('menuSpotlightText');
+    var prog = document.getElementById('menuProgFill');
+    if (prog) {
+      var done = Math.max(0, Math.min(15, OG.State.unlockedLevels - 1));
+      prog.style.width = Math.round((done / 15) * 100) + '%';
+    }
     if (!box) return;
     var tips = [
-      '<b>Solar Lotus :</b> Fusionne Sunflower + Eggplant pour produire du soleil et envoyer des ondes de soin autour de lui.',
-      '<b>Toxic Berry :</b> Fusionne Strawberry + Puff-Shroom pour une rafale de gaz toxique sur 5 cases.',
-      '<b>Iron Chomper :</b> Pose un Seau sur un Chomper pour obtenir 350 HP, 80 dmg et une digestion en 10s.',
-      '<b>Sun Shooter :</b> Craft un Repeater (45% de drop de Pea Fragment), puis pose le fragment sur un Sunflower !',
-      '<b>Raccourcis PC :</b> Appuie sur <b>M</b> pour le Multi-Plant, <b>S</b> pour la vitesse 2x et <b>Q</b> pour couper le son.'
+      { id: 'solar_lotus',  html: '<b>Solar Lotus :</b> Fusionne Sunflower + Eggplant pour produire du soleil et envoyer des ondes de soin autour de lui.' },
+      { id: 'toxic_berry',  html: '<b>Toxic Berry :</b> Fusionne Strawberry + Puff-Shroom pour une rafale de gaz toxique sur 5 cases.' },
+      { id: 'iron_chomper', html: '<b>Iron Chomper :</b> Pose un Seau sur un Chomper pour obtenir 350 HP, 80 dmg et une digestion en 10s.' },
+      { id: 'sun_shooter',  html: '<b>Sun Shooter :</b> Craft un Repeater (45% de drop de Pea Fragment en pierre), puis pose-le sur un Sunflower !' },
+      { id: 'rugby_nut',    html: '<b>Rugby Nut :</b> Pose un Casque Rugby sur un Wall-Nut (40%) : 1000 HPT + projection du casque sur toute la rangée !' }
     ];
-    box.innerHTML = tips[Math.floor(Math.random() * tips.length)];
+    var pick = tips[Math.floor(Math.random() * tips.length)];
+    box.innerHTML = pick.html;
+    OG.TitleBg.spotPlantId = pick.id;
   },
   quickContinue: function() {
     OG.Audio.click();
@@ -243,6 +250,8 @@ OG.UI = {
       : (S.wave >= S.totalWaves ? 'Vague FINALE !' : 'Vague ' + S.wave + '/' + S.totalWaves);
     document.getElementById('hudWaveText').textContent = wt;
     document.getElementById('hudZCount').textContent = S.zombies.filter(function(z) { return !z.dead; }).length;
+    var cw = document.getElementById('btnCallWave');
+    if (cw) cw.style.display = (S.waveState === 'frozen' || S.waveState === 'cooldown') ? 'inline-flex' : 'none';
   },
 
   openSettings: function() {

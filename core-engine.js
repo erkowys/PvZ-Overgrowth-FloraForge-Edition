@@ -139,8 +139,9 @@ OG.Engine = {
 
     S.wave = 1; S.totalWaves = cfg.waves; S.waveState = 'frozen'; S.waveTimer = 5000;
     S.gaugeProgress = 0; S.spawnQueue = []; S.zombiesSpawned = 0; S.zombiesThisWave = 0;
-    S.spawnTimer = 0; S.sunTimer = 7000; S.bossSpawned = false;
+    S.spawnTimer = 0; S.sunTimer = 9500; S.bossSpawned = false;
     S.gameOver = false; S.gameWon = false;
+    S.matchStats = { kills: 0, planted: 0, fusions: 0, timeSec: 0 };
     document.getElementById('battleOverlay').style.display = 'none';
     document.getElementById('pauseOverlay').style.display = 'none';
   },
@@ -193,6 +194,7 @@ OG.Engine = {
     this._tickFlyingSuns(dt);
 
     if (effDt > 0) {
+      S.matchStats.timeSec += effDt;
       this._tickWaves(dtMs);
       if (S.gameOver || S.gameWon) return;
       this._tickDrops(dtMs);
@@ -288,7 +290,7 @@ OG.Engine = {
     var S = OG.State, cfg = OG.Levels.get(S.levelId);
     S.sunTimer -= dtMs;
     if (S.sunTimer <= 0) {
-      S.sunTimer = (cfg.isNight ? 18000 : 10500) * (0.85 + Math.random() * 0.3);
+      S.sunTimer = (cfg.isNight ? 22000 : 14000) * (0.85 + Math.random() * 0.3);
       var col = Math.floor(Math.random() * S.COLS);
       S.sunDrops.push({ x: this.cx(col) + (Math.random() - 0.5) * 24, y: S.gridOffY + 12, amount: 25, fromSky: true, timer: 16000, anim: 0, collected: false });
     }
@@ -433,7 +435,7 @@ OG.Engine = {
           if (hasNear) {
             pl.shootTimer -= dtMs;
             if (pl.shootTimer <= 0) {
-              pl.shootTimer = 1500; pl.recoil = 0.85;
+              pl.shootTimer = 1900; pl.recoil = 0.85;
               var pSc = OG.Scene.plantScale(S);
               var mouthX = cxR + pSc * 18;
               var mouthY = OG.Scene.groundY(S, r) - pSc * 9;
@@ -452,7 +454,7 @@ OG.Engine = {
         if (pl.type === 'sunflower' || pl.type === 'double_sunflower' || pl.type === 'sun_shooter') {
           pl.sunTimer -= dtMs;
           if (pl.sunTimer <= 0) {
-            pl.sunTimer = 6700; pl.recoil = 0.6;
+            pl.sunTimer = 9200; pl.recoil = 0.6;
             this._spawnSunNear(this.cx(c), this.cy(r));
             if (pl.type === 'double_sunflower') this._spawnSunNear(this.cx(c) + 18, this.cy(r));
             OG.Audio.sun();
@@ -467,7 +469,7 @@ OG.Engine = {
           if (hasTB) {
             pl.shootTimer -= dtMs;
             if (pl.shootTimer <= 0) {
-              pl.shootTimer = 550; pl.recoil = 0.7;
+              pl.shootTimer = 780; pl.recoil = 0.7;
               var tbSc = OG.Scene.plantScale(S);
               var tbx = cxTB + tbSc * 26, tby = OG.Scene.groundY(S, r) - tbSc * 44;
               S.projectiles.push({
@@ -485,13 +487,13 @@ OG.Engine = {
         if (pl.type === 'solar_lotus') {
           pl.sunTimer -= dtMs;
           if (pl.sunTimer <= 0) {
-            pl.sunTimer = 6700; pl.recoil = 0.5;
+            pl.sunTimer = 9200; pl.recoil = 0.5;
             this._spawnSunNear(this.cx(c), this.cy(r), 25);
             OG.Audio.sun();
           }
           pl.healTimer -= dtMs;
           if (pl.healTimer <= 0) {
-            pl.healTimer = 2800;
+            pl.healTimer = 3000;
             var lx = this.cx(c), ly = this.cy(r), lRad = S.cellW * 1.85;
             var healedAny = false;
             for (var lr = 0; lr < S.ROWS; lr++) for (var lc = 0; lc < S.COLS; lc++) {
@@ -518,7 +520,7 @@ OG.Engine = {
           }
           pl.sunTimer -= dtMs;
           if (pl.sunTimer <= 0) {
-            pl.sunTimer = pl.sunShroomPhase === 2 ? 6700 : 7200;
+            pl.sunTimer = pl.sunShroomPhase === 2 ? 9200 : 9800;
             pl.recoil = 0.5;
             this._spawnSunNear(this.cx(c), this.cy(r), pl.sunShroomPhase === 2 ? 27 : 15);
             OG.Audio.sun();
@@ -875,7 +877,7 @@ OG.Engine = {
 
     z.hitFlash = 0.09; OG.Audio.hit();
     if (z.hp <= 0 && !z.dead) {
-      z.dead = true; z.deathProgress = 0; OG.Audio.die();
+      z.dead = true; z.deathProgress = 0; S.matchStats.kills++; OG.Audio.die();
       this.spawnBurst(z.x, this.cy(z.row), '#8cb070', 8);
     }
   },
@@ -938,7 +940,7 @@ OG.Engine = {
       helmetHpT: d.helmetHpT || 0, helmetMaxHpT: d.helmetHpT || 0, helmetLaunched: false,
       frame: 0, recoil: 0, pop: 1, healFlash: 0,
       shootTimer: d.shootInterval ? Math.min(700, d.shootInterval) : 1500,
-      sunTimer: d.sunInterval || 6700, growTimer: d.growMs || 30000, sunShroomPhase: 1,
+      sunTimer: d.sunInterval || 9200, growTimer: d.growMs || 30000, sunShroomPhase: 1,
       fuseTimer: d.fuseMs || 3000, healTimer: d.healInterval || 2200,
       chomperGauge: 0, digesting: false, digestTimer: 0, biteAnim: 0, headbuttUsed: false, headbuttAnim: 0
     };
@@ -983,6 +985,7 @@ OG.Engine = {
       S.heldItem = null; OG.UI.syncHeldSlot();
       if (Math.random() <= rec.chance) {
         S.grid[r][c] = this._makePlant(rec.result);
+        S.matchStats.fusions++;
         this.spawnBurst(this.cx(c), this.cy(r), '#c888ff', 22);
         OG.Audio.fusion(); OG.UI.toast('Fusion : ' + OG.Plants.DATA[rec.result].name + ' !');
       } else {
@@ -1008,6 +1011,7 @@ OG.Engine = {
         if (!upg) { OG.Audio.error(); OG.UI.toast('Case déjà occupée !'); return; }
         S.sun -= def.cost; S.cooldowns[S.selectedPlant] = def.cooldown;
         S.grid[r][c] = this._makePlant(upg.result);
+        S.matchStats.fusions++;
         this.spawnBurst(this.cx(c), this.cy(r), '#88ff66', 20);
         OG.Audio.fusion(); OG.UI.toast('Upgrade : ' + OG.Plants.DATA[upg.result].name + ' !');
         if (upg.result === 'repeater' && Math.random() < 0.45) {
@@ -1017,6 +1021,7 @@ OG.Engine = {
       } else {
         S.sun -= def.cost; S.cooldowns[S.selectedPlant] = def.cooldown;
         S.grid[r][c] = this._makePlant(S.selectedPlant);
+        S.matchStats.planted++;
         OG.Audio.plant();
       }
       if (!S.multiPlant) { S.selectedPlant = null; this._clearSelectUI(); }
@@ -1097,6 +1102,29 @@ OG.Engine = {
     OG.UI.toast(S.muted ? 'Son coupé (MUTE)' : 'Son activé (SFX)');
   },
 
+  callNextWave: function() {
+    var S = OG.State;
+    if (!S.running || S.paused || S.gameOver || S.gameWon) return;
+    if (S.waveState === 'frozen' || S.waveState === 'cooldown') {
+      S.waveTimer = 0;
+      OG.Audio.click();
+    }
+  },
+
+  _renderMatchRecap: function() {
+    var box = document.getElementById('resStats');
+    if (!box) return;
+    var ms = OG.State.matchStats || { kills: 0, planted: 0, fusions: 0, timeSec: 0 };
+    var mins = Math.floor(ms.timeSec / 60);
+    var secs = Math.floor(ms.timeSec % 60);
+    var timeTxt = mins + ':' + (secs < 10 ? '0' : '') + secs;
+    box.innerHTML =
+      '<div><small>ZOMBIES</small><strong>' + ms.kills + '</strong></div>' +
+      '<div><small>PLANTS</small><strong>' + ms.planted + '</strong></div>' +
+      '<div><small>FUSIONS</small><strong>' + ms.fusions + '</strong></div>' +
+      '<div><small>TIME</small><strong>' + timeTxt + '</strong></div>';
+  },
+
   _clearSelectUI: function() {
     document.querySelectorAll('.hud-card').forEach(function(c) { c.classList.remove('selected'); });
   },
@@ -1167,6 +1195,7 @@ OG.Engine = {
     };
     document.getElementById('resBtnSecondary').textContent = 'World Map';
     document.getElementById('resBtnSecondary').onclick = function() { ov.style.display = 'none'; OG.ModsAdmin.hideModMenu(); OG.WorldMap.open(cfg.act); };
+    this._renderMatchRecap();
     ov.style.display = 'flex';
   },
 
@@ -1184,6 +1213,7 @@ OG.Engine = {
     document.getElementById('resBtnPrimary').onclick = function() { ov.style.display = 'none'; OG.ModsAdmin.hideModMenu(); OG.UI.openPick(); };
     document.getElementById('resBtnSecondary').textContent = 'Carte';
     document.getElementById('resBtnSecondary').onclick = function() { ov.style.display = 'none'; OG.ModsAdmin.hideModMenu(); OG.WorldMap.open(cfg.act); };
+    this._renderMatchRecap();
     ov.style.display = 'flex';
   }
 };

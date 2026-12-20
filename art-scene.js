@@ -58,8 +58,16 @@ OG.Scene = {
     ctx.fillStyle = isNight ? '#242a32' : '#6c6860';
     ctx.fillRect(px, S.gridOffY, S.PORCH_W, S.cellH * S.ROWS);
     ctx.strokeStyle = isNight ? '#3e4856' : '#8a857c'; ctx.lineWidth = 2;
+    var nowP = Date.now() * 0.008;
     for (var pr = 0; pr < S.ROWS; pr++) {
       ctx.strokeRect(px + 4, S.gridOffY + pr * S.cellH + 4, S.PORCH_W - 8, S.cellH - 8);
+      // QoL : Alerte de danger rouge si un zombie approche du porche sur cette rangée
+      var danger = S.zombies.some(function(z) { return !z.dead && z.row === pr && z.x < S.gridOffX + S.cellW * 2.1; });
+      if (danger) {
+        var pulseD = 0.28 + 0.32 * Math.abs(Math.sin(nowP));
+        ctx.fillStyle = 'rgba(255, 45, 45, ' + pulseD.toFixed(2) + ')';
+        ctx.fillRect(px, S.gridOffY + pr * S.cellH, S.PORCH_W + S.cellW * 0.35, S.cellH);
+      }
     }
 
     var rx = S.gridOffX + S.COLS * S.cellW;
@@ -173,32 +181,56 @@ OG.Scene = {
     var sc = this.plantScale(S);
     var gcx = OG.Engine.cx(c), gcy = OG.Engine.cy(r);
     ctx.save();
-    // QoL : Aperçu de portée au placement (Cherry Bomb, Puff-Shroom, Toxic Berry, Solar Lotus)
+    // QoL : Aperçu de portée pour TOUTES les plantes qui attaquent (et soignent en zone)
+    var lawnEnd = S.gridOffX + S.COLS * S.cellW;
     if (previewId === 'cherry_bomb') {
       var cbR = S.cellW * 2.5;
       ctx.fillStyle = 'rgba(255, 80, 35, 0.16)';
-      ctx.strokeStyle = 'rgba(255, 120, 60, 0.72)'; ctx.lineWidth = 2.2;
+      ctx.strokeStyle = 'rgba(255, 120, 60, 0.75)'; ctx.lineWidth = 2.2;
       ctx.setLineDash([8, 6]);
       ctx.beginPath(); ctx.arc(gcx, gcy, cbR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.setLineDash([]);
-    } else if (previewId === 'puf_shroom' || previewId === 'toxic_berry') {
-      var cells = previewId === 'toxic_berry' ? 5.0 : 3.5;
-      var rw = Math.min(S.gridOffX + S.COLS * S.cellW - gcx, S.cellW * cells);
-      if (rw > 0) {
-        ctx.fillStyle = 'rgba(185, 95, 255, 0.16)';
-        ctx.strokeStyle = 'rgba(205, 130, 255, 0.65)'; ctx.lineWidth = 2;
-        ctx.setLineDash([7, 6]);
-        ctx.fillRect(gcx, y + 4, rw, S.cellH - 8);
-        ctx.strokeRect(gcx, y + 4, rw, S.cellH - 8);
-        ctx.setLineDash([]);
-      }
     } else if (previewId === 'solar_lotus') {
       var slR = S.cellW * 1.85;
       ctx.fillStyle = 'rgba(90, 255, 155, 0.14)';
-      ctx.strokeStyle = 'rgba(110, 255, 170, 0.65)'; ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(110, 255, 170, 0.68)'; ctx.lineWidth = 2;
       ctx.setLineDash([7, 6]);
       ctx.beginPath(); ctx.arc(gcx, gcy, slR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.setLineDash([]);
+    } else if (previewId === 'puf_shroom' || previewId === 'toxic_berry') {
+      var cells = previewId === 'toxic_berry' ? 5.0 : 3.5;
+      var rw = Math.min(lawnEnd - gcx, S.cellW * cells);
+      if (rw > 0) {
+        ctx.fillStyle = 'rgba(185, 95, 255, 0.17)';
+        ctx.strokeStyle = 'rgba(205, 130, 255, 0.70)'; ctx.lineWidth = 2;
+        ctx.setLineDash([7, 6]);
+        ctx.fillRect(gcx, y + 6, rw, S.cellH - 12);
+        ctx.strokeRect(gcx, y + 6, rw, S.cellH - 12);
+        ctx.setLineDash([]);
+      }
+    } else if (previewId === 'chomper' || previewId === 'iron_chomper') {
+      var mw = Math.min(lawnEnd - gcx, S.cellW * 1.28);
+      if (mw > 0) {
+        ctx.fillStyle = 'rgba(255, 95, 175, 0.19)';
+        ctx.strokeStyle = 'rgba(255, 135, 200, 0.75)'; ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 5]);
+        ctx.fillRect(gcx, y + 6, mw, S.cellH - 12);
+        ctx.strokeRect(gcx, y + 6, mw, S.cellH - 12);
+        ctx.setLineDash([]);
+      }
+    } else if (previewId === 'peashooter' || previewId === 'repeater' || previewId === 'metal_shooter' || previewId === 'strawberry' || previewId === 'sun_shooter') {
+      var fw = lawnEnd - gcx;
+      if (fw > 0) {
+        var isRed = previewId === 'strawberry';
+        var isGold = previewId === 'sun_shooter';
+        ctx.fillStyle = isRed ? 'rgba(255, 85, 105, 0.13)' : isGold ? 'rgba(255, 220, 75, 0.14)' : 'rgba(120, 245, 85, 0.13)';
+        ctx.strokeStyle = isRed ? 'rgba(255, 115, 135, 0.65)' : isGold ? 'rgba(255, 225, 95, 0.68)' : 'rgba(140, 255, 105, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([9, 7]);
+        ctx.fillRect(gcx, y + 10, fw, S.cellH - 20);
+        ctx.strokeRect(gcx, y + 10, fw, S.cellH - 20);
+        ctx.setLineDash([]);
+      }
     }
     ctx.fillStyle = 'rgba(255, 255, 190, 0.18)';
     ctx.fillRect(x, y, S.cellW, S.cellH);
@@ -460,14 +492,20 @@ OG.Scene = {
 
   _drawDrops: function(ctx, S) {
     var sunR = Math.max(15, S.cellH * 0.19);
+    var blink = Math.floor(Date.now() / 160) % 2 === 0;
     S.sunDrops.forEach(function(s) {
-      if (!s.collected) OG.PlantArt.sunOrb(ctx, s.x, s.y + Math.sin(s.anim || 0) * 3.5, sunR);
+      if (s.collected) return;
+      ctx.save();
+      if (s.timer < 3000) ctx.globalAlpha = blink ? 0.32 : 1.0;
+      OG.PlantArt.sunOrb(ctx, s.x, s.y + Math.sin(s.anim || 0) * 3.5, sunR);
+      ctx.restore();
     });
     var itemSc = Math.max(1.2, S.cellH / 80);
     S.itemDrops.forEach(function(it) {
       if (it.collected) return;
       var bob = Math.sin((it.anim || 0) * 0.08) * 3.5;
       ctx.save();
+      if (it.timer < 3000) ctx.globalAlpha = blink ? 0.30 : 1.0;
       ctx.fillStyle = it.type === 'pea_fragment' ? 'rgba(185,117,255,0.38)' : 'rgba(255,212,73,0.38)';
       ctx.beginPath(); ctx.arc(it.x, it.y + bob, 25, 0, Math.PI * 2); ctx.fill();
       OG.PlantArt.itemIcon(ctx, it.type, it.x, it.y + bob, itemSc);

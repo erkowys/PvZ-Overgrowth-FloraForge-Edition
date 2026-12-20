@@ -53,6 +53,7 @@ OG.State = {
   running: false, paused: false, gameOver: false, gameWon: false,
   timeFrozen: false, noCooldown: false, speedMult: 1,
   shakeTime: 0, shakeAmp: 0,
+  matchStats: { kills: 0, planted: 0, fusions: 0, timeSec: 0 },
 
   W: 0, H: 0, cellW: 90, cellH: 90, gridOffX: 54, gridOffY: 74,
   HUD_TOP: 74, HUD_BOT: 54, PORCH_W: 54, ROAD_W: 48,

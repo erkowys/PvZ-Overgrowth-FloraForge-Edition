@@ -10,23 +10,23 @@ OG.Plants = {
   DATA: {
     sunflower: {
       id: 'sunflower', name: 'Sunflower', role: 'Producteur',
-      cost: 50, hp: 60, dmg: 0, rate: '25 / 6.7s', cooldown: 6000,
-      sunInterval: 6700, sunAmount: 25, topPx: 66,
-      ability: { name: 'Production de Soleil', desc: 'Génère +25 soleils automatiquement toutes les 6.7 secondes.' },
+      cost: 50, hp: 60, dmg: 0, rate: '25 / 9.2s', cooldown: 6000,
+      sunInterval: 9200, sunAmount: 25, topPx: 66,
+      ability: { name: 'Production de Soleil', desc: 'Génère +25 soleils automatiquement toutes les 9.2 secondes.' },
       desc: 'Source principale de soleil. Fusionne avec Tournesol, Aubergine ou Fragment Pois.'
     },
     peashooter: {
       id: 'peashooter', name: 'Peashooter', role: 'Tireur',
-      cost: 100, hp: 100, dmg: 20, rate: '1.9s', cooldown: 7500,
-      shootInterval: 1900, projSpeed: 310, topPx: 64,
+      cost: 100, hp: 100, dmg: 20, rate: '2.35s', cooldown: 7500,
+      shootInterval: 2350, projSpeed: 310, topPx: 64,
       ability: null,
-      desc: 'Tire des pois précis sur sa rangée (1.9s). Base polyvalente pour les fusions et armures.'
+      desc: 'Tire des pois précis sur sa rangée (2.35s). Base polyvalente pour les fusions et armures.'
     },
     strawberry: {
       id: 'strawberry', name: 'Strawberry', role: 'Rafale DPS',
-      cost: 25, hp: 45, dmg: 7, rate: '0.65s', cooldown: 5000,
-      shootInterval: 650, projSpeed: 360, topPx: 62,
-      ability: { name: 'Rafale', desc: 'Cadence rapide (0.65s) à faible coût. Fusionne avec Puf-Shroom pour créer Toxic Berry.' },
+      cost: 25, hp: 45, dmg: 7, rate: '0.85s', cooldown: 5000,
+      shootInterval: 850, projSpeed: 360, topPx: 62,
+      ability: { name: 'Rafale', desc: 'Cadence rapide (0.85s) à faible coût. Fusionne avec Puf-Shroom pour créer Toxic Berry.' },
       desc: 'Cadence rapide à très faible coût. Idéale pour grignoter les armures ou fusionner.'
     },
     wallnut: {
@@ -44,8 +44,8 @@ OG.Plants = {
     },
     chomper: {
       id: 'chomper', name: 'Chomper', role: 'Mêlée',
-      cost: 150, hp: 160, dmg: 50, rate: '2.0s', cooldown: 10000,
-      shootInterval: 2000, digestMs: 15000, topPx: 86,
+      cost: 150, hp: 160, dmg: 50, rate: '2.4s', cooldown: 10000,
+      shootInterval: 2400, digestMs: 15000, topPx: 86,
       ability: { name: 'Avaler', desc: 'Jauge pleine (100%) = dévore instantanément le zombie le plus proche (digestion 15s). Peut équiper un Seau !' },
       desc: 'Mord au corps à corps (50 dmg) et charge sa jauge. Évolue en Iron Chomper avec un Seau.'
     },
@@ -58,38 +58,38 @@ OG.Plants = {
     },
     puf_shroom: {
       id: 'puf_shroom', name: 'Puff-Shroom', role: 'Gratuit',
-      cost: 0, hp: 45, dmg: 15, rate: '1.5s', cooldown: 7000,
-      shootInterval: 1500, rangeCells: 3.5, topPx: 48,
+      cost: 0, hp: 45, dmg: 15, rate: '1.9s', cooldown: 7000,
+      shootInterval: 1900, rangeCells: 3.5, topPx: 48,
       ability: { name: 'Gaz Toxique', desc: 'Coût 0 soleil. Nuage de gaz toxique violet (3.5 cases, 15 dmg perforants). Fusionne avec Fraise.' },
       desc: 'Champignon gratuit ! Envoie un nuage de gaz toxique violet à courte portée.'
     },
     sun_shroom: {
       id: 'sun_shroom', name: 'Sun-Shroom', role: 'Évolutif',
       cost: 25, hp: 40, dmg: 0, rate: '15 -> 27', cooldown: 6000,
-      sunInterval: 7200, growMs: 30000, topPx: 46,
-      ability: { name: 'Croissance', desc: 'Phase 1 : +15 soleils / 7.2s. Après 30s (Phase 2) : 100 HP et +27 soleils / 6.7s (+8% vs Tournesol).' },
+      sunInterval: 9800, growMs: 30000, topPx: 46,
+      ability: { name: 'Croissance', desc: 'Phase 1 : +15 soleils / 9.8s. Après 30s (Phase 2) : 100 HP et +27 soleils / 9.2s (+8% vs Sunflower).' },
       desc: 'Économique (25 soleils) : commence faible (+15) puis surpasse légèrement le Tournesol (+27) en forme finale.'
     },
 
     // ── FUSIONS & EVOLUTIONS ──
     repeater: {
       id: 'repeater', name: 'Repeater', role: 'Amélioration',
-      cost: 200, hp: 150, dmg: 20, rate: '2x / 1.9s', cooldown: 8000,
-      shootInterval: 1900, projSpeed: 310, transformed: true, topPx: 76,
-      ability: { name: 'Double Salve', desc: 'Tire 2 pois par salve (1.9s). 45% de chance de faire tomber un Fragment Pois lors du craft.' },
+      cost: 200, hp: 150, dmg: 20, rate: '2x / 2.35s', cooldown: 8000,
+      shootInterval: 2350, projSpeed: 310, transformed: true, topPx: 76,
+      ability: { name: 'Double Salve', desc: 'Tire 2 pois par salve (2.35s). 45% de chance de faire tomber un Fragment Pois lors du craft.' },
       desc: 'Double tête, double salve. 45% de chance de faire apparaître un Fragment Pois au craft.'
     },
     double_sunflower: {
       id: 'double_sunflower', name: 'Double Sunflower', role: 'Amélioration',
-      cost: 100, hp: 95, dmg: 0, rate: '50 / 6.7s', cooldown: 6000,
-      sunInterval: 6700, transformed: true, topPx: 68,
+      cost: 100, hp: 95, dmg: 0, rate: '50 / 9.2s', cooldown: 6000,
+      sunInterval: 9200, transformed: true, topPx: 68,
       ability: { name: 'Double Récolte', desc: 'Produit 50 soleils par cycle sur une seule case.' },
       desc: 'Deux têtes jumelles qui doublent la récolte de soleils sur une seule case.'
     },
     metal_shooter: {
       id: 'metal_shooter', name: 'Metal Shooter', role: 'Évolution',
-      cost: 150, hp: 220, dmg: 55, rate: '2.0s', cooldown: 8000,
-      shootInterval: 2000, projSpeed: 320, transformed: true, topPx: 78,
+      cost: 150, hp: 220, dmg: 55, rate: '2.5s', cooldown: 8000,
+      shootInterval: 2500, projSpeed: 320, transformed: true, topPx: 78,
       ability: { name: 'Coup de Tête', desc: 'Repousse le premier zombie proche de 3 cases (utilisable 1 fois).' },
       desc: 'Blindé par un Seau. Tire des boulets lourds (55 dmg) et repousse le premier zombie proche.'
     },
@@ -109,31 +109,31 @@ OG.Plants = {
     },
     sun_shooter: {
       id: 'sun_shooter', name: 'Sun Shooter', role: 'Fusion Fragment',
-      cost: 150, hp: 125, dmg: 25, rate: '1.9s + 25/6.7s', cooldown: 8000,
-      shootInterval: 1900, projSpeed: 310, sunInterval: 6700, transformed: true, topPx: 76,
-      ability: { name: 'Hybride Solaire', desc: 'Tire des mini-soleils (25 dmg) tout en produisant +25 soleils toutes les 6.7s.' },
+      cost: 150, hp: 125, dmg: 25, rate: '2.35s + 25/9.2s', cooldown: 8000,
+      shootInterval: 2350, projSpeed: 310, sunInterval: 9200, transformed: true, topPx: 76,
+      ability: { name: 'Hybride Solaire', desc: 'Tire des mini-soleils (25 dmg) tout en produisant +25 soleils toutes les 9.2s.' },
       desc: 'Hybride lumineux : tire des mini-soleils (25 dmg) tout en produisant du soleil.'
     },
     // 3 NOUVELLES FUSIONS v2.0
     iron_chomper: {
       id: 'iron_chomper', name: 'Iron Chomper', role: 'Évolution v2.0',
-      cost: 200, hp: 350, dmg: 80, rate: '1.8s', cooldown: 10000,
-      shootInterval: 1800, digestMs: 10000, transformed: true, isTank: true, topPx: 90,
+      cost: 200, hp: 350, dmg: 80, rate: '2.2s', cooldown: 10000,
+      shootInterval: 2200, digestMs: 10000, transformed: true, isTank: true, topPx: 90,
       ability: { name: 'Mâchoire d\'Acier', desc: '350 HP blindés, morsures à 80 dmg, avale les zombies et digère en seulement 10 secondes !' },
       desc: 'Chomper blindé d\'acier (350 HP). Morsures dévastatrices (80 dmg) et digestion ultra-rapide (10s).'
     },
     toxic_berry: {
       id: 'toxic_berry', name: 'Toxic Berry', role: 'Fusion v2.0',
-      cost: 75, hp: 90, dmg: 12, rate: '0.55s', cooldown: 6000,
-      shootInterval: 550, rangeCells: 5, transformed: true, topPx: 66,
-      ability: { name: 'Rafale Toxique', desc: 'Envoie des nuages toxiques rapides (0.55s) sur 5 cases qui traversent tous les zombies et percent les armures.' },
+      cost: 75, hp: 90, dmg: 12, rate: '0.78s', cooldown: 6000,
+      shootInterval: 780, rangeCells: 5, transformed: true, topPx: 66,
+      ability: { name: 'Rafale Toxique', desc: 'Envoie des nuages toxiques rapides (0.78s) sur 5 cases qui traversent tous les zombies et percent les armures.' },
       desc: 'Hybride Fraise + Puf-Shroom : mitraille des nuages toxiques perforants sur 5 cases.'
     },
     solar_lotus: {
       id: 'solar_lotus', name: 'Solar Lotus', role: 'Fusion v2.0',
       cost: 175, hp: 120, dmg: 0, rate: '25 + Soin Zone', cooldown: 8000,
-      sunInterval: 6700, healInterval: 2800, healAmount: 18, transformed: true, topPx: 70,
-      ability: { name: 'Aura Solaire', desc: 'Produit +25 soleils / 6.7s ET soigne toutes les plantes alliées dans un rayon de 1.8 case (+18 HP / 2.8s).' },
+      sunInterval: 9200, healInterval: 3000, healAmount: 18, transformed: true, topPx: 70,
+      ability: { name: 'Aura Solaire', desc: 'Produit +25 soleils / 9.2s ET soigne toutes les plantes alliées par ondes de soin (+18 HP / 3.0s).' },
       desc: 'Hybride Aubergine + Tournesol : source d\'énergie et sanctuaire de régénération de zone.'
     }
   },

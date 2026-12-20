@@ -694,3 +694,54 @@ body.landscape .wave-bar { width: 14px; height: 100%; }
 .mini-clear { padding: 4px 12px; font-size: 12px; border-color: rgba(255, 110, 110, 0.5); color: #ffbbbb; }
 .mini-clear:hover { background: rgba(200, 40, 40, 0.35); }
 .hud-icon-btn.muted { border-color: #ee5555; color: #ff8888; background: rgba(140, 20, 20, 0.45); }
+
+/* ── v2.2 10x COOLER MENU, PANORAMIC MAP & QoL ── */
+#worldMapCanvas { cursor: grab; }
+.nav-btn {
+  border-left-width: 6px;
+  transition: transform .16s cubic-bezier(.2,.8,.2,1), filter .16s, box-shadow .16s;
+}
+.nav-btn.primary { border-left-color: #c6ff7a; }
+.nav-btn.emerald { border-left-color: #7affdf; }
+.nav-btn.violet  { border-left-color: #e0b8ff; }
+.nav-btn.amber   { border-left-color: #ffe690; }
+.nav-btn.teal    { border-left-color: #9ae4ff; }
+.nav-btn.slate   { border-left-color: #b4d2c0; }
+.nav-btn.crimson { border-left-color: #ff9a9a; }
+
+.hp-prog-track {
+  width: 100%; height: 9px; border-radius: 999px; overflow: hidden;
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(114,224,72,0.35);
+}
+.hp-prog-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #48e642, #ffd449);
+  transition: width .4s ease;
+}
+
+.spot-body { display: flex; align-items: center; gap: 14px; }
+#spotPlantCanvas {
+  flex-shrink: 0; border-radius: 12px;
+  background: radial-gradient(circle at 50% 65%, rgba(114, 224, 72, 0.22), rgba(8, 18, 14, 0.72));
+  border: 1.5px solid rgba(185, 117, 255, 0.42);
+}
+
+.call-wave-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 18px; border-radius: 11px;
+  background: linear-gradient(135deg, #f09c18, #b25606);
+  border: 2px solid #ffe080; color: #fff;
+  font-size: 14px; font-weight: 900; letter-spacing: 0.6px; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(240, 150, 20, 0.45);
+  transition: transform .12s, filter .12s;
+}
+.call-wave-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+
+.res-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  margin-bottom: 18px; padding: 12px 10px;
+  background: rgba(0, 0, 0, 0.34); border: 1px solid rgba(114, 224, 72, 0.28);
+  border-radius: 12px;
+}
+.res-stats small { display: block; font-size: 9.5px; letter-spacing: 1.2px; color: var(--muted); font-weight: 800; }
+.res-stats strong { font-size: 17px; color: var(--gold); }

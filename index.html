@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PvZ: Overgrowth — FloraForge Edition v2.1.2</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v2.2</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,7 +15,7 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v2.1.2</div>
+        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v2.2</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
@@ -31,7 +31,7 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">PATCH NOTES</span>
-            <span class="nav-title">Changelog v2.1.2</span>
+            <span class="nav-title">Changelog v2.2</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
@@ -45,13 +45,14 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v2.1.2</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v2.2</span></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
             <div><small>PLANTS</small><strong id="menuStatPlants">2 / 9</strong></div>
             <div><small>DIFFICULTY</small><strong id="menuStatDiff">Normal</strong></div>
           </div>
+          <div class="hp-prog-track"><div id="menuProgFill" class="hp-prog-fill"></div></div>
           <button class="wood-btn primary" onclick="OG.UI.quickContinue()">Continue Adventure &rarr;</button>
         </div>
         <div class="hero-spotlight glass-card">
@@ -59,7 +60,10 @@
             <span class="spot-badge">FLORAFORGE SPOTLIGHT</span>
             <button class="ghost-btn spot-btn" onclick="OG.Grimoire.open()">Grimoire &rarr;</button>
           </div>
-          <p id="menuSpotlightText" class="spot-text">Fusionne tes plantes et objets tomb&eacute;s au combat pour cr&eacute;er des hybrides uniques.</p>
+          <div class="spot-body">
+            <canvas id="spotPlantCanvas" width="76" height="82"></canvas>
+            <p id="menuSpotlightText" class="spot-text">Fusionne tes plantes et objets tomb&eacute;s au combat pour cr&eacute;er des hybrides uniques.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -78,9 +82,23 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v2.2</span>
+            <strong>&laquo; Panoramic World Maps, Rebalance &amp; QoL Overhaul &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>World Maps panoramiques zoom&eacute;es &amp; scrollables (Actes 1 &amp; 2) :</b> glisse la souris ou utilise la molette pour explorer la carte vers la droite de niveau en niveau, avec centrage automatique sur ta progression.</li>
+            <li><b>Correctifs graphiques Acte 1 :</b> montagnes solidement ancr&eacute;es sous les collines (z&eacute;ro flottement) et rivi&egrave;re prenant sa source dans la vall&eacute;e (plus sur les montagnes !).</li>
+            <li><b>&Eacute;quilibrage Soleil &amp; Cadence :</b> production solaire nerf&eacute;e (9.2s au lieu de 6.7s, soleils du ciel 14s/22s) et cadences de tir ralenties sur toutes les plantes pour un vrai challenge tactique.</li>
+            <li><b>Aper&ccedil;u de port&eacute;e universel :</b> toutes les plantes offensives (tireurs pleine ligne, m&ecirc;l&eacute;e Chomper, gaz et explosions) affichent maintenant leur port&eacute;e exacte au survol avant placement.</li>
+            <li><b>Menu principal 10&times; plus cool :</b> effet <b>parallaxe 3D &agrave; la souris</b> sur tout le d&eacute;cor, barre de progression de campagne, barres d'accent lumineuses sur les boutons et aper&ccedil;u anim&eacute; en direct dans la carte <b>FloraForge Spotlight</b>.</li>
+            <li><b>Nouveaux ajouts QoL :</b> clignotement avant disparition des soleils/objets, alerte rouge de danger sur le porche, bouton <b>Call Wave</b> pour lancer la vague suivante sans attendre et r&eacute;cap de stats en fin de partie.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v2.1.2</span>
             <strong>&laquo; Menu Upgrade &amp; Quality of Life Patch &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>Menu principal 2&times; meilleur :</b> fond de jardin plus riche (rayons solaires, silhouettes de montagnes et d'arbres, pollen dor&eacute; &amp; &eacute;meraude), reflets anim&eacute;s au survol des boutons et carte <b>FloraForge Spotlight</b> &agrave; droite.</li>
@@ -403,6 +421,7 @@
           <div id="hudWaveFlags"></div>
         </div>
       </div>
+      <button id="btnCallWave" class="call-wave-btn" onclick="OG.Engine.callNextWave()" style="display:none;">Call Wave &raquo;</button>
       <div class="zcount-pill">Zombies : <strong id="hudZCount">0</strong></div>
     </div>
 
@@ -426,6 +445,7 @@
         <div class="result-kicker" id="resKicker">R&Eacute;SULTAT</div>
         <h2 id="resTitle">VICTOIRE !</h2>
         <p id="resSub"></p>
+        <div id="resStats" class="res-stats"></div>
         <div class="result-actions">
           <button class="wood-btn primary" id="resBtnPrimary">Continuer</button>
           <button class="wood-btn amber" id="resBtnSecondary">Rejouer</button>

@@ -19,16 +19,18 @@ OG.Levels = {
   ],
 
   NODES: {
-    // Acte 1 : Rive gauche (1-4), pont en bois sur la rivière (entre 4 et 5), Rive droite (5-10) — tout sur l'herbe !
+    // Coordonnées panoramiques (carte 2.4x largeur d'écran, scrollable à la souris vers la droite)
+    // Acte 1 : Rive gauche (1-4), pont en bois sur la rivière (x ~ 0.44), Rive droite (5-10), 100% sur l'herbe !
     plains: [
-      { x: .09, y: .78 }, { x: .18, y: .64 }, { x: .27, y: .50 }, { x: .37, y: .60 },
-      { x: .52, y: .58 }, { x: .62, y: .44 }, { x: .71, y: .58 }, { x: .79, y: .72 },
-      { x: .87, y: .56 }, { x: .91, y: .40 }
+      { x: .06, y: .74 }, { x: .15, y: .58 }, { x: .25, y: .68 }, { x: .35, y: .56 },
+      { x: .50, y: .58 }, { x: .60, y: .48 }, { x: .70, y: .64 }, { x: .79, y: .52 },
+      { x: .87, y: .66 }, { x: .94, y: .50 }
     ],
-    // Acte 2 : Horizon haut (0.30), tous les niveaux (11-20) strictement sur le sol forestier, autour de l'étang !
+    // Acte 2 : Horizon haut (0.32), 100% sur le sol forestier, étang placé proprement en bas loin des nœuds
     dark_forest: [
-      { x: .09, y: .80 }, { x: .19, y: .68 }, { x: .29, y: .55 }, { x: .40, y: .46 }, { x: .51, y: .56 },
-      { x: .61, y: .46 }, { x: .73, y: .54 }, { x: .83, y: .46 }, { x: .90, y: .60 }, { x: .88, y: .78 }
+      { x: .06, y: .72 }, { x: .16, y: .56 }, { x: .26, y: .66 }, { x: .36, y: .50 },
+      { x: .46, y: .62 }, { x: .56, y: .48 }, { x: .66, y: .60 }, { x: .76, y: .50 },
+      { x: .85, y: .64 }, { x: .94, y: .52 }
     ]
   },
 
