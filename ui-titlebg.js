@@ -1,7 +1,6 @@
-'use strict';
-window.OG = window.OG || {};
+import { PlantArt } from './art-plants.js';
 
-OG.TitleBg = {
+export const TitleBg = {
   rafId: null, t: 0, motes: [], clouds: [],
   mx: 0, my: 0, tx: 0, ty: 0, _mouseBound: false,
   spotPlantId: 'solar_lotus',
@@ -132,10 +131,10 @@ OG.TitleBg = {
       c.fillRect(-60, lawnTop + (h - lawnTop) * 0.40, w + 120, (h - lawnTop) * 0.28);
 
       if (w > 760) {
-        OG.PlantArt.draw(c, 'solar_lotus',   w * 0.51, h * 0.92, 1.46, self.t * 42);
-        OG.PlantArt.draw(c, 'repeater',      w * 0.64, h * 0.94, 1.46, self.t * 42 + 12);
-        OG.PlantArt.draw(c, 'iron_chomper',  w * 0.78, h * 0.93, 1.32, self.t * 42 + 24);
-        OG.PlantArt.draw(c, 'toxic_berry',   w * 0.91, h * 0.94, 1.46, self.t * 42 + 36);
+        PlantArt.draw(c, 'solar_lotus',   w * 0.51, h * 0.92, 1.46, self.t * 42);
+        PlantArt.draw(c, 'repeater',      w * 0.64, h * 0.94, 1.46, self.t * 42 + 12);
+        PlantArt.draw(c, 'iron_chomper',  w * 0.78, h * 0.93, 1.32, self.t * 42 + 24);
+        PlantArt.draw(c, 'toxic_berry',   w * 0.91, h * 0.94, 1.46, self.t * 42 + 36);
       }
       c.restore();
 
@@ -156,7 +155,7 @@ OG.TitleBg = {
       // 8. Animer la plante en direct dans la carte FloraForge Spotlight
       var scv = document.getElementById('spotPlantCanvas');
       if (scv && self.spotPlantId) {
-        OG.PlantArt.drawPreview(scv.getContext('2d'), self.spotPlantId, scv.width, scv.height, self.t * 40);
+        PlantArt.drawPreview(scv.getContext('2d'), self.spotPlantId, scv.width, scv.height, self.t * 40);
       }
 
       self.rafId = requestAnimationFrame(loop);

@@ -1,7 +1,4 @@
-'use strict';
-window.OG = window.OG || {};
-
-OG.Zombies = {
+export const Zombies = {
   LIST: [
     'basic', 'wave_zombie', 'cone_zombie', 'fat_zombie', 'bucket_zombie',
     'rugby_zombie', 'sorcier_zombie', 'vieux_zombie', 'healer_zombie',
@@ -95,7 +92,7 @@ OG.Zombies = {
     },
     spore_zombie: {
       id: 'spore_zombie', name: 'Spore Zombie', role: 'Saboteur v2.3',
-      hp: 310, speed: 18, dmg: 18, speedTxt: 'Normale', topPx: 76,
+      hp: 310, speed: 18, dmg: 18, speedTxt: 'Normale', topPx: 88,
       shirt: '#48285e', hair: '#9a40e8', isSpore: true,
       ability: { name: 'Spores Paralysantes', desc: 'Chaque morsure relâche des spores toxiques qui ralentissent de 45% la cadence d\'attaque et de production de la plante pendant 4 secondes.' },
       desc: 'Infecté par des champignons violets lumineux. Ralentit fortement les plantes qu\'il mord avec ses spores paralysantes.'

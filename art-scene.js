@@ -1,20 +1,25 @@
-'use strict';
-window.OG = window.OG || {};
+import { State } from './core-state.js';
+import { Levels } from './data-levels.js';
+import { Plants } from './data-plants.js';
+import { Zombies } from './data-zombies.js';
+import { PlantArt } from './art-plants.js';
+import { ZombieArt } from './art-zombies.js';
+import { Engine } from './core-engine.js';
 
-OG.Scene = {
+export const Scene = {
   ctx: null,
   setContext: function(ctx) { this.ctx = ctx; },
 
   plantScale: function(S) { return Math.min(S.cellH / 106, S.cellW / 84); },
   zombieScale: function(S) { return Math.min(S.cellH / 98, S.cellW / 78); },
-  groundY: function(S, r) { return OG.Engine.cy(r) + S.cellH * 0.34; },
+  groundY: function(S, r) { return Engine.cy(r) + S.cellH * 0.34; },
 
   draw: function() {
-    var ctx = this.ctx, S = OG.State;
+    var ctx = this.ctx, S = State;
     if (!ctx) return;
     ctx.clearRect(0, 0, S.W, S.H);
 
-    var cfg = OG.Levels.get(S.levelId);
+    var cfg = Levels.get(S.levelId);
     var isNight = !!cfg.isNight;
 
     ctx.save();
@@ -31,13 +36,14 @@ OG.Scene = {
     this._drawZombies(ctx, S);
     this._drawProjectiles(ctx, S);
     this._drawShockwaves(ctx, S);
+    this._drawBiteFx(ctx, S);
     this._drawDrops(ctx, S);
     this._drawDebrisAndParticles(ctx, S);
     this._drawFloatTexts(ctx, S);
     ctx.restore();
 
     S.flyingSuns.forEach(function(fs) {
-      OG.PlantArt.sunOrb(ctx, fs.x, fs.y, Math.max(12, S.cellH * 0.16));
+      PlantArt.sunOrb(ctx, fs.x, fs.y, Math.max(12, S.cellH * 0.16));
     });
 
     if (S.timeFrozen) {
@@ -55,7 +61,7 @@ OG.Scene = {
     var lawnW = S.COLS * S.cellW, lawnH = S.ROWS * S.cellH;
     var px = S.gridOffX - S.PORCH_W;
     var rx = S.gridOffX + lawnW;
-    var rightW = Math.max(40, S.W - rx);
+    var rightW = S.landscapeMode ? Math.max(40, S.W - S.HUD_BOT - rx) : Math.max(40, S.W - rx);
 
     // 1. Fond général confortable
     ctx.fillStyle = isNight ? '#070f0c' : '#264d1c';
@@ -180,7 +186,7 @@ OG.Scene = {
     for (var ir = 0; ir < S.ROWS; ir++) {
       var incoming = S.zombies.some(function(z) { return !z.dead && z.row === ir && z.x > rx - 6 && z.x < S.W + 35; });
       if (incoming) {
-        var iy = OG.Engine.cy(ir);
+        var iy = Engine.cy(ir);
         var ia = 0.45 + 0.45 * Math.abs(Math.sin(now * 7));
         ctx.save();
         ctx.strokeStyle = isNight ? ('rgba(130, 255, 210, ' + ia.toFixed(2) + ')') : ('rgba(255, 215, 75, ' + ia.toFixed(2) + ')');
@@ -198,7 +204,7 @@ OG.Scene = {
 
     S.zombies.forEach(function(z) {
       if (z.dead) return;
-      var zy = OG.Engine.cy(z.row);
+      var zy = Engine.cy(z.row);
       if (z.type === 'wave_zombie') {
         var rad = S.cellW * 2.2;
         ctx.save();
@@ -257,8 +263,8 @@ OG.Scene = {
       for (var c = 0; c < S.COLS; c++) {
         var pl = S.grid[r][c]; if (!pl) continue;
         var rec = S.heldItem
-          ? OG.Plants.findItemRecipe(pl.type, S.heldItem)
-          : OG.Plants.findPlantRecipe(pl.type, S.selectedPlant);
+          ? Plants.findItemRecipe(pl.type, S.heldItem)
+          : Plants.findPlantRecipe(pl.type, S.selectedPlant);
         if (!rec) continue;
         var x = S.gridOffX + c * S.cellW, y = S.gridOffY + r * S.cellH;
         var isEvo = rec.kind === 'evo';
@@ -289,19 +295,19 @@ OG.Scene = {
 
     var previewId = null;
     if (S.heldItem && cur) {
-      var rItem = OG.Plants.findItemRecipe(cur.type, S.heldItem);
+      var rItem = Plants.findItemRecipe(cur.type, S.heldItem);
       if (rItem) previewId = rItem.result;
     } else if (S.selectedPlant) {
       if (!cur) previewId = S.selectedPlant;
       else {
-        var rPl = OG.Plants.findPlantRecipe(cur.type, S.selectedPlant);
+        var rPl = Plants.findPlantRecipe(cur.type, S.selectedPlant);
         if (rPl) previewId = rPl.result;
       }
     }
     if (!previewId) return;
 
     var sc = this.plantScale(S);
-    var gcx = OG.Engine.cx(c), gcy = OG.Engine.cy(r);
+    var gcx = Engine.cx(c), gcy = Engine.cy(r);
     ctx.save();
     // QoL : Aperçu de portée pour TOUTES les plantes qui attaquent (et soignent en zone)
     var lawnEnd = S.gridOffX + S.COLS * S.cellW;
@@ -357,7 +363,7 @@ OG.Scene = {
     ctx.fillStyle = 'rgba(255, 255, 190, 0.18)';
     ctx.fillRect(x, y, S.cellW, S.cellH);
     ctx.globalAlpha = 0.58;
-    OG.PlantArt.draw(ctx, previewId, gcx, this.groundY(S, r), sc, 0, {});
+    PlantArt.draw(ctx, previewId, gcx, this.groundY(S, r), sc, 0, {});
     ctx.restore();
   },
 
@@ -366,8 +372,8 @@ OG.Scene = {
     for (var r = 0; r < S.ROWS; r++) {
       for (var c = 0; c < S.COLS; c++) {
         var pl = S.grid[r][c]; if (!pl) continue;
-        var cx = OG.Engine.cx(c), baseY = this.groundY(S, r);
-        var def = OG.Plants.DATA[pl.type];
+        var cx = Engine.cx(c), baseY = this.groundY(S, r);
+        var def = Plants.DATA[pl.type];
 
         if (isNight && (pl.type === 'puf_shroom' || pl.type === 'sun_shroom')) {
           var g = ctx.createRadialGradient(cx, baseY - sc * 20, 4, cx, baseY - sc * 20, S.cellW * 0.72);
@@ -393,12 +399,14 @@ OG.Scene = {
           ctx.fillStyle = sg2; ctx.beginPath(); ctx.arc(cx, baseY - sc * 24, S.cellW * 0.42, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
-        OG.PlantArt.draw(ctx, pl.type, cx, baseY, sc, pl.frame, {
+        PlantArt.draw(ctx, pl.type, cx, baseY, sc, pl.frame, {
           hpRatio: pl.hp / pl.maxHp,
           helmetRatio: pl.helmetMaxHpT ? pl.helmetHpT / pl.helmetMaxHpT : 1,
           fuseTimer: pl.fuseTimer,
           digesting: pl.digesting,
           biteAnim: pl.biteAnim,
+          swallowAnim: pl.swallowAnim || 0,
+          digestRatio: pl.digestMax ? (pl.digestTimer / pl.digestMax) : 0,
           headbuttAnim: pl.headbuttAnim,
           phase: pl.sunShroomPhase || 1,
           recoil: pl.recoil || 0,
@@ -415,10 +423,17 @@ OG.Scene = {
           this._bar(ctx, cx, Math.max(S.gridOffY + 2, topY - 15), bw, pl.helmetHpT, pl.helmetHpT, pl.helmetMaxHpT, '#3282ff', 'HPT', S.showHPText);
           this._hpBar(ctx, cx, topY, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
         } else if (pl.type === 'chomper' || pl.type === 'iron_chomper') {
-          this._hpBar(ctx, cx, topY - 4, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
-          ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(cx - bw / 2, topY + 12, bw, 6);
-          ctx.fillStyle = pl.digesting ? '#b975ff' : '#ff3838';
-          ctx.fillRect(cx - bw / 2, topY + 6, bw * (pl.chomperGauge || 0), 5);
+          this._hpBar(ctx, cx, topY - 6, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
+          var gY = topY + 10;
+          var gPct = pl.digesting
+            ? Math.max(0, Math.min(1, (pl.digestTimer || 0) / Math.max(1, pl.digestMax || 15000)))
+            : Math.max(0, Math.min(1, pl.chomperGauge || 0));
+          ctx.fillStyle = 'rgba(0,0,0,0.78)';
+          ctx.fillRect(cx - bw / 2, gY, bw, 7);
+          ctx.fillStyle = pl.digesting ? '#ff4d6d' : '#ff2a2a';
+          ctx.fillRect(cx - bw / 2, gY, bw * gPct, 7);
+          ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.lineWidth = 1.2;
+          ctx.strokeRect(cx - bw / 2, gY, bw, 7);
         } else if (pl.hp < pl.maxHp || S.showHPText) {
           this._hpBar(ctx, cx, topY, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
         }
@@ -432,8 +447,8 @@ OG.Scene = {
     S.zombies.forEach(function(z) {
       if (z.dead && z.deathProgress >= 1) return;
       var baseY = self.groundY(S, z.row);
-      var zy = OG.Engine.cy(z.row);
-      var def = OG.Zombies.DATA[z.type] || OG.Zombies.DATA.basic;
+      var zy = Engine.cy(z.row);
+      var def = Zombies.DATA[z.type] || Zombies.DATA.basic;
 
       if (z.encouraged && !z.dead) {
         ctx.save();
@@ -455,7 +470,7 @@ OG.Scene = {
       ctx.save();
       ctx.translate(z.x, baseY);
       ctx.scale(sc, sc);
-      OG.ZombieArt.draw(ctx, z.type, z.frame, z.dead ? Math.max(0, 1 - z.deathProgress) : 1, z);
+      ZombieArt.draw(ctx, z.type, z.frame, z.dead ? Math.max(0, 1 - z.deathProgress) : 1, z);
       ctx.restore();
 
       if ((z.sorcierShieldHp || 0) > 0 || (z.healerShieldHp || 0) > 0) {
@@ -530,7 +545,7 @@ OG.Scene = {
       if (p.type === 'sun_shooter_proj') {
         ctx.fillStyle = 'rgba(255, 220, 60, 0.35)';
         ctx.beginPath(); ctx.ellipse(-baseR * 1.2, 0, baseR * 1.3, baseR * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-        OG.PlantArt.sunOrb(ctx, 0, 0, baseR * 1.05);
+        PlantArt.sunOrb(ctx, 0, 0, baseR * 1.05);
       } else if (p.isToxicGas) {
         // Vrai nuage de gaz toxique diffus (brume vaporeuse façon PvZ Puff-Shroom, zéro contours durs)
         var prog = Math.max(0, Math.min(1, (p.x - p.startX) / Math.max(1, p.maxDist)));
@@ -592,7 +607,7 @@ OG.Scene = {
         }
       } else if (p.isHelmetProj) {
         ctx.rotate(p.rot || 0);
-        OG.PlantArt.itemIcon(ctx, 'helmet', 0, 0, Math.max(0.95, S.cellH / 88));
+        PlantArt.itemIcon(ctx, 'helmet', 0, 0, Math.max(0.95, S.cellH / 88));
       } else if (p.type === 'strawberry') {
         ctx.fillStyle = 'rgba(255, 60, 90, 0.30)';
         ctx.beginPath(); ctx.ellipse(-baseR * 1.1, 0, baseR * 1.1, baseR * 0.45, 0, 0, Math.PI * 2); ctx.fill();
@@ -611,6 +626,77 @@ OG.Scene = {
         ctx.beginPath(); ctx.arc(0, 0, baseR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#ccff99'; ctx.beginPath(); ctx.arc(-baseR * 0.3, -baseR * 0.3, baseR * 0.32, 0, Math.PI * 2); ctx.fill();
       }
+      ctx.restore();
+    });
+  },
+
+  _drawBiteFx: function(ctx, S) {
+    if (!S.biteFx || !S.biteFx.length) return;
+    S.biteFx.forEach(function(b) {
+      var p = 1 - (b.life / b.maxLife); // 0 -> 1
+      // 0..0.38 : mâchoires ouvertes qui se referment brutalement ; 0.38..1 : impact rouge qui s'estompe
+      var snap = p < 0.38 ? (p / 0.38) : 1;
+      var easeSnap = snap * snap;
+      var gap = (1 - easeSnap) * (b.big ? 28 : 20);
+      var alpha = p > 0.52 ? Math.max(0, 1 - (p - 0.52) / 0.48) : 1;
+      var sc = (b.big ? 1.48 : 1.05) * (p >= 0.38 && p < 0.55 ? 1.12 : 1.0);
+
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.scale(sc, sc);
+      ctx.globalAlpha = alpha;
+
+      // Flash circulaire rouge à l'instant exact de la fermeture (claquement des dents)
+      if (p >= 0.34 && p <= 0.72) {
+        var fp = (p - 0.34) / 0.38;
+        var rg = ctx.createRadialGradient(0, 0, 2, 0, 0, 36 * (0.5 + fp * 0.7));
+        rg.addColorStop(0, 'rgba(255, 45, 45, ' + (0.75 * (1 - fp)).toFixed(2) + ')');
+        rg.addColorStop(1, 'rgba(180, 0, 15, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(0, 0, 36 * (0.5 + fp * 0.7), 0, Math.PI * 2); ctx.fill();
+      }
+
+      var drawJaw = function(dir) {
+        // dir = -1 (mâchoire supérieure), +1 (mâchoire inférieure)
+        ctx.save();
+        ctx.translate(0, dir * (gap + 3));
+        ctx.fillStyle = b.metal ? '#ff3a48' : '#e6192e';
+        ctx.strokeStyle = '#380208';
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = 'round';
+        // Arcade de la mâchoire (gencive stylisée FNAF)
+        ctx.beginPath();
+        ctx.moveTo(-26, dir * 13);
+        ctx.quadraticCurveTo(0, dir * 24, 26, dir * 13);
+        ctx.lineTo(24, dir * 4);
+        // 5 dents triangulaires acérées qui pointent vers le centre
+        ctx.lineTo(18, -dir * 8);
+        ctx.lineTo(12, dir * 3);
+        ctx.lineTo(6, -dir * 10);
+        ctx.lineTo(0, dir * 2);
+        ctx.lineTo(-6, -dir * 10);
+        ctx.lineTo(-12, dir * 3);
+        ctx.lineTo(-18, -dir * 8);
+        ctx.lineTo(-24, dir * 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Reflet lumineux blanc-rosé sur les crocs
+        ctx.fillStyle = 'rgba(255, 225, 225, 0.72)';
+        [-18, -6, 6, 18].forEach(function(tx) {
+          ctx.beginPath();
+          ctx.moveTo(tx - 2, dir * 1);
+          ctx.lineTo(tx, -dir * 6.5);
+          ctx.lineTo(tx + 2, dir * 1);
+          ctx.closePath();
+          ctx.fill();
+        });
+        ctx.restore();
+      };
+
+      drawJaw(-1);
+      drawJaw(1);
       ctx.restore();
     });
   },
@@ -636,7 +722,7 @@ OG.Scene = {
       if (s.collected) return;
       ctx.save();
       if (s.timer < 3000) ctx.globalAlpha = blink ? 0.32 : 1.0;
-      OG.PlantArt.sunOrb(ctx, s.x, s.y + Math.sin(s.anim || 0) * 3.5, sunR);
+      PlantArt.sunOrb(ctx, s.x, s.y + Math.sin(s.anim || 0) * 3.5, sunR);
       ctx.restore();
     });
     var itemSc = Math.max(1.2, S.cellH / 80);
@@ -647,7 +733,7 @@ OG.Scene = {
       if (it.timer < 3000) ctx.globalAlpha = blink ? 0.30 : 1.0;
       ctx.fillStyle = it.type === 'pea_fragment' ? 'rgba(185,117,255,0.38)' : 'rgba(255,212,73,0.38)';
       ctx.beginPath(); ctx.arc(it.x, it.y + bob, 25, 0, Math.PI * 2); ctx.fill();
-      OG.PlantArt.itemIcon(ctx, it.type, it.x, it.y + bob, itemSc);
+      PlantArt.itemIcon(ctx, it.type, it.x, it.y + bob, itemSc);
       ctx.restore();
     });
   },

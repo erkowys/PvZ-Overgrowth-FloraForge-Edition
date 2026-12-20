@@ -1,7 +1,4 @@
-'use strict';
-window.OG = window.OG || {};
-
-OG.Levels = {
+export const Levels = {
   CHAPTERS: [
     {
       id: 0, title: 'Le Début', locked: false,
@@ -79,6 +76,10 @@ OG.Levels = {
     13: [ [{ type: 'basic', n: 3 }, { type: 'phantom_zombie', n: 1 }, { type: 'lantern_zombie', n: 1 }], [{ type: 'basic', n: 4 }, { type: 'cone_zombie', n: 2 }, { type: 'phantom_zombie', n: 1 }], [{ type: 'sonnambul', n: 2 }, { type: 'phantom_zombie', n: 2 }, { type: 'lantern_zombie', n: 2 }, { type: 'bucket_zombie', n: 1 }], [{ type: 'basic', n: 6 }, { type: 'phantom_zombie', n: 3 }, { type: 'lantern_zombie', n: 2 }, { type: 'wave_zombie', n: 1 }] ],
     14: [ [{ type: 'cone_zombie', n: 3 }, { type: 'phantom_zombie', n: 2 }, { type: 'lantern_zombie', n: 1 }], [{ type: 'bucket_zombie', n: 2 }, { type: 'sonnambul', n: 2 }, { type: 'phantom_zombie', n: 2 }], [{ type: 'fat_zombie', n: 2 }, { type: 'phantom_zombie', n: 3 }, { type: 'lantern_zombie', n: 2 }, { type: 'sorcier_zombie', n: 1 }], [{ type: 'bucket_zombie', n: 3 }, { type: 'sonnambul', n: 3 }, { type: 'phantom_zombie', n: 3 }, { type: 'lantern_zombie', n: 2 }], [{ type: 'wave_zombie', n: 2 }, { type: 'phantom_zombie', n: 4 }, { type: 'lantern_zombie', n: 2 }, { type: 'healer_zombie', n: 1 }, { type: 'bucket_zombie', n: 3 }] ],
     15: [ [{ type: 'cone_zombie', n: 4 }, { type: 'phantom_zombie', n: 2 }, { type: 'spore_zombie', n: 1 }], [{ type: 'bucket_zombie', n: 3 }, { type: 'sonnambul', n: 3 }, { type: 'lantern_zombie', n: 2 }], [{ type: 'phantom_zombie', n: 4 }, { type: 'spore_zombie', n: 2 }, { type: 'sorcier_zombie', n: 2 }, { type: 'fat_zombie', n: 2 }], [{ type: 'rugby_zombie', n: 2 }, { type: 'healer_zombie', n: 2 }, { type: 'lantern_zombie', n: 2 }, { type: 'spore_zombie', n: 2 }], [{ type: 'vieux_zombie', n: 3 }, { type: 'bucket_zombie', n: 4 }, { type: 'sonnambul', n: 3 }, { type: 'spore_zombie', n: 3 }], [{ type: 'wave_zombie', n: 3 }, { type: 'phantom_zombie', n: 4 }, { type: 'lantern_zombie', n: 3 }, { type: 'spore_zombie', n: 3 }, { type: 'sorcier_zombie', n: 2 }, { type: 'rugby_zombie', n: 2 }, { type: 'healer_zombie', n: 2 }] ]
+  },
+
+  getMaxLevel: function() {
+    return this.CONFIG.length;
   },
 
   get: function(id) {

@@ -2,12 +2,18 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PvZ: Overgrowth — FloraForge Edition v2.3.1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PvZ: Overgrowth — FloraForge Edition v2.4</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<noscript>
+  <div class="noscript-banner">
+    <h2>JavaScript requis</h2>
+    <p>PvZ: Overgrowth n&eacute;cessite JavaScript et un navigateur moderne compatible ES Modules pour fonctionner.</p>
+  </div>
+</noscript>
 <div id="app">
 
   <!-- ECRAN TITRE HYBRIDE PC (SIDEBAR GAUCHE + DA VERRE EMERAUDE v2.1) -->
@@ -15,7 +21,7 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v2.3.1</div>
+        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">FLORAFORGE EDITION &bull; v2.4</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
@@ -31,13 +37,12 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">PATCH NOTES</span>
-            <span class="nav-title">Changelog v2.3.1</span>
+            <span class="nav-title">Changelog v2.4</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
             <button class="nav-btn slate compact" onclick="OG.UI.openSettings()">Settings</button>
           </div>
-          <button class="nav-btn crimson compact" onclick="OG.ModsAdmin.openAdminCode()">Admin Panel</button>
         </nav>
         <div class="sidebar-hint">Hotkeys : <b>1-6</b> Plants &bull; <b>X</b> Shovel &bull; <b>R</b> Re-Select &bull; <b>M</b> Multi &bull; <b>S</b> 1-3x &bull; <b>Q</b> Mute &bull; <b>Space</b> Pause</div>
       </aside>
@@ -45,7 +50,7 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v2.3.1</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v2.4</span></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
@@ -82,9 +87,35 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v2.4</span>
+            <strong>&laquo; ES Modules, IndexedDB Storage &amp; Stability Overhaul &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Architecture ES Modules (<code>import/export</code>) :</b> tous les 16 fichiers JS sont d&eacute;sormais de vrais modules ES charg&eacute;s proprement depuis <code>main.js</code> (ordre de chargement garanti).</li>
+            <li><b>Stockage IndexedDB (<code>core-db.js</code>) :</b> remplacement de <code>localStorage</code> par <b>PvZOvergrowthDB</b> (IndexedDB, capacit&eacute; &eacute;tendue) avec <b>migration automatique</b> de l'ancienne sauvegarde et alertes propres en cas d'erreur.</li>
+            <li><b>S&eacute;curit&eacute; &amp; Acc&egrave;s Dev discret :</b> retrait du bouton <b>Admin Panel</b> du menu principal, retrait du code en clair dans les sources (v&eacute;rification SHA-256) et acc&egrave;s secret en cliquant 5 fois sur le badge de version.</li>
+            <li><b>Garde-fou anti-crash :</b> ajout de <code>window.onerror</code>, <code>unhandledrejection</code>, d'un panneau de secours clair (rechargement / reset propre) et d'une balise <code>&lt;noscript&gt;</code>.</li>
+            <li><b>Finitions &amp; Accessibilit&eacute; :</b> plafond de niveaux calcul&eacute; dynamiquement, zoom mobile r&eacute;activ&eacute;, bandeau Hotkeys masqu&eacute; automatiquement sur &eacute;cran tactile et harmonisation compl&egrave;te du nom <b>Puff-Shroom</b>.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
+            <span class="cl-ver">v2.3.2</span>
+            <strong>&laquo; Epic World Maps, Fungal Husk, FNAF Bite &amp; Bug Audit &raquo;</strong>
+          </div>
+          <ul class="cl-items">
+            <li><b>Refonte <code>Spore Zombie</code> (style Carcasse Empoisonn&eacute;e / Hollow Knight) :</b> silhouette bossue recouverte d'une grappe de champignons sur la t&ecirc;te, le dos et les &eacute;paules, yeux violets lumineux et spores flottantes.</li>
+            <li><b><code>Chomper</code> &amp; <code>Iron Chomper</code> &mdash; Effet Morsure rouge (style FNAF) + Avalement + Digestion visible :</b> vraies m&acirc;choires rouges qui se referment &agrave; chaque morsure, grosse animation d'avalement, zombie visible dans le ventre/bouche pendant la digestion et <b>jauge rouge unifi&eacute;e</b> (se remplit 0&rarr;100% pour avaler, puis redescend 100%&rarr;0% pendant la digestion).</li>
+            <li><b>World Maps Acte 1 &amp; Acte 2 10&times; plus &eacute;piques :</b> Acte 1 (maison du joueur avec fum&eacute;e, rayons solaires, cascade anim&eacute;e + poissons, champs de tournesols, &eacute;pouvantail, zone Boss orageuse au niv. 10) et Acte 2 (aurore multi-bandes, &eacute;toiles filantes, arbres noueux au lierre lumineux, runes, nappes de brume) + pi&eacute;destaux, chemin illumin&eacute; et zoom au survol.</li>
+            <li><b>Audit complet &amp; correctifs (11 bugs) :</b> digestion Iron Chomper corrig&eacute;e (10s), boss Gargantuar immunis&eacute; au one-shot Chomper (250 dmg critiques &agrave; la place), compteur kills corrig&eacute;, &eacute;quilibrage &amp; barre de progression <b>Endless</b> r&eacute;par&eacute;s, ic&ocirc;nes HUD recentr&eacute;es, noms Mod Menu nettoy&eacute;s et mode Paysage ajust&eacute;.</li>
+            <li><b>2 nouveaux QoL :</b> <b>Auto-Pause</b> au changement d'onglet navigateur et <b>navigation rapide World Map</b> (barre de scroll cliquable + bouton <b>Current Level</b>).</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v2.3.1</span>
             <strong>&laquo; Lantern &amp; Mod Menu Hotfix &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>Correction du crash <code>art-zombies.js</code> :</b> suppression du bloc de lanterne en doublon dans <code>_torso</code> qui provoquait l'erreur <code>armBob is not defined</code>.</li>
@@ -165,7 +196,7 @@
           <ul class="cl-items">
             <li><b>Nouvelle identit&eacute; visuelle PC :</b> menu principal plein &eacute;cran &eacute;quilibr&eacute; (fini le vide &agrave; droite), HUD moderne en verre &eacute;meraude/obsidienne, Grimoire grand format et <b>vrai sprite de pelle</b> (poign&eacute;e en D + lame arrondie).</li>
             <li><b>World Maps 10x plus belles :</b> Acte 1 (ciel azur, nuages, pics enneig&eacute;s, moulin anim&eacute;, rivi&egrave;re scintillante, bosquets) et Acte 2 (aurore bor&eacute;ale, lune &agrave; crat&egrave;res, pins sur 2 plans, &eacute;tang bioluminescent, champignons g&eacute;ants, lucioles).</li>
-            <li><b>3 nouvelles Fusions FloraForge :</b> <b>Iron Chomper</b> (Chomper + Seau : 350 HP, 80 dmg, digestion 10s), <b>Toxic Berry</b> (Fraise + Puf-Shroom : rafale toxique perforante) et <b>Solar Lotus</b> (Aubergine + Tournesol : soleil + soin de zone).</li>
+            <li><b>3 nouvelles Fusions FloraForge :</b> <b>Iron Chomper</b> (Chomper + Seau : 350 HP, 80 dmg, digestion 10s), <b>Toxic Berry</b> (Fraise + Puff-Shroom : rafale toxique perforante) et <b>Solar Lotus</b> (Aubergine + Tournesol : soleil + soin de zone).</li>
             <li><b>Acte 2 &eacute;tendu + Zombie Fant&ocirc;me :</b> niveaux <b>For&ecirc;t 3, 4 et 5</b> + nouveau <b>Zombie Fant&ocirc;me</b> qui traverse ta premi&egrave;re plante !</li>
             <li><b>Mode Survie Infinie :</b> accessible d&egrave;s le menu avec vagues infinies et record sauvegard&eacute;.</li>
             <li><b>R&eacute;&eacute;quilibrage :</b> Lancepois (1.9s), Fraise (0.65s), Sun-Shroom (+15 soleils en petit &rarr; +27 soleils en forme finale).</li>
@@ -181,7 +212,7 @@
             <li><b>Pelle en haut + Plantage multiple :</b> la pelle passe dans le HUD sup&eacute;rieur avec le nouveau bouton carr&eacute; <b>Plantage / Fusion multiple</b> juste &agrave; sa droite.</li>
             <li><b>Grimoire complet :</b> retour du bouton <b>i</b> (infobulle de capacit&eacute;) sur chaque plante, fusion et zombie.</li>
             <li><b>Zombies uniques &amp; animations refaites :</b> tous les zombies marchent bras tendus vers l'avant avec leur propre tenue ; <b>Fat Zombie</b> a son gros ventre vert et ne change plus que vers une rang&eacute;e voisine ; <b>Gargantuar</b> muscl&eacute; inspir&eacute; de PvZ avec animation de frappe de <b>2 secondes</b>.</li>
-            <li><b>Puf-Shroom &amp; Wall-Nut :</b> Puf-Shroom tire 1 seul nuage de gaz toxique (15 dmg) align&eacute; pile sur sa bouche ; Wall-Nut perd un vrai morceau croqu&eacute; quand elle est mang&eacute;e.</li>
+            <li><b>Puff-Shroom &amp; Wall-Nut :</b> Puff-Shroom tire 1 seul nuage de gaz toxique (15 dmg) align&eacute; pile sur sa bouche ; Wall-Nut perd un vrai morceau croqu&eacute; quand elle est mang&eacute;e.</li>
             <li><b>World Maps compl&egrave;tes :</b> d&eacute;cors restaur&eacute;s (montagnes, rivi&egrave;re, arbres, fleurs, for&ecirc;t nocturne, lune, mare, lucioles), plantes d&eacute;coratives aux niveaux de d&eacute;blocage et <b>&eacute;toile dor&eacute;e</b> sur les niveaux termin&eacute;s.</li>
           </ul>
         </article>
@@ -263,6 +294,7 @@
     <div class="wm-topbar">
       <button class="ghost-btn dark" onclick="OG.WorldMap.back()">&larr; Actes</button>
       <div class="wm-title-pill" id="wmTitle">Acte 1 &mdash; Les Plaines</div>
+      <button class="ghost-btn dark" onclick="OG.WorldMap.focusCurrent()">Current Level &#8982;</button>
     </div>
     <div id="wmTooltip" class="wm-tooltip">
       <div class="wm-tt-head">
@@ -509,7 +541,7 @@
       </header>
       <div class="admin-actions">
         <button class="wood-btn violet" onclick="OG.ModsAdmin.unlockEverything()">D&eacute;bloquer TOUT (Niveaux + Plantes + Mod Menu)</button>
-        <button class="wood-btn primary small" onclick="OG.ModsAdmin.unlockAllPlants()">D&eacute;bloquer toutes les Plants</button>
+        <button class="wood-btn primary small" onclick="OG.ModsAdmin.unlockAllPlants()">D&eacute;bloquer toutes les Plantes</button>
         <button class="wood-btn teal small" onclick="OG.ModsAdmin.unlockAllLevels()">D&eacute;bloquer Niveaux + Acte 2</button>
         <button class="wood-btn amber small" onclick="OG.ModsAdmin.enableModMenu()">Activer le Mod Menu en jeu</button>
       </div>
@@ -539,6 +571,24 @@
     </div>
   </div>
 
+  <!-- GARDE-FOU CRASH GUARD -->
+  <div id="crashGuardModal" class="overlay-modal">
+    <div class="stone-frame">
+      <header class="frame-head">
+        <div>
+          <div class="frame-kicker">SYST&Egrave;ME DE SECOURS</div>
+          <h2 style="color:#ff8080;">Oups, une erreur est survenue</h2>
+        </div>
+      </header>
+      <p id="crashGuardMsg" style="font-size:15px;color:#eef6ee;"></p>
+      <pre id="crashGuardDetail" class="crash-detail"></pre>
+      <div class="menu-row">
+        <button class="wood-btn primary small" onclick="window.location.reload()">Recharger le jeu</button>
+        <button class="wood-btn crimson small" onclick="OG.resetFromCrash()">R&eacute;initialiser sauvegarde</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="wavePreviewTip" class="wave-preview-tip"></div>
   <div id="toast"></div>
@@ -546,21 +596,7 @@
 
 </div>
 
-<!-- SCRIPTS A PLAT -->
-<script src="data-plants.js"></script>
-<script src="data-zombies.js"></script>
-<script src="data-levels.js"></script>
-<script src="core-state.js"></script>
-<script src="core-audio.js"></script>
-<script src="art-plants.js"></script>
-<script src="art-zombies.js"></script>
-<script src="art-scene.js"></script>
-<script src="ui-titlebg.js"></script>
-<script src="ui-worldmap.js"></script>
-<script src="ui-grimoire.js"></script>
-<script src="ui-mods-admin.js"></script>
-<script src="ui-screens.js"></script>
-<script src="core-engine.js"></script>
-<script src="main.js"></script>
+<!-- POINT D'ENTREE ES MODULES -->
+<script type="module" src="./main.js"></script>
 </body>
 </html>

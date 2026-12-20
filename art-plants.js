@@ -1,7 +1,4 @@
-'use strict';
-window.OG = window.OG || {};
-
-OG.PlantArt = {
+export const PlantArt = {
   INK: '#141912',
 
   draw: function(ct, id, cx, cy, sc, frame, fx) {
@@ -41,11 +38,11 @@ OG.PlantArt = {
       case 'metal_nut':        this._nut(ct, frame, 1, 'metal'); break;
       case 'rugby_nut':        this._nut(ct, frame, 1, 'rugby', fx.helmetRatio); break;
       case 'cherry_bomb':      this._cherry(ct, frame, fx.fuseTimer); break;
-      case 'chomper':          this._chomper(ct, frame, !!fx.digesting, fx.biteAnim || 0); break;
+      case 'chomper':          this._chomper(ct, frame, !!fx.digesting, fx.biteAnim || 0, fx.swallowAnim || 0, fx.digestRatio || 0); break;
       case 'eggplant':         this._eggplant(ct, frame); break;
       case 'puf_shroom':       this._pufShroom(ct, frame); break;
       case 'sun_shroom':       this._sunShroom(ct, frame, fx.phase || 1); break;
-      case 'iron_chomper':     this._ironChomper(ct, frame, !!fx.digesting, fx.biteAnim || 0); break;
+      case 'iron_chomper':     this._ironChomper(ct, frame, !!fx.digesting, fx.biteAnim || 0, fx.swallowAnim || 0, fx.digestRatio || 0); break;
       case 'toxic_berry':      this._toxicBerry(ct, frame); break;
       case 'solar_lotus':      this._solarLotus(ct, frame); break;
       default:                 this._pea(ct, frame, '#92f440', '#40ac18', '#1d620a'); break;
@@ -56,7 +53,7 @@ OG.PlantArt = {
   drawPreview: function(ct, id, w, h, frame) {
     ct.clearRect(0, 0, w, h);
     var sc = Math.min(w / 70, h / 86);
-    if (id === 'chomper') sc *= 0.78;
+    if (id === 'chomper' || id === 'iron_chomper') sc *= 0.78;
     else if (id === 'sun_shooter' || id === 'double_sunflower') sc *= 0.82;
     this.draw(ct, id, w / 2, h * 0.88, sc, frame || 0, { hpRatio: 1, helmetRatio: 1, fuseTimer: 3000, phase: 1 });
   },
@@ -64,7 +61,7 @@ OG.PlantArt = {
   _baseLeaves: function(ct, cLight, cDark) {
     [[-15, 1, -0.35], [15, 1, 0.35], [-7, 4.5, -0.12], [7, 4.5, 0.12]].forEach(function(l) {
       ct.save(); ct.translate(l[0], l[1]); ct.rotate(l[2]);
-      ct.fillStyle = cLight; ct.strokeStyle = OG.PlantArt.INK; ct.lineWidth = 2.2;
+      ct.fillStyle = cLight; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 2.2;
       ct.beginPath(); ct.ellipse(0, 0, 12, 6, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
       ct.fillStyle = cDark;
       ct.beginPath(); ct.ellipse(0, 1.8, 7.5, 2.4, 0, 0, Math.PI * 2); ct.fill();
@@ -254,7 +251,7 @@ OG.PlantArt = {
       });
     }
     [[-9, -30], [7, -29]].forEach(function(e) {
-      ct.fillStyle = '#fff'; ct.strokeStyle = OG.PlantArt.INK; ct.lineWidth = 1.8;
+      ct.fillStyle = '#fff'; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 1.8;
       ct.beginPath(); ct.ellipse(e[0], e[1], 6, 7, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
       ct.fillStyle = '#141414'; ct.beginPath(); ct.arc(e[0], e[1], 2.6, 0, Math.PI * 2); ct.fill();
     });
@@ -276,7 +273,7 @@ OG.PlantArt = {
     [[-10, -14, 13.5], [10, -13, 12.5]].forEach(function(c) {
       var g = ct.createRadialGradient(c[0] - 4, c[1] - 4, 2, c[0], c[1], c[2]);
       g.addColorStop(0, '#ff9090'); g.addColorStop(0.45, '#e01630'); g.addColorStop(1, '#680410');
-      ct.fillStyle = g; ct.strokeStyle = OG.PlantArt.INK; ct.lineWidth = 2.2;
+      ct.fillStyle = g; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 2.2;
       ct.beginPath(); ct.arc(c[0], c[1] + pulse * 0.2, c[2], 0, Math.PI * 2); ct.fill(); ct.stroke();
     });
     // Yeux fâchés
@@ -293,59 +290,108 @@ OG.PlantArt = {
     }
   },
 
-  // CHOMPER CORRIGE : yeux expressifs + cornes + mâchoire verte/blanche + digestion
-  _chomper: function(ct, f, digesting, biteAnim) {
+  // CHOMPER v2.3.2 : animation d'avalement + zombie visible dans le ventre/mâchoire pendant la digestion !
+  _chomper: function(ct, f, digesting, biteAnim, swallowAnim, digestRatio) {
+    var sw = swallowAnim || 0;
     var bob = Math.sin((f || 0) * 0.1) * 2.5;
+    var chew = digesting ? Math.sin((f || 0) * 0.34) : 0;
     this._baseLeaves(ct, '#4ad224', '#1f7412');
-    this._stem(ct, -4, -44 + bob, '#7428a8');
 
-    var gx = -2, gy = -56 + bob, R = 25;
+    // Tige (légèrement gonflée pendant la digestion)
+    this._stem(ct, -4, -44 + bob, '#7428a8');
+    if (digesting) {
+      // Gros ventre/gorge gonflé avec la bosse du zombie à l'intérieur !
+      var bulge = 1 + Math.abs(chew) * 0.12;
+      ct.fillStyle = '#7c28b4'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+      ct.beginPath(); ct.ellipse(-3, -24 + bob, 14 * bulge, 13 * bulge, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      // Lueur verte interne (silhouette du zombie digéré)
+      ct.fillStyle = 'rgba(135, 210, 95, 0.42)';
+      ct.beginPath(); ct.ellipse(-3, -24 + bob, 8.5, 7.5, 0, 0, Math.PI * 2); ct.fill();
+    }
+
+    var lungeX = sw > 0 ? Math.sin(sw * Math.PI) * 14 : (biteAnim > 0 ? Math.sin(biteAnim * Math.PI) * 9 : 0);
+    var gx = -2 + lungeX, gy = -56 + bob + (digesting ? chew * 1.8 : 0);
+    var R = digesting ? (27 + Math.abs(chew) * 2.2) : (sw > 0 ? 27 : 25);
+
     // Cornes sur le sommet du crâne
-    [[-11, -76 + bob, -0.25], [8, -77 + bob, 0.25]].forEach(function(h) {
-      ct.save(); ct.translate(h[0], h[1]); ct.rotate(h[2]);
-      ct.fillStyle = '#dfe8dc'; ct.strokeStyle = OG.PlantArt.INK; ct.lineWidth = 2;
+    [[-11, gy - R + 5, -0.25], [8, gy - R + 4, 0.25]].forEach(function(h) {
+      ct.save(); ct.translate(h[0] + lungeX, h[1]); ct.rotate(h[2]);
+      ct.fillStyle = '#dfe8dc'; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 2;
       ct.beginPath(); ct.moveTo(-5, 6); ct.lineTo(0, -11); ct.lineTo(5, 6); ct.closePath(); ct.fill(); ct.stroke();
       ct.restore();
     });
 
-    // Tête bulbeuse violette
+    // Tête bulbeuse violette (joues gonflées en digestion)
     var g = ct.createRadialGradient(gx - 8, gy - 10, 3, gx, gy, R);
     g.addColorStop(0, '#ee9eff'); g.addColorStop(0.5, '#982cd8'); g.addColorStop(1, '#440c74');
     ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.5;
-    ct.beginPath(); ct.arc(gx, gy, R, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.beginPath();
+    ct.ellipse(gx, gy, R * (digesting ? 1.14 : 1), R * (digesting ? 0.96 : 1), 0, 0, Math.PI * 2);
+    ct.fill(); ct.stroke();
 
-    // Yeux expressifs (enfin présents et bien visibles !)
-    var squint = biteAnim > 0.2 ? 0.65 : 1;
+    // Yeux expressifs
+    var squint = digesting ? 0.55 : (biteAnim > 0.2 ? 0.65 : 1);
     [[gx - 9, gy - 10], [gx + 8, gy - 10]].forEach(function(e, idx) {
-      ct.fillStyle = '#fff'; ct.strokeStyle = OG.PlantArt.INK; ct.lineWidth = 1.9;
+      ct.fillStyle = '#fff'; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 1.9;
       ct.beginPath(); ct.ellipse(e[0], e[1], 6.5, 6.8 * squint, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
       ct.fillStyle = '#180828';
       ct.beginPath(); ct.arc(e[0] + 1.5, e[1], 3.1, 0, Math.PI * 2); ct.fill();
       ct.fillStyle = '#fff';
       ct.beginPath(); ct.arc(e[0] - 0.5, e[1] - 2, 1.4, 0, Math.PI * 2); ct.fill();
-      // Sourcil agressif
-      ct.strokeStyle = OG.PlantArt.INK; ct.lineWidth = 2.2;
+      ct.strokeStyle = PlantArt.INK; ct.lineWidth = 2.2;
       ct.beginPath();
       if (idx === 0) { ct.moveTo(e[0] - 6, e[1] - 7); ct.lineTo(e[0] + 5, e[1] - 4); }
       else { ct.moveTo(e[0] + 6, e[1] - 7); ct.lineTo(e[0] - 5, e[1] - 4); }
       ct.stroke();
     });
 
-    // Mâchoire + dents + lèvres vertes
-    var open = digesting ? 0.12 : Math.min(1, 0.36 + Math.sin((f || 0) * 0.14) * 0.12 + biteAnim * 0.65);
+    // Mâchoire + animation d'avalement géante + zombie visible qui dépasse en digestion
+    var open = sw > 0
+      ? (sw > 0.45 ? 1.55 : sw / 0.45 * 1.45)
+      : digesting
+        ? (0.14 + Math.abs(chew) * 0.16)
+        : Math.min(1, 0.36 + Math.sin((f || 0) * 0.14) * 0.12 + biteAnim * 0.65);
     var my = gy + 7;
     ct.fillStyle = '#1a0616'; ct.strokeStyle = '#22aa24'; ct.lineWidth = 2.6;
-    ct.beginPath(); ct.ellipse(gx + 5, my, 16, 4.5 + open * 10, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.beginPath(); ct.ellipse(gx + 5, my, 16 + (sw > 0 ? 5 : 0), 4.5 + open * 10, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    // PENDANT L'AVALEMENT : on voit le zombie se faire aspirer dans la gueule !
+    if (sw > 0) {
+      var pullX = gx + 12 + sw * 22;
+      var zSc = Math.max(0.25, sw * 0.9);
+      ct.save();
+      ct.translate(pullX, my + 2);
+      ct.scale(zSc, zSc);
+      ct.fillStyle = '#8eb372'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+      ct.beginPath(); ct.arc(0, -4, 11, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#485d72'; ct.fillRect(-6, 4, 16, 12); ct.strokeRect(-6, 4, 16, 12);
+      ct.restore();
+    }
+
+    // PENDANT LA DIGESTION : main verte de zombie qui dépasse de la bouche fermée + bulles de digestion !
+    if (digesting) {
+      ct.save();
+      ct.translate(gx + 19, my + 2 + chew * 2);
+      ct.rotate(0.25 + chew * 0.2);
+      // Bras/main de zombie qui dépasse entre les dents
+      ct.fillStyle = '#8eb372'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+      ct.fillRect(-2, -3, 12, 6); ct.strokeRect(-2, -3, 12, 6);
+      ct.beginPath(); ct.arc(11, 0, 4.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+      // Petites bulles de digestion
+      var bOff = ((f || 0) * 0.6) % 16;
+      ct.fillStyle = 'rgba(160, 255, 120, ' + (0.75 - bOff / 22).toFixed(2) + ')';
+      ct.beginPath(); ct.arc(gx + 14, gy - 14 - bOff, 3, 0, Math.PI * 2); ct.fill();
+    }
+
+    // Dents blanches par-dessus
     ct.fillStyle = '#f8f8f0';
     for (var i = -2; i <= 2; i++) {
       ct.beginPath();
       ct.moveTo(gx + 5 + i * 5 - 2.2, my - 3);
-      ct.lineTo(gx + 5 + i * 5, my + 4 + open * 4);
+      ct.lineTo(gx + 5 + i * 5, my + 4 + open * 3.5);
       ct.lineTo(gx + 5 + i * 5 + 2.2, my - 3);
       ct.fill();
-    }
-    if (digesting) {
-      ct.fillStyle = '#ff6c92'; ct.beginPath(); ct.ellipse(gx + 5, my + 2, 8.5, 3.8, 0, 0, Math.PI * 2); ct.fill();
     }
   },
 
@@ -391,15 +437,29 @@ OG.PlantArt = {
   },
 
 
-  _ironChomper: function(ct, f, digesting, biteAnim) {
+  _ironChomper: function(ct, f, digesting, biteAnim, swallowAnim, digestRatio) {
+    var sw = swallowAnim || 0;
     var bob = Math.sin((f || 0) * 0.09) * 2.2;
+    var chew = digesting ? Math.sin((f || 0) * 0.38) : 0;
     this._baseLeaves(ct, '#96a8ba', '#4e5f72');
     this._stem(ct, -4, -46 + bob, '#5a6b7e');
-    var gx = -2, gy = -58 + bob, R = 26;
+
+    if (digesting) {
+      var bulge = 1 + Math.abs(chew) * 0.12;
+      ct.fillStyle = '#687b90'; ct.strokeStyle = this.INK; ct.lineWidth = 2.3;
+      ct.beginPath(); ct.ellipse(-3, -24 + bob, 14.5 * bulge, 13.5 * bulge, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = 'rgba(135, 225, 110, 0.42)';
+      ct.beginPath(); ct.ellipse(-3, -24 + bob, 8.5, 7.5, 0, 0, Math.PI * 2); ct.fill();
+    }
+
+    var lungeX = sw > 0 ? Math.sin(sw * Math.PI) * 14 : (biteAnim > 0 ? Math.sin(biteAnim * Math.PI) * 9 : 0);
+    var gx = -2 + lungeX, gy = -58 + bob + (digesting ? chew * 1.8 : 0);
+    var R = digesting ? (28 + Math.abs(chew) * 2.0) : (sw > 0 ? 28 : 26);
+
     // Cornes d'acier
-    [[-12, -79 + bob, -0.25], [9, -80 + bob, 0.25]].forEach(function(h) {
-      ct.save(); ct.translate(h[0], h[1]); ct.rotate(h[2]);
-      ct.fillStyle = '#d4e2f0'; ct.strokeStyle = OG.PlantArt.INK; ct.lineWidth = 2;
+    [[-12, gy - R + 5, -0.25], [9, gy - R + 4, 0.25]].forEach(function(h) {
+      ct.save(); ct.translate(h[0] + lungeX, h[1]); ct.rotate(h[2]);
+      ct.fillStyle = '#d4e2f0'; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 2;
       ct.beginPath(); ct.moveTo(-5.5, 6); ct.lineTo(0, -12); ct.lineTo(5.5, 6); ct.closePath(); ct.fill(); ct.stroke();
       ct.restore();
     });
@@ -407,29 +467,53 @@ OG.PlantArt = {
     var g = ct.createRadialGradient(gx - 8, gy - 10, 3, gx, gy, R);
     g.addColorStop(0, '#eef5fc'); g.addColorStop(0.5, '#8a9cb0'); g.addColorStop(1, '#344252');
     ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
-    ct.beginPath(); ct.arc(gx, gy, R, 0, Math.PI * 2); ct.fill(); ct.stroke();
-    // Visière / rivets
+    ct.beginPath(); ct.ellipse(gx, gy, R * (digesting ? 1.14 : 1), R * (digesting ? 0.96 : 1), 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
     ct.fillStyle = '#fff';
     [[-16, gy - 4], [12, gy - 4], [-14, gy + 10]].forEach(function(rv) {
-      ct.beginPath(); ct.arc(rv[0], rv[1], 2.2, 0, Math.PI * 2); ct.fill();
+      ct.beginPath(); ct.arc(rv[0] + lungeX, rv[1], 2.2, 0, Math.PI * 2); ct.fill();
     });
     // Yeux rouges cybernétiques
-    var squint = biteAnim > 0.2 ? 0.65 : 1;
+    var squint = digesting ? 0.55 : (biteAnim > 0.2 ? 0.65 : 1);
     [[gx - 9, gy - 10], [gx + 8, gy - 10]].forEach(function(e) {
-      ct.fillStyle = '#ff4444'; ct.strokeStyle = OG.PlantArt.INK; ct.lineWidth = 1.9;
+      ct.fillStyle = '#ff4444'; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 1.9;
       ct.beginPath(); ct.ellipse(e[0], e[1], 6.2, 6.2 * squint, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
       ct.fillStyle = '#fff099'; ct.beginPath(); ct.arc(e[0] + 1, e[1], 2.4, 0, Math.PI * 2); ct.fill();
     });
     // Mâchoire d'acier
-    var open = digesting ? 0.12 : Math.min(1, 0.38 + Math.sin((f || 0) * 0.14) * 0.12 + biteAnim * 0.65);
+    var open = sw > 0
+      ? (sw > 0.45 ? 1.55 : sw / 0.45 * 1.45)
+      : digesting
+        ? (0.14 + Math.abs(chew) * 0.16)
+        : Math.min(1, 0.38 + Math.sin((f || 0) * 0.14) * 0.12 + biteAnim * 0.65);
     var my = gy + 8;
     ct.fillStyle = '#141820'; ct.strokeStyle = '#b8c8d8'; ct.lineWidth = 2.8;
-    ct.beginPath(); ct.ellipse(gx + 5, my, 17, 4.5 + open * 10, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.beginPath(); ct.ellipse(gx + 5, my, 17 + (sw > 0 ? 5 : 0), 4.5 + open * 10, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    if (sw > 0) {
+      var pullX = gx + 12 + sw * 22;
+      var zSc = Math.max(0.25, sw * 0.9);
+      ct.save(); ct.translate(pullX, my + 2); ct.scale(zSc, zSc);
+      ct.fillStyle = '#8eb372'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+      ct.beginPath(); ct.arc(0, -4, 11, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#485d72'; ct.fillRect(-6, 4, 16, 12); ct.strokeRect(-6, 4, 16, 12);
+      ct.restore();
+    }
+    if (digesting) {
+      ct.save(); ct.translate(gx + 20, my + 2 + chew * 2); ct.rotate(0.25 + chew * 0.2);
+      ct.fillStyle = '#8eb372'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+      ct.fillRect(-2, -3, 12, 6); ct.strokeRect(-2, -3, 12, 6);
+      ct.beginPath(); ct.arc(11, 0, 4.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+      var bOff = ((f || 0) * 0.6) % 16;
+      ct.fillStyle = 'rgba(140, 235, 255, ' + (0.75 - bOff / 22).toFixed(2) + ')';
+      ct.beginPath(); ct.arc(gx + 14, gy - 14 - bOff, 3, 0, Math.PI * 2); ct.fill();
+    }
+
     ct.fillStyle = '#e8f2fc';
     for (var i = -2; i <= 2; i++) {
       ct.beginPath();
       ct.moveTo(gx + 5 + i * 5 - 2.4, my - 3);
-      ct.lineTo(gx + 5 + i * 5, my + 5 + open * 4);
+      ct.lineTo(gx + 5 + i * 5, my + 5 + open * 3.5);
       ct.lineTo(gx + 5 + i * 5 + 2.4, my - 3);
       ct.fill();
     }

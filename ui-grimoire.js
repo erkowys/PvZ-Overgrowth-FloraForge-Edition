@@ -1,23 +1,27 @@
-'use strict';
-window.OG = window.OG || {};
+import { Plants } from './data-plants.js';
+import { Zombies } from './data-zombies.js';
+import { Audio } from './core-audio.js';
+import { PlantArt } from './art-plants.js';
+import { ZombieArt } from './art-zombies.js';
+import { UI } from './ui-screens.js';
 
-OG.Grimoire = {
+export const Grimoire = {
   tab: 'plants',
   rafId: null,
   animTargets: [],
   _tipTO: null,
 
   open: function() {
-    OG.Audio.click();
-    OG.UI.showScreen('screen-grimoire');
+    Audio.click();
+    UI.showScreen('screen-grimoire');
     this.setTab('plants');
   },
 
   close: function() {
-    OG.Audio.click();
+    Audio.click();
     this._stopAnim();
     this.hideTooltip();
-    OG.UI.openMenu();
+    UI.openMenu();
   },
 
   _stopAnim: function() {
@@ -36,20 +40,20 @@ OG.Grimoire = {
 
     var grid = document.getElementById('grimGrid');
     grid.innerHTML = '';
-    var list = tab === 'plants' ? OG.Plants.BASE_LIST : OG.Zombies.LIST;
+    var list = tab === 'plants' ? Plants.BASE_LIST : Zombies.LIST;
     var self = this;
 
     list.forEach(function(id) {
-      var data = tab === 'plants' ? OG.Plants.DATA[id] : OG.Zombies.DATA[id];
+      var data = tab === 'plants' ? Plants.DATA[id] : Zombies.DATA[id];
       var tile = document.createElement('div');
       tile.className = 'grim-tile';
       var cv = document.createElement('canvas'); cv.width = 72; cv.height = 76;
-      if (tab === 'plants') OG.PlantArt.drawPreview(cv.getContext('2d'), id, 72, 76, 0);
-      else OG.ZombieArt.drawPreview(cv.getContext('2d'), id, 72, 76, 0);
+      if (tab === 'plants') PlantArt.drawPreview(cv.getContext('2d'), id, 72, 76, 0);
+      else ZombieArt.drawPreview(cv.getContext('2d'), id, 72, 76, 0);
       var sp = document.createElement('span'); sp.textContent = data.name;
       tile.appendChild(cv); tile.appendChild(sp);
       tile.onclick = function() {
-        OG.Audio.click();
+        Audio.click();
         grid.querySelectorAll('.grim-tile').forEach(function(t) { t.classList.remove('active'); });
         tile.classList.add('active');
         self._renderDetail(id, tab);
@@ -63,7 +67,7 @@ OG.Grimoire = {
     this.hideTooltip();
     var box = document.getElementById('grimDetail');
     box.innerHTML = '';
-    var d = tab === 'plants' ? OG.Plants.DATA[id] : OG.Zombies.DATA[id];
+    var d = tab === 'plants' ? Plants.DATA[id] : Zombies.DATA[id];
     var self = this;
 
     var hero = document.createElement('div'); hero.className = 'grim-hero';
@@ -102,7 +106,7 @@ OG.Grimoire = {
       ibtn.title = 'Voir le détail de la capacité';
       ibtn.onclick = function(e) {
         e.stopPropagation();
-        OG.Audio.click();
+        Audio.click();
         self.showTooltip(d.ability.name, d.ability.desc, e);
       };
       capRow.appendChild(ibtn);
@@ -112,22 +116,22 @@ OG.Grimoire = {
     box.appendChild(stats);
 
     if (tab === 'plants') {
-      var recs = OG.Plants.getRecipesFor(id);
+      var recs = Plants.getRecipesFor(id);
       if (recs.length) {
         var tree = document.createElement('div'); tree.className = 'fusion-tree';
         tree.innerHTML = '<div class="fusion-tree-title">ARBRE DE FUSION &amp; &Eacute;VOLUTION</div>';
         recs.forEach(function(r) {
-          var res = OG.Plants.DATA[r.result];
+          var res = Plants.DATA[r.result];
           var row = document.createElement('div');
           row.className = 'recipe-row' + (r.kind === 'upgrade' ? ' upg' : '');
 
           var c1 = document.createElement('canvas'); c1.width = 48; c1.height = 50;
-          OG.PlantArt.drawPreview(c1.getContext('2d'), r.base, 48, 50, 0);
+          PlantArt.drawPreview(c1.getContext('2d'), r.base, 48, 50, 0);
           var op1 = document.createElement('span'); op1.className = 'recipe-op'; op1.textContent = '+';
 
           var c2 = document.createElement('canvas'); c2.width = 48; c2.height = 50;
-          if (r.withPlant) OG.PlantArt.drawPreview(c2.getContext('2d'), r.withPlant, 48, 50, 0);
-          else OG.PlantArt.itemIcon(c2.getContext('2d'), r.withItem, 24, 28, 1.1);
+          if (r.withPlant) PlantArt.drawPreview(c2.getContext('2d'), r.withPlant, 48, 50, 0);
+          else PlantArt.itemIcon(c2.getContext('2d'), r.withItem, 24, 28, 1.1);
 
           var op2 = document.createElement('span'); op2.className = 'recipe-op'; op2.textContent = '→';
 
@@ -140,7 +144,7 @@ OG.Grimoire = {
           if (res.ability && res.ability.desc) {
             var ib2 = document.createElement('button');
             ib2.className = 'info-i-btn'; ib2.textContent = 'i';
-            ib2.onclick = function(e) { e.stopPropagation(); OG.Audio.click(); self.showTooltip(res.ability.name, res.ability.desc, e); };
+            ib2.onclick = function(e) { e.stopPropagation(); Audio.click(); self.showTooltip(res.ability.name, res.ability.desc, e); };
             ri.firstChild.appendChild(document.createTextNode(' '));
             ri.firstChild.appendChild(ib2);
           }
@@ -157,8 +161,8 @@ OG.Grimoire = {
     function loop() {
       frame++;
       self.animTargets.forEach(function(t) {
-        if (t.kind === 'plants') OG.PlantArt.drawPreview(t.cv.getContext('2d'), t.id, t.cv.width, t.cv.height, frame);
-        else OG.ZombieArt.drawPreview(t.cv.getContext('2d'), t.id, t.cv.width, t.cv.height, frame);
+        if (t.kind === 'plants') PlantArt.drawPreview(t.cv.getContext('2d'), t.id, t.cv.width, t.cv.height, frame);
+        else ZombieArt.drawPreview(t.cv.getContext('2d'), t.id, t.cv.width, t.cv.height, frame);
       });
       self.rafId = requestAnimationFrame(loop);
     }

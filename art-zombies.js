@@ -1,11 +1,11 @@
-'use strict';
-window.OG = window.OG || {};
+import { Zombies } from './data-zombies.js';
+import { PlantArt } from './art-plants.js';
 
-OG.ZombieArt = {
+export const ZombieArt = {
   INK: '#141812',
 
   draw: function(ct, type, frame, ratio, z) {
-    var def = OG.Zombies.DATA[type] || OG.Zombies.DATA.basic;
+    var def = Zombies.DATA[type] || Zombies.DATA.basic;
     z = z || {
       coneHp: def.hptType === 'cone' ? 300 : 0, coneMaxHp: 300,
       bucketHp: def.hptType === 'bucket' ? 700 : 0, bucketMaxHp: 700,
@@ -16,6 +16,7 @@ OG.ZombieArt = {
     if (def.isGargantuar) { this._drawGargantuar(ct, frame, ratio, z); return; }
     if (def.isFat) { this._drawFat(ct, def, frame, ratio, z); return; }
     if (def.isPhantom) { this._drawPhantom(ct, frame, ratio, z); return; }
+    if (def.isSpore) { this._drawSporeHusk(ct, def, frame, ratio, z); return; }
     this._drawHumanoid(ct, def, frame, ratio, z);
   },
 
@@ -239,7 +240,7 @@ OG.ZombieArt = {
     } else {
       var eyeCol = z.enraged ? '#ff4444' : (def.isSonnambul ? '#ffe030' : '#f8f6ee');
       [[-8, -38, 4.6], [1, -38, 5.2]].forEach(function(e) {
-        ct.fillStyle = eyeCol; ct.strokeStyle = OG.ZombieArt.INK; ct.lineWidth = 1.5;
+        ct.fillStyle = eyeCol; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.5;
         ct.beginPath(); ct.arc(e[0], e[1], e[2], 0, Math.PI * 2); ct.fill(); ct.stroke();
         ct.fillStyle = '#121518'; ct.beginPath(); ct.arc(e[0] - 1.4, e[1], 2.0, 0, Math.PI * 2); ct.fill();
       });
@@ -263,9 +264,9 @@ OG.ZombieArt = {
       ct.beginPath(); ct.moveTo(-13, -46); ct.lineTo(-1, -46 - 24 * cr); ct.lineTo(11, -46); ct.closePath();
       ct.fill(); ct.stroke();
     } else if (def.hptType === 'bucket' && (z.bucketHp || 0) > 0) {
-      OG.PlantArt.itemIcon(ct, 'bucket', -1, -47, 1.15);
+      PlantArt.itemIcon(ct, 'bucket', -1, -47, 1.15);
     } else if (def.hptType === 'helmet' && (z.helmetHp || 0) > 0) {
-      OG.PlantArt.itemIcon(ct, 'helmet', -1, -45, 1.25);
+      PlantArt.itemIcon(ct, 'helmet', -1, -45, 1.25);
     } else if (def.isSorcier) {
       ct.fillStyle = '#4c1496'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
       ct.beginPath(); ct.ellipse(-1, -49, 16, 4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
@@ -339,6 +340,143 @@ OG.ZombieArt = {
     ct.restore();
   },
 
+
+
+  // ── SPORE ZOMBIE (v2.3.2) : inspiré de la Carcasse Empoisonnée / Fungal Husk (Hollow Knight) ──
+  // Bossu, recouvert d'une grappe de champignons sur le dos, les épaules et la tête + yeux violets brillants + spores flottantes
+  _drawSporeHusk: function(ct, def, frame, ratio, z) {
+    var t = frame || 0, eating = !!z.eating, flash = (z.hitFlash || 0) > 0;
+    var walk = eating ? 0 : Math.sin(t * 0.62);
+    var bob = eating ? Math.sin(t * 1.9) * 2.5 : -Math.abs(walk) * 2.6;
+    var skin = flash ? '#ffffff' : '#7b8c6e';
+    var skinDark = flash ? '#ffffff' : '#58684e';
+
+    ct.save();
+    ct.scale(ratio || 1, ratio || 1);
+
+    // Ombre + légère aura toxique au sol
+    ct.fillStyle = 'rgba(130, 40, 210, 0.24)';
+    ct.beginPath(); ct.ellipse(0, 1, 21, 6, 0, 0, Math.PI * 2); ct.fill();
+
+    // Jambes infectées
+    this._leg(ct, 4, -15, -walk * 0.30, flash ? '#fff' : '#321c44', false);
+    this._leg(ct, -4, -15, walk * 0.30, flash ? '#fff' : '#321c44', false);
+
+    ct.save();
+    ct.translate(0, -14 + bob);
+    ct.rotate(eating ? -0.22 : (-0.11 + walk * 0.04));
+
+    // Bras arrière tendu vers la gauche
+    var armBob = eating ? Math.sin(t * 2.2) * 4 : Math.sin(t * 0.62 + 1) * 2.5;
+    this._forwardArm(ct, -5, -18, -25, -15 + armBob, skinDark, '#3e1f56');
+
+    // GROSSE BOSSE FONGIQUE SUR LE DOS (à droite / arrière, style Carcasse Empoisonnée)
+    var pulse = 1 + Math.sin(t * 0.9) * 0.05;
+    ct.save();
+    ct.fillStyle = flash ? '#fff' : '#522670'; ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
+    ct.beginPath(); ct.ellipse(11, -18, 12 * pulse, 14 * pulse, 0.25, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    // Grappe de champignons poussant sur le dos et l'épaule arrière
+    var backShrooms = [
+      { x: 18, y: -32, r: 9.5, ang: 0.45, c1: '#cc74ff', c2: '#7a22c8' },
+      { x: 11, y: -38, r: 11.5, ang: 0.22, c1: '#e098ff', c2: '#8a2ae0' },
+      { x: 21, y: -20, r: 7.5, ang: 0.85, c1: '#b856f5', c2: '#5f189e' },
+      { x: 16, y: -9,  r: 6.5, ang: 1.15, c1: '#c66cff', c2: '#6a1cb0' }
+    ];
+    for (var bi = 0; bi < backShrooms.length; bi++) {
+      var sh = backShrooms[bi];
+      ct.save(); ct.translate(sh.x, sh.y); ct.rotate(sh.ang);
+      ct.fillStyle = '#dde4c8'; ct.strokeStyle = this.INK; ct.lineWidth = 1.5;
+      ct.fillRect(-2.5, 0, 5, 8); ct.strokeRect(-2.5, 0, 5, 8);
+      var sg = ct.createRadialGradient(-sh.r * 0.3, -sh.r * 0.4, 1, 0, 0, sh.r);
+      sg.addColorStop(0, flash ? '#fff' : sh.c1); sg.addColorStop(1, flash ? '#fff' : sh.c2);
+      ct.fillStyle = sg;
+      ct.beginPath(); ct.arc(0, 0, sh.r * pulse, Math.PI, 0); ct.closePath(); ct.fill(); ct.stroke();
+      ct.fillStyle = '#b6ff70';
+      ct.beginPath(); ct.arc(-sh.r * 0.35, -sh.r * 0.42, 1.8, 0, Math.PI * 2); ct.arc(sh.r * 0.28, -sh.r * 0.50, 1.5, 0, Math.PI * 2); ct.fill();
+      ct.restore();
+    }
+    ct.restore();
+
+    // Torse ravagé par les spores + pustules lumineuses
+    ct.fillStyle = flash ? '#fff' : '#422058'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.fillRect(-11, -24, 22, 24); ct.strokeRect(-11, -24, 22, 24);
+    ct.fillStyle = '#a8ff66';
+    ct.beginPath(); ct.arc(-4, -15, 2.4, 0, Math.PI * 2); ct.arc(4, -9, 2.8, 0, Math.PI * 2); ct.arc(-2, -6, 1.8, 0, Math.PI * 2); ct.fill();
+    // Petit champignon sur la poitrine
+    ct.fillStyle = '#c868ff'; ct.strokeStyle = this.INK; ct.lineWidth = 1.4;
+    ct.beginPath(); ct.arc(-9, -18, 5.5, Math.PI, 0); ct.closePath(); ct.fill(); ct.stroke();
+
+    // Tête pâle/infectée
+    if (flash) ct.fillStyle = '#ffffff';
+    else {
+      var hg = ct.createRadialGradient(-5, -40, 2, -1, -37, 15);
+      hg.addColorStop(0, '#9eb48c'); hg.addColorStop(1, '#54644a');
+      ct.fillStyle = hg;
+    }
+    ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
+    ct.beginPath(); ct.ellipse(-2, -37, 13.5, 13.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    // YEUX VIOLETS BRILLANTS (lueur spectrale violette)
+    ct.save();
+    ct.shadowColor = '#d455ff'; ct.shadowBlur = 8;
+    [[-9, -38, 4.6], [0, -38, 5.1]].forEach(function(e) {
+      ct.fillStyle = '#240838'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.5;
+      ct.beginPath(); ct.arc(e[0], e[1], e[2], 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#d866ff';
+      ct.beginPath(); ct.arc(e[0] - 0.8, e[1], e[2] * 0.65, 0, Math.PI * 2); ct.fill();
+      ct.fillStyle = '#fae6ff';
+      ct.beginPath(); ct.arc(e[0] - 1.4, e[1] - 0.8, 1.5, 0, Math.PI * 2); ct.fill();
+    });
+    ct.restore();
+
+    // Bouche baveuse de spores
+    ct.fillStyle = '#260834';
+    ct.beginPath(); ct.ellipse(-5, -28, 6.5, eating ? (3.5 + Math.abs(Math.sin(t * 2)) * 3.2) : 2.8, 0, 0, Math.PI); ct.fill();
+    ct.fillStyle = '#a8ff66';
+    ct.beginPath(); ct.arc(-7, -26, 1.5, 0, Math.PI * 2); ct.fill();
+
+    // COURONNE DE PLUSIEURS CHAMPIGNONS SUR LA TÊTE (3 chapeaux de tailles différentes)
+    var headShrooms = [
+      { x: -10, y: -51, r: 8.5,  ang: -0.35, c1: '#e088ff', c2: '#7a1ec8' },
+      { x: 0,   y: -57, r: 12.5, ang: 0.05,  c1: '#eeadff', c2: '#8a2be2' },
+      { x: 10,  y: -50, r: 8.0,  ang: 0.42,  c1: '#c866ff', c2: '#6416a8' }
+    ];
+    for (var hi = 0; hi < headShrooms.length; hi++) {
+      var hs = headShrooms[hi];
+      ct.save(); ct.translate(hs.x, hs.y); ct.rotate(hs.ang);
+      ct.fillStyle = '#e2ebd2'; ct.strokeStyle = this.INK; ct.lineWidth = 1.6;
+      ct.fillRect(-3, 0, 6, 8); ct.strokeRect(-3, 0, 6, 8);
+      var hsg = ct.createRadialGradient(-hs.r * 0.3, -hs.r * 0.4, 1, 0, 0, hs.r);
+      hsg.addColorStop(0, flash ? '#fff' : hs.c1); hsg.addColorStop(1, flash ? '#fff' : hs.c2);
+      ct.fillStyle = hsg;
+      ct.beginPath(); ct.arc(0, 0, hs.r * pulse, Math.PI, 0); ct.closePath(); ct.fill(); ct.stroke();
+      ct.fillStyle = '#b6ff70';
+      ct.beginPath();
+      ct.arc(-hs.r * 0.38, -hs.r * 0.42, 2.0, 0, Math.PI * 2);
+      ct.arc(hs.r * 0.25, -hs.r * 0.55, 1.8, 0, Math.PI * 2);
+      ct.arc(0, -hs.r * 0.72, 1.4, 0, Math.PI * 2);
+      ct.fill();
+      ct.restore();
+    }
+
+    // Bras avant tendu vers la gauche (avec un petit champignon sur l'avant-bras)
+    this._forwardArm(ct, 2, -16, -23, -10 - armBob * 0.7, skin, '#4a2468');
+    ct.fillStyle = '#c868ff'; ct.strokeStyle = this.INK; ct.lineWidth = 1.3;
+    ct.beginPath(); ct.arc(-11, -15 - armBob * 0.4, 4.5, Math.PI, 0); ct.closePath(); ct.fill(); ct.stroke();
+
+    // Spores flottantes qui s'échappent du corps
+    for (var sp = 0; sp < 4; sp++) {
+      var spx = -12 + sp * 11 + Math.sin(t * 0.8 + sp * 2) * 5;
+      var spy = -62 - ((t * 4 + sp * 9) % 18);
+      var spa = 0.85 - (((t * 4 + sp * 9) % 18) / 18) * 0.75;
+      ct.fillStyle = sp % 2 === 0 ? ('rgba(210, 120, 255, ' + spa.toFixed(2) + ')') : ('rgba(175, 255, 110, ' + spa.toFixed(2) + ')');
+      ct.beginPath(); ct.arc(spx, spy, 2.1, 0, Math.PI * 2); ct.fill();
+    }
+
+    ct.restore();
+    ct.restore();
+  },
 
   // ── ZOMBIE FANTÔME (v2.0) : spectre cyan translucide flottant ──
   _drawPhantom: function(ct, frame, ratio, z) {
@@ -471,7 +609,7 @@ OG.ZombieArt = {
     ct.fillRect(-16, -45, 16, 8);
     // Yeux furieux (rouges en Phase 2)
     [[-12, -50], [-3, -50]].forEach(function(e) {
-      ct.fillStyle = isP2 ? '#ff2222' : '#f8f2d8'; ct.strokeStyle = OG.ZombieArt.INK; ct.lineWidth = 1.5;
+      ct.fillStyle = isP2 ? '#ff2222' : '#f8f2d8'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.5;
       ct.beginPath(); ct.arc(e[0], e[1], 3.8, 0, Math.PI * 2); ct.fill(); ct.stroke();
       ct.fillStyle = '#120808'; ct.beginPath(); ct.arc(e[0] - 1, e[1], 1.7, 0, Math.PI * 2); ct.fill();
     });
@@ -505,7 +643,7 @@ OG.ZombieArt = {
 
   drawPreview: function(ct, type, w, h, frame) {
     ct.clearRect(0, 0, w, h);
-    var def = OG.Zombies.DATA[type] || OG.Zombies.DATA.basic;
+    var def = Zombies.DATA[type] || Zombies.DATA.basic;
     ct.save();
     var sc = def.isGargantuar ? Math.min(w / 128, h / 145) : Math.min(w / 78, h / 96);
     ct.translate(w / 2 + 4, h * 0.90);

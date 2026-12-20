@@ -1,7 +1,4 @@
-'use strict';
-window.OG = window.OG || {};
-
-OG.Audio = {
+export const Audio = {
   _ac: null,
   muted: false,
   _get: function() {

@@ -1,8 +1,10 @@
-'use strict';
-window.OG = window.OG || {};
+import { DB } from './core-db.js';
+import { Levels } from './data-levels.js';
+import { Audio } from './core-audio.js';
 
-OG.State = {
-  SAVE_KEY: 'og_floraforge_v1',
+export const State = {
+  LEGACY_KEY: 'og_floraforge_v1',
+  DB_KEY: 'save_main',
   DIFF: {
     easy:     { speedMult: 0.55, sunMult: 1.3, dmgMult: 0.9, hastChance: 0 },
     normal:   { speedMult: 1.0,  sunMult: 1.0, dmgMult: 1.0, hastChance: 0 },
@@ -24,6 +26,7 @@ OG.State = {
   modsInstalled: { dmg_teller: false },
   modsActive: { dmg_teller: false },
   modMenuEnabled: false,
+  loadError: null,
 
   chapterIdx: 0,
   actId: 'plains',
@@ -37,7 +40,7 @@ OG.State = {
   ROWS: 5, COLS: 9,
   grid: [], zombies: [], projectiles: [], particles: [],
   sunDrops: [], flyingSuns: [], itemDrops: [], floatTexts: [],
-  debris: [], shockwaves: [],
+  debris: [], shockwaves: [], biteFx: [],
 
   sun: 150,
   selectedPlant: null,
@@ -61,66 +64,79 @@ OG.State = {
   W: 0, H: 0, cellW: 90, cellH: 90, gridOffX: 54, gridOffY: 74,
   HUD_TOP: 74, HUD_BOT: 54, PORCH_W: 54, ROAD_W: 48,
 
-  load: function() {
+  async load() {
+    this.loadError = null;
+    const maxLvl = Levels.getMaxLevel();
     try {
-      var raw = localStorage.getItem(this.SAVE_KEY);
-      if (!raw) return;
-      var s = JSON.parse(raw);
-      if (typeof s.unlockedLevels === 'number') this.unlockedLevels = Math.max(1, Math.min(20, s.unlockedLevels));
-      if (typeof s.endlessBestWave === 'number') this.endlessBestWave = Math.max(0, s.endlessBestWave);
-      if (Array.isArray(s.unlockedPlants)) this.unlockedPlants = s.unlockedPlants;
-      if (s.difficulty && this.DIFF[s.difficulty]) this.difficulty = s.difficulty;
-      this.showHPText = !!s.showHPText;
-      this.landscapeMode = !!s.landscapeMode;
-      if (typeof s.hoverSunCollect === 'boolean') this.hoverSunCollect = s.hoverSunCollect;
-      if (typeof s.autoCollectSun === 'boolean') this.autoCollectSun = s.autoCollectSun;
-      if (typeof s.showSunRate === 'boolean') this.showSunRate = s.showSunRate;
-      if (typeof s.muted === 'boolean') { this.muted = s.muted; if (OG.Audio) OG.Audio.muted = s.muted; }
-      if (Array.isArray(s.lastDeck)) this.lastDeck = s.lastDeck;
-      if (s.modsInstalled) this.modsInstalled = Object.assign({ dmg_teller: false }, s.modsInstalled);
-      if (s.modsActive) this.modsActive = Object.assign({ dmg_teller: false }, s.modsActive);
-    } catch (e) {}
+      const mig = await DB.migrateFromLocalStorage(this.LEGACY_KEY, this.DB_KEY);
+      const s = mig.data;
+      if (s && typeof s === 'object') {
+        if (typeof s.unlockedLevels === 'number') {
+          this.unlockedLevels = Math.max(1, Math.min(maxLvl, s.unlockedLevels));
+        }
+        if (typeof s.endlessBestWave === 'number') this.endlessBestWave = Math.max(0, s.endlessBestWave);
+        if (Array.isArray(s.unlockedPlants)) this.unlockedPlants = s.unlockedPlants;
+        if (s.difficulty && this.DIFF[s.difficulty]) this.difficulty = s.difficulty;
+        this.showHPText = !!s.showHPText;
+        this.landscapeMode = !!s.landscapeMode;
+        if (typeof s.hoverSunCollect === 'boolean') this.hoverSunCollect = s.hoverSunCollect;
+        if (typeof s.autoCollectSun === 'boolean') this.autoCollectSun = s.autoCollectSun;
+        if (typeof s.showSunRate === 'boolean') this.showSunRate = s.showSunRate;
+        if (typeof s.muted === 'boolean') { this.muted = s.muted; Audio.muted = s.muted; }
+        if (Array.isArray(s.lastDeck)) this.lastDeck = s.lastDeck;
+        if (s.modsInstalled) this.modsInstalled = Object.assign({ dmg_teller: false }, s.modsInstalled);
+        if (s.modsActive) this.modsActive = Object.assign({ dmg_teller: false }, s.modsActive);
+      }
+    } catch (err) {
+      console.error('[OG.State] Impossible de charger la sauvegarde IndexedDB :', err);
+      this.loadError = 'La sauvegarde locale semble corrompue ou inaccessible (' + (err && err.message ? err.message : 'Erreur inconnue') + ').';
+    }
     this.syncUnlocks();
   },
 
-  save: function() {
-    try {
-      localStorage.setItem(this.SAVE_KEY, JSON.stringify({
-        unlockedLevels: this.unlockedLevels,
-        endlessBestWave: this.endlessBestWave,
-        unlockedPlants: this.unlockedPlants,
-        difficulty: this.difficulty,
-        showHPText: this.showHPText,
-        landscapeMode: this.landscapeMode,
-        hoverSunCollect: this.hoverSunCollect,
-        autoCollectSun: this.autoCollectSun,
-        showSunRate: this.showSunRate,
-        muted: this.muted,
-        lastDeck: this.lastDeck,
-        modsInstalled: this.modsInstalled,
-        modsActive: this.modsActive
-      }));
-    } catch (e) {}
+  save() {
+    const payload = {
+      unlockedLevels: this.unlockedLevels,
+      endlessBestWave: this.endlessBestWave,
+      unlockedPlants: this.unlockedPlants,
+      difficulty: this.difficulty,
+      showHPText: this.showHPText,
+      landscapeMode: this.landscapeMode,
+      hoverSunCollect: this.hoverSunCollect,
+      autoCollectSun: this.autoCollectSun,
+      showSunRate: this.showSunRate,
+      muted: this.muted,
+      lastDeck: this.lastDeck,
+      modsInstalled: this.modsInstalled,
+      modsActive: this.modsActive
+    };
+    DB.set(this.DB_KEY, payload).catch((err) => {
+      console.error('[OG.State] Échec de la sauvegarde IndexedDB :', err);
+    });
   },
 
-  resetSave: function() {
-    try { localStorage.removeItem(this.SAVE_KEY); } catch (e) {}
+  async resetSave() {
+    try { await DB.remove(this.DB_KEY); } catch (e) { console.error('[OG.State] Erreur reset IndexedDB :', e); }
+    try { localStorage.removeItem(this.LEGACY_KEY); } catch (e) {}
     this.unlockedLevels = 1;
+    this.endlessBestWave = 0;
     this.unlockedPlants = ['sunflower', 'peashooter'];
-    OG.Levels.CHAPTERS[0].acts[1].locked = true;
+    this.lastDeck = [];
+    this.loadError = null;
+    Levels.CHAPTERS[0].acts[1].locked = true;
     this.save();
   },
 
-  syncUnlocks: function() {
-    var rules = [
+  syncUnlocks() {
+    const rules = [
       [1, 'sunflower'], [1, 'peashooter'], [2, 'cherry_bomb'], [3, 'strawberry'],
       [5, 'wallnut'], [6, 'chomper'], [8, 'eggplant'], [11, 'puf_shroom'], [12, 'sun_shroom']
     ];
-    for (var i = 0; i < rules.length; i++) {
+    for (let i = 0; i < rules.length; i++) {
       if (this.unlockedLevels >= rules[i][0] && this.unlockedPlants.indexOf(rules[i][1]) < 0) {
         this.unlockedPlants.push(rules[i][1]);
       }
     }
-    OG.Levels.CHAPTERS[0].acts[1].locked = !(this.unlockedLevels > 10);
+    Levels.CHAPTERS[0].acts[1].locked = !(this.unlockedLevels > 10);
   }
 };

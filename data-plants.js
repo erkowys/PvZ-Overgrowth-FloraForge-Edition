@@ -1,7 +1,4 @@
-'use strict';
-window.OG = window.OG || {};
-
-OG.Plants = {
+export const Plants = {
   BASE_LIST: [
     'sunflower', 'peashooter', 'strawberry', 'wallnut',
     'cherry_bomb', 'chomper', 'eggplant', 'puf_shroom', 'sun_shroom'
@@ -26,7 +23,7 @@ OG.Plants = {
       id: 'strawberry', name: 'Strawberry', role: 'Rafale DPS',
       cost: 25, hp: 45, dmg: 7, rate: '0.85s', cooldown: 5000,
       shootInterval: 850, projSpeed: 360, topPx: 62,
-      ability: { name: 'Rafale', desc: 'Cadence rapide (0.85s) à faible coût. Fusionne avec Puf-Shroom pour créer Toxic Berry.' },
+      ability: { name: 'Rafale', desc: 'Cadence rapide (0.85s) à faible coût. Fusionne avec Puff-Shroom pour créer Toxic Berry.' },
       desc: 'Cadence rapide à très faible coût. Idéale pour grignoter les armures ou fusionner.'
     },
     wallnut: {
@@ -127,7 +124,7 @@ OG.Plants = {
       cost: 75, hp: 90, dmg: 12, rate: '0.78s', cooldown: 6000,
       shootInterval: 780, rangeCells: 5, transformed: true, topPx: 66,
       ability: { name: 'Rafale Toxique', desc: 'Envoie des nuages toxiques rapides (0.78s) sur 5 cases qui traversent tous les zombies et percent les armures.' },
-      desc: 'Hybride Fraise + Puf-Shroom : mitraille des nuages toxiques perforants sur 5 cases.'
+      desc: 'Hybride Fraise + Puff-Shroom : mitraille des nuages toxiques perforants sur 5 cases.'
     },
     solar_lotus: {
       id: 'solar_lotus', name: 'Solar Lotus', role: 'Fusion v2.0',
