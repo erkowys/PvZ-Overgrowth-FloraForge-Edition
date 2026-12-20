@@ -19,11 +19,11 @@ OG.UI = {
     var elL = document.getElementById('menuStatLvl');
     var elP = document.getElementById('menuStatPlants');
     var elD = document.getElementById('menuStatDiff');
-    if (elL) elL.textContent = 'Niveau ' + Math.min(15, S.unlockedLevels);
+    if (elL) elL.textContent = 'Level ' + Math.min(15, S.unlockedLevels);
     var elE = document.getElementById('menuStatEndless');
-    if (elE) elE.textContent = 'Vague ' + S.endlessBestWave;
+    if (elE) elE.textContent = 'Wave ' + S.endlessBestWave;
     if (elP) elP.textContent = S.unlockedPlants.length + ' / ' + OG.Plants.BASE_LIST.length;
-    if (elD) elD.textContent = S.difficulty === 'easy' ? 'Facile' : S.difficulty === 'hardcore' ? 'HardCore' : 'Normal';
+    if (elD) elD.textContent = S.difficulty === 'easy' ? 'Easy' : S.difficulty === 'hardcore' ? 'Hardcore' : 'Normal';
   },
   quickContinue: function() {
     OG.Audio.click();
@@ -90,7 +90,7 @@ OG.UI = {
     OG.State.deck = [];
     this.showScreen('screen-pick');
     var cfg = OG.Levels.get(OG.State.levelId);
-    document.getElementById('pickLevelTag').textContent = OG.State.endlessMode ? ('SURVIE INFINIE • RECORD VAGUE ' + OG.State.endlessBestWave) : (cfg.name.toUpperCase() + ' • ' + cfg.waves + ' VAGUES');
+    document.getElementById('pickLevelTag').textContent = OG.State.endlessMode ? ('ENDLESS • BEST WAVE ' + OG.State.endlessBestWave) : (cfg.name.toUpperCase() + ' • ' + cfg.waves + ' VAGUES');
     document.getElementById('pickMax').textContent = OG.State.MAX_DECK;
     document.getElementById('pickInfoBar').textContent = 'Survole une plante pour consulter son rôle et ses statistiques.';
     this._renderPick();
@@ -167,8 +167,8 @@ OG.UI = {
     OG.State.deck.forEach(function(pid, idx) {
       var pd = OG.Plants.DATA[pid];
       var c = document.createElement('div'); c.className = 'hud-card'; c.id = 'hcard-' + pid;
-      var cv = document.createElement('canvas'); cv.width = 64; cv.height = 58;
-      OG.PlantArt.drawPreview(cv.getContext('2d'), pid, 64, 58, 0);
+      var cv = document.createElement('canvas'); cv.width = 78; cv.height = 70;
+      OG.PlantArt.drawPreview(cv.getContext('2d'), pid, 78, 70, 0);
       c.appendChild(cv);
       c.insertAdjacentHTML('beforeend',
         '<span class="hud-card-key">' + (idx + 1) + '</span>' +
@@ -200,7 +200,7 @@ OG.UI = {
     slot.classList.toggle('empty', !h);
     if (!h) { lbl.textContent = 'Vide'; return; }
     OG.PlantArt.itemIcon(ct, h, 19, 22, 1.0);
-    lbl.textContent = h === 'bucket' ? 'Seau' : h === 'helmet' ? 'Casque' : 'Frag. Pois';
+    lbl.textContent = h === 'bucket' ? 'Bucket' : h === 'helmet' ? 'Helmet' : 'Pea Frag.';
   },
 
   updateHudTick: function() {
@@ -219,7 +219,7 @@ OG.UI = {
     document.getElementById('hudWaveFill').style.width = Math.round(S.gaugeProgress * 100) + '%';
     var wt = S.waveState === 'frozen' ? 'Préparation...'
       : S.waveState === 'boss' ? 'BOSS : GARGANTUAR !'
-      : S.endlessMode ? ('SURVIE — Vague ' + S.wave)
+      : S.endlessMode ? ('ENDLESS — Wave ' + S.wave)
       : (S.wave >= S.totalWaves ? 'Vague FINALE !' : 'Vague ' + S.wave + '/' + S.totalWaves);
     document.getElementById('hudWaveText').textContent = wt;
     document.getElementById('hudZCount').textContent = S.zombies.filter(function(z) { return !z.dead; }).length;

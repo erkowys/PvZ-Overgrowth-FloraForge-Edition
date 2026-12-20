@@ -82,6 +82,30 @@ OG.Scene = {
 
   _drawAuras: function(ctx, S) {
     var now = Date.now() * 0.001;
+    // Aura de soin visible en permanence autour des Solar Lotus
+    for (var sr = 0; sr < S.ROWS; sr++) {
+      for (var sc2 = 0; sc2 < S.COLS; sc2++) {
+        var spl = S.grid[sr][sc2];
+        if (!spl || spl.type !== 'solar_lotus') continue;
+        var lx = OG.Engine.cx(sc2), ly = OG.Engine.cy(sr);
+        var lRad = S.cellW * 1.85;
+        var lp = 0.5 + 0.5 * Math.sin(now * 2.6 + sr + sc2);
+        ctx.save();
+        var lg = ctx.createRadialGradient(lx, ly, lRad * 0.12, lx, ly, lRad);
+        lg.addColorStop(0, 'rgba(110, 255, 165, 0.22)');
+        lg.addColorStop(0.65, 'rgba(85, 240, 145, 0.11)');
+        lg.addColorStop(1, 'rgba(60, 220, 120, 0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.arc(lx, ly, lRad, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(120, 255, 175, ' + (0.36 + lp * 0.28).toFixed(2) + ')';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([10, 8]);
+        ctx.lineDashOffset = -now * 16;
+        ctx.beginPath(); ctx.arc(lx, ly, lRad, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+    }
     S.zombies.forEach(function(z) {
       if (z.dead) return;
       var zy = OG.Engine.cy(z.row);
@@ -332,23 +356,36 @@ OG.Scene = {
         ctx.beginPath(); ctx.ellipse(-baseR * 1.2, 0, baseR * 1.3, baseR * 0.55, 0, 0, Math.PI * 2); ctx.fill();
         OG.PlantArt.sunOrb(ctx, 0, 0, baseR * 1.05);
       } else if (p.isToxicGas) {
-        var rGas = Math.max(15, S.cellH * 0.19);
-        var lifeA = Math.min(1, p.life / (p.maxLife * 0.35));
-        var tG = Date.now() * 0.012;
-        ctx.globalAlpha = Math.max(0.15, lifeA * 0.9);
-        // Nuage de gaz toxique violet en 3 volutes
-        var gHalo = ctx.createRadialGradient(0, 0, rGas * 0.2, 0, 0, rGas * 1.55);
-        gHalo.addColorStop(0, 'rgba(215, 120, 255, 0.85)');
-        gHalo.addColorStop(0.55, 'rgba(140, 35, 215, 0.55)');
-        gHalo.addColorStop(1, 'rgba(70, 0, 130, 0)');
-        ctx.fillStyle = gHalo;
-        ctx.beginPath(); ctx.arc(0, 0, rGas * 1.55, 0, Math.PI * 2); ctx.fill();
-        for (var vi = 0; vi < 3; vi++) {
-          var va = tG + vi * 2.1;
-          var vx = Math.cos(va) * rGas * 0.32 - vi * 4;
-          var vy = Math.sin(va) * rGas * 0.25;
-          ctx.fillStyle = vi === 0 ? 'rgba(235, 175, 255, 0.85)' : 'rgba(165, 60, 235, 0.65)';
-          ctx.beginPath(); ctx.arc(vx, vy, rGas * (0.72 - vi * 0.12), 0, Math.PI * 2); ctx.fill();
+        // Vrai nuage de gaz toxique diffus (brume vaporeuse façon PvZ Puff-Shroom, zéro contours durs)
+        var prog = Math.max(0, Math.min(1, (p.x - p.startX) / Math.max(1, p.maxDist)));
+        var spread = 0.72 + prog * 0.75; // le gaz s'étale progressivement dans l'air
+        var fade = prog > 0.72 ? Math.max(0, 1 - (prog - 0.72) / 0.28) : 1;
+        var rGas = Math.max(16, S.cellH * 0.21) * spread;
+        var tG = Date.now() * 0.008 + (p.seed || 0);
+        ctx.globalAlpha = fade * 0.92;
+
+        // Nappes de vapeur décalées (effets de fumée/gaz pur)
+        var puffs = [
+          [-rGas * 0.65, Math.sin(tG) * 4, rGas * 1.05, 'rgba(135, 40, 205, 0.42)'],
+          [-rGas * 0.20, Math.cos(tG * 1.2) * 5, rGas * 1.20, 'rgba(180, 75, 245, 0.50)'],
+          [rGas * 0.22,  Math.sin(tG * 1.5) * 3.5, rGas * 0.92, 'rgba(218, 130, 255, 0.48)'],
+          [-rGas * 1.05, -Math.sin(tG * 0.9) * 5, rGas * 0.82, 'rgba(110, 30, 180, 0.28)']
+        ];
+        for (var vi = 0; vi < puffs.length; vi++) {
+          var pf = puffs[vi];
+          var pg = ctx.createRadialGradient(pf[0], pf[1], 1, pf[0], pf[1], pf[2]);
+          pg.addColorStop(0, pf[3]);
+          pg.addColorStop(0.55, 'rgba(145, 45, 215, 0.20)');
+          pg.addColorStop(1, 'rgba(80, 10, 140, 0)');
+          ctx.fillStyle = pg;
+          ctx.beginPath(); ctx.arc(pf[0], pf[1], pf[2], 0, Math.PI * 2); ctx.fill();
+        }
+        // Fines spores toxiques dans la brume
+        ctx.fillStyle = 'rgba(235, 195, 255, 0.75)';
+        for (var si2 = 0; si2 < 4; si2++) {
+          var sx2 = -rGas * 0.9 + ((si2 * 13 + tG * 8) % (rGas * 1.4));
+          var sy2 = Math.sin(tG * 2 + si2 * 1.7) * rGas * 0.48;
+          ctx.beginPath(); ctx.arc(sx2, sy2, 2.0, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
       } else if (p.isHeal) {

@@ -597,3 +597,58 @@ body.landscape .wave-bar { width: 14px; height: 100%; }
   border: 2px solid rgba(114, 224, 72, 0.45);
   backdrop-filter: blur(10px);
 }
+
+/* ── v2.1.1 TRUE PC-FIRST SCALE (BIG MENU + BIG HUD) ── */
+.glass-sidebar {
+  width: min(500px, 38vw);
+  min-width: 390px;
+  padding: 38px 36px;
+  gap: 22px;
+}
+.sidebar-badge { font-size: 13px; padding: 8px 16px; }
+.sidebar-nav { gap: 14px; }
+.nav-btn { padding: 18px 24px; border-radius: 16px; }
+.nav-kicker { font-size: 11px; letter-spacing: 2.2px; }
+.nav-title { font-size: 25px; }
+.nav-btn.compact { padding: 16px 18px; font-size: 18px; }
+.sidebar-hint { font-size: 13px; }
+
+.menu-hero {
+  justify-content: center;
+  padding: 32px 48px 18vh;
+}
+.hero-eyebrow { font-size: 15px; letter-spacing: 5px; }
+.hero-title { font-size: clamp(60px, 7vw, 96px); }
+.hero-sub { font-size: 21px; margin-top: 12px; }
+.hero-progress-card {
+  width: min(92%, 520px);
+  padding: 24px 28px;
+  gap: 18px;
+  margin-top: 30px;
+}
+.hp-stats small { font-size: 11.5px; }
+.hp-stats strong { font-size: 22px; }
+.hero-progress-card .wood-btn { font-size: 19px; padding: 15px 24px; }
+
+/* HUD EN JEU GRAND FORMAT PC */
+.hud-tray { height: 104px; gap: 16px; padding: 0 20px; }
+.sun-bank { padding: 9px 18px; gap: 10px; border-radius: 14px; }
+#hudSunVal { font-size: 32px; min-width: 64px; }
+.hud-deck { gap: 10px; }
+.hud-card { width: 92px; height: 82px; border-radius: 14px; }
+.hud-card-key { font-size: 13px; top: 4px; left: 6px; }
+.hud-card-cost { font-size: 16px; bottom: 3px; right: 6px; }
+.item-slot { padding: 8px 16px; gap: 10px; border-radius: 14px; }
+#hudItemLabel { font-size: 15px; }
+.hud-tools { gap: 10px; }
+.shovel-slot, .multi-slot { width: 62px; height: 62px; border-radius: 14px; }
+.multi-sq { width: 28px; height: 28px; border-width: 3.5px; }
+.hud-icon-btn { padding: 14px 20px; font-size: 18px; border-radius: 12px; }
+
+.hud-footer { height: 62px; padding: 0 22px; gap: 18px; }
+#hudWaveText { font-size: 17px; }
+.wave-bar { height: 22px; }
+.zcount-pill { font-size: 16px; padding: 7px 16px; }
+
+#toast { top: 116px; font-size: 16px; padding: 10px 24px; }
+.mod-drawer { top: 116px; }

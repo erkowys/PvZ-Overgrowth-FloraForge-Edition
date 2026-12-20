@@ -109,7 +109,7 @@ OG.Engine = {
       S.cellW = (S.W - S.HUD_TOP - S.HUD_BOT - S.PORCH_W - S.ROAD_W) / S.COLS;
       S.cellH = S.H / S.ROWS;
     } else {
-      S.HUD_TOP = 86; S.HUD_BOT = 52;
+      S.HUD_TOP = 104; S.HUD_BOT = 62;
       S.gridOffX = S.PORCH_W;
       S.gridOffY = S.HUD_TOP;
       S.cellW = (S.W - S.PORCH_W - S.ROAD_W) / S.COLS;
@@ -400,7 +400,7 @@ OG.Engine = {
         if (pl.type === 'peashooter' || pl.type === 'strawberry' || pl.type === 'metal_shooter' || pl.type === 'repeater' || pl.type === 'sun_shooter') {
           pl.shootTimer -= dtMs;
           if (pl.shootTimer <= 0) {
-            var hasZ = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > self.cx(c) - 10; });
+            var hasZ = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > self.cx(c) - 10 && z.x <= S.gridOffX + S.COLS * S.cellW + 16; });
             if (hasZ) {
               var pDef = OG.Plants.DATA[pl.type];
               var sc = OG.Scene.plantScale(S);
@@ -424,22 +424,25 @@ OG.Engine = {
 
         if (pl.type === 'puf_shroom') {
           var cxR = this.cx(c);
-          var hasNear = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > cxR - 10 && z.x <= cxR + S.cellW * 3.6; });
+          var lawnRight = S.gridOffX + S.COLS * S.cellW + 8;
+          var maxReachP = Math.min(lawnRight, cxR + S.cellW * 3.45);
+          var hasNear = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > cxR - 8 && z.x <= maxReachP; });
           if (hasNear) {
             pl.shootTimer -= dtMs;
             if (pl.shootTimer <= 0) {
               pl.shootTimer = 1500; pl.recoil = 0.85;
               var pSc = OG.Scene.plantScale(S);
-              // Aligné pile devant la bouche/embout du Puf-Shroom (baseY - 9*sc)
               var mouthX = cxR + pSc * 18;
               var mouthY = OG.Scene.groundY(S, r) - pSc * 9;
               S.projectiles.push({
                 x: mouthX, y: mouthY, startX: mouthX, maxDist: S.cellW * 3.5,
-                row: r, dmg: 15, speed: 230, isToxicGas: true,
+                row: r, dmg: 15, speed: 235, isToxicGas: true, seed: Math.random() * 10,
                 life: 1600, maxLife: 1600, hitSet: []
               });
               OG.Audio.shoot();
             }
+          } else {
+            pl.shootTimer = Math.min(pl.shootTimer, 180);
           }
         }
 
@@ -455,7 +458,9 @@ OG.Engine = {
 
         if (pl.type === 'toxic_berry') {
           var cxTB = this.cx(c);
-          var hasTB = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > cxTB - 10 && z.x <= cxTB + S.cellW * 5.2; });
+          var lawnRightTB = S.gridOffX + S.COLS * S.cellW + 8;
+          var maxReachTB = Math.min(lawnRightTB, cxTB + S.cellW * 4.95);
+          var hasTB = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > cxTB - 8 && z.x <= maxReachTB; });
           if (hasTB) {
             pl.shootTimer -= dtMs;
             if (pl.shootTimer <= 0) {
@@ -464,11 +469,13 @@ OG.Engine = {
               var tbx = cxTB + tbSc * 26, tby = OG.Scene.groundY(S, r) - tbSc * 44;
               S.projectiles.push({
                 x: tbx, y: tby, startX: tbx, maxDist: S.cellW * 5.0,
-                row: r, dmg: 12, speed: 290, isToxicGas: true,
+                row: r, dmg: 12, speed: 290, isToxicGas: true, seed: Math.random() * 10,
                 life: 1600, maxLife: 1600, hitSet: []
               });
               OG.Audio.shootFast();
             }
+          } else {
+            pl.shootTimer = Math.min(pl.shootTimer, 140);
           }
         }
 
@@ -1135,10 +1142,10 @@ OG.Engine = {
     S.gameOver = true; this.stop(); OG.Audio.gameOver();
     var cfg = OG.Levels.get(S.levelId);
     var ov = document.getElementById('battleOverlay');
-    document.getElementById('resKicker').textContent = S.endlessMode ? 'SURVIE INFINIE' : cfg.name.toUpperCase();
-    var t = document.getElementById('resTitle'); t.textContent = S.endlessMode ? ('VAGUE ' + S.wave) : 'DÉFAITE'; t.style.color = S.endlessMode ? '#ffd449' : '#ff4c4c';
+    document.getElementById('resKicker').textContent = S.endlessMode ? 'ENDLESS' : cfg.name.toUpperCase();
+    var t = document.getElementById('resTitle'); t.textContent = S.endlessMode ? ('WAVE ' + S.wave) : 'DÉFAITE'; t.style.color = S.endlessMode ? '#ffd449' : '#ff4c4c';
     document.getElementById('resSub').textContent = S.endlessMode
-      ? ('Record Survie : Vague ' + Math.max(S.endlessBestWave, S.wave - 1))
+      ? ('Best Endless : Wave ' + Math.max(S.endlessBestWave, S.wave - 1))
       : 'Les zombies ont franchi le porche…';
     document.getElementById('resBtnPrimary').textContent = 'Réessayer';
     document.getElementById('resBtnPrimary').onclick = function() { ov.style.display = 'none'; OG.ModsAdmin.hideModMenu(); OG.UI.openPick(); };

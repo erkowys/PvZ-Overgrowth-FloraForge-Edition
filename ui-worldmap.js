@@ -6,17 +6,15 @@ OG.WorldMap = {
 
   DECO: {
     plains: [
-      { idx: 0, plant: 'cherry_bomb', label: 'Cherry Bombe', ox: 0,   oy: -44 },
-      { idx: 1, plant: 'strawberry',  label: 'Fraise',       ox: -52, oy: -24 },
-      { idx: 3, plant: 'wallnut',     label: 'Noix',         ox: -10, oy: 56 },
-      { idx: 4, plant: 'chomper',     label: 'Chomper',      ox: 0,   oy: -48 },
-      { idx: 6, plant: 'eggplant',    label: 'Aubergine',    ox: 0,   oy: -46 }
+      { idx: 0, plant: 'cherry_bomb', label: 'Cherry Bomb', ox: 0,   oy: -44 },
+      { idx: 1, plant: 'strawberry',  label: 'Strawberry',  ox: -52, oy: -24 },
+      { idx: 3, plant: 'wallnut',     label: 'Wall-Nut',    ox: -10, oy: 56 },
+      { idx: 4, plant: 'chomper',     label: 'Chomper',     ox: 0,   oy: -48 },
+      { idx: 6, plant: 'eggplant',    label: 'Eggplant',    ox: 0,   oy: -46 }
     ],
     dark_forest: [
-      { idx: 0, plant: 'puf_shroom',  label: 'Puf-Shroom',   ox: 0,   oy: -42 },
-      { idx: 1, plant: 'sun_shroom',  label: 'Sun-Shroom',   ox: -52, oy: -20 },
-      { idx: 2, plant: 'toxic_berry', label: 'Fusion v2.0',  ox: 0,   oy: -44 },
-      { idx: 4, plant: 'solar_lotus', label: 'Fusion v2.0',  ox: 0,   oy: -46 }
+      { idx: 0, plant: 'puf_shroom',  label: 'Puff-Shroom', ox: 0,   oy: -42 },
+      { idx: 1, plant: 'sun_shroom',  label: 'Sun-Shroom',  ox: -52, oy: -20 }
     ]
   },
 
@@ -24,7 +22,7 @@ OG.WorldMap = {
     OG.State.actId = actId || 'plains';
     OG.UI.showScreen('screen-worldmap');
     document.getElementById('wmTitle').textContent =
-      actId === 'dark_forest' ? 'Acte 2 — La Forêt Nocturne' : 'Acte 1 — Les Plaines Ensoleillées';
+      actId === 'dark_forest' ? 'Act 2 — Dark Forest' : 'Act 1 — Sunny Plains';
     document.getElementById('wmTooltip').style.display = 'none';
     this.cv = document.getElementById('worldMapCanvas');
     this.ctx = this.cv.getContext('2d');

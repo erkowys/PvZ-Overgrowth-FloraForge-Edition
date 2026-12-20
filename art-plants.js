@@ -505,13 +505,34 @@ OG.PlantArt = {
       ct.strokeStyle = '#d4dce4'; ct.lineWidth = 1.6;
       ct.beginPath(); ct.moveTo(-9, 1); ct.lineTo(9, 1); ct.moveTo(-9, 5); ct.lineTo(9, 5); ct.stroke();
     } else if (type === 'pea_fragment') {
-      var fg = ct.createRadialGradient(-3, -5, 1, 0, 0, 16);
-      fg.addColorStop(0, '#f4e8ff'); fg.addColorStop(0.55, '#9b58e8'); fg.addColorStop(1, '#431478');
-      ct.fillStyle = fg;
-      ct.beginPath(); ct.moveTo(0, -16); ct.lineTo(12, 0); ct.lineTo(0, 16); ct.lineTo(-12, 0); ct.closePath();
+      // Fragment de pierre taillée / tablette rocheuse
+      var sg = ct.createLinearGradient(-13, -15, 13, 15);
+      sg.addColorStop(0, '#9aa4ad'); sg.addColorStop(0.5, '#737d87'); sg.addColorStop(1, '#454d54');
+      ct.fillStyle = sg; ct.strokeStyle = '#181e22'; ct.lineWidth = 2;
+      ct.beginPath();
+      ct.moveTo(-8, -14); ct.lineTo(6, -15); ct.lineTo(14, -5);
+      ct.lineTo(12, 9); ct.lineTo(3, 15); ct.lineTo(-10, 13);
+      ct.lineTo(-14, 1); ct.closePath();
       ct.fill(); ct.stroke();
-      ct.fillStyle = '#8ef03c';
-      ct.beginPath(); ct.arc(-1, 0, 4.5, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      // Reflet biseauté sur la pierre + petite fissure
+      ct.strokeStyle = 'rgba(235, 245, 255, 0.35)'; ct.lineWidth = 1.4;
+      ct.beginPath(); ct.moveTo(-7, -12); ct.lineTo(5, -13); ct.lineTo(11, -5); ct.stroke();
+      ct.strokeStyle = 'rgba(20, 26, 30, 0.45)'; ct.lineWidth = 1.1;
+      ct.beginPath(); ct.moveTo(-11, 5); ct.lineTo(-6, 7); ct.lineTo(-8, 11); ct.stroke();
+      // Logo gravé lumineux vert de Peashooter au centre de la pierre
+      ct.save();
+      ct.shadowColor = '#66ff44'; ct.shadowBlur = 5;
+      ct.fillStyle = '#62eb34'; ct.strokeStyle = '#1b5a10'; ct.lineWidth = 1.2;
+      // Tête ronde gravée
+      ct.beginPath(); ct.arc(-2.5, -1, 5.4, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      // Canon gravé vers la droite
+      ct.beginPath();
+      ct.moveTo(1.8, -3.2); ct.lineTo(8.5, -4.4); ct.lineTo(8.5, 2.4); ct.lineTo(1.8, 1.2);
+      ct.closePath(); ct.fill(); ct.stroke();
+      // Petite feuille arrière + oeil
+      ct.beginPath(); ct.moveTo(-7, -3); ct.lineTo(-10.5, -5.5); ct.lineTo(-8.5, -0.5); ct.closePath(); ct.fill();
+      ct.fillStyle = '#14380c'; ct.beginPath(); ct.arc(-1.2, -2, 1.3, 0, Math.PI * 2); ct.fill();
+      ct.restore();
     }
     ct.restore();
   },

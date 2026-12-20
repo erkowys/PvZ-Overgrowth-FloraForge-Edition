@@ -9,34 +9,34 @@ OG.Plants = {
 
   DATA: {
     sunflower: {
-      id: 'sunflower', name: 'Tournesol', role: 'Producteur',
+      id: 'sunflower', name: 'Sunflower', role: 'Producteur',
       cost: 50, hp: 60, dmg: 0, rate: '25 / 6.7s', cooldown: 6000,
       sunInterval: 6700, sunAmount: 25, topPx: 66,
       ability: { name: 'Production de Soleil', desc: 'Génère +25 soleils automatiquement toutes les 6.7 secondes.' },
       desc: 'Source principale de soleil. Fusionne avec Tournesol, Aubergine ou Fragment Pois.'
     },
     peashooter: {
-      id: 'peashooter', name: 'Lancepois', role: 'Tireur',
+      id: 'peashooter', name: 'Peashooter', role: 'Tireur',
       cost: 100, hp: 100, dmg: 20, rate: '1.9s', cooldown: 7500,
       shootInterval: 1900, projSpeed: 310, topPx: 64,
       ability: null,
       desc: 'Tire des pois précis sur sa rangée (1.9s). Base polyvalente pour les fusions et armures.'
     },
     strawberry: {
-      id: 'strawberry', name: 'Fraise', role: 'Rafale DPS',
+      id: 'strawberry', name: 'Strawberry', role: 'Rafale DPS',
       cost: 25, hp: 45, dmg: 7, rate: '0.65s', cooldown: 5000,
       shootInterval: 650, projSpeed: 360, topPx: 62,
       ability: { name: 'Rafale', desc: 'Cadence rapide (0.65s) à faible coût. Fusionne avec Puf-Shroom pour créer Toxic Berry.' },
       desc: 'Cadence rapide à très faible coût. Idéale pour grignoter les armures ou fusionner.'
     },
     wallnut: {
-      id: 'wallnut', name: 'Noix', role: 'Tank',
+      id: 'wallnut', name: 'Wall-Nut', role: 'Tank',
       cost: 50, hp: 400, dmg: 0, rate: '—', cooldown: 15000, isTank: true, topPx: 54,
       ability: null,
       desc: 'Rempart solide (400 HP). Peut revêtir un Seau ou un Casque Rugby pour évoluer.'
     },
     cherry_bomb: {
-      id: 'cherry_bomb', name: 'Cherry Bombe', role: 'Explosif',
+      id: 'cherry_bomb', name: 'Cherry Bomb', role: 'Explosif',
       cost: 150, hp: 100, dmg: 450, rate: 'Mèche 3s', cooldown: 20000,
       fuseMs: 3000, splashCells: 2.5, topPx: 46,
       ability: { name: 'Explosion', desc: '450 dégâts en zone dans un rayon de 2.5 cases après 3 secondes. Se détruit à l\'explosion.' },
@@ -50,14 +50,14 @@ OG.Plants = {
       desc: 'Mord au corps à corps (50 dmg) et charge sa jauge. Évolue en Iron Chomper avec un Seau.'
     },
     eggplant: {
-      id: 'eggplant', name: 'Aubergine', role: 'Soigneur',
+      id: 'eggplant', name: 'Eggplant', role: 'Soigneur',
       cost: 125, hp: 85, dmg: 0, rate: '2.2s', cooldown: 8000,
       healInterval: 2200, healAmount: 25, topPx: 66,
       ability: { name: 'Soin à distance', desc: 'Lance un gros orbe curatif (+25 HP à l\'impact) vers l\'allié le plus blessé. Fusionne avec Tournesol.' },
       desc: 'Lance un gros orbe curatif à la vitesse d\'un pois. Fusionne avec Tournesol en Solar Lotus.'
     },
     puf_shroom: {
-      id: 'puf_shroom', name: 'Puf-Shroom', role: 'Gratuit',
+      id: 'puf_shroom', name: 'Puff-Shroom', role: 'Gratuit',
       cost: 0, hp: 45, dmg: 15, rate: '1.5s', cooldown: 7000,
       shootInterval: 1500, rangeCells: 3.5, topPx: 48,
       ability: { name: 'Gaz Toxique', desc: 'Coût 0 soleil. Nuage de gaz toxique violet (3.5 cases, 15 dmg perforants). Fusionne avec Fraise.' },
@@ -87,14 +87,14 @@ OG.Plants = {
       desc: 'Deux têtes jumelles qui doublent la récolte de soleils sur une seule case.'
     },
     metal_shooter: {
-      id: 'metal_shooter', name: 'Métal Shooter', role: 'Évolution',
+      id: 'metal_shooter', name: 'Metal Shooter', role: 'Évolution',
       cost: 150, hp: 220, dmg: 55, rate: '2.0s', cooldown: 8000,
       shootInterval: 2000, projSpeed: 320, transformed: true, topPx: 78,
       ability: { name: 'Coup de Tête', desc: 'Repousse le premier zombie proche de 3 cases (utilisable 1 fois).' },
       desc: 'Blindé par un Seau. Tire des boulets lourds (55 dmg) et repousse le premier zombie proche.'
     },
     metal_nut: {
-      id: 'metal_nut', name: 'Métal Nut', role: 'Évolution',
+      id: 'metal_nut', name: 'Metal Nut', role: 'Évolution',
       cost: 100, hp: 1000, dmg: 0, rate: '—', cooldown: 15000,
       transformed: true, isTank: true, topPx: 56,
       ability: { name: 'Armure Acier', desc: '1000 HP de résistance pure contre les charges.' },

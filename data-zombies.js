@@ -17,14 +17,14 @@ OG.Zombies = {
       desc: 'Le marcheur classique. Peu menaçant seul, redoutable en vague.'
     },
     wave_zombie: {
-      id: 'wave_zombie', name: 'Zombie Vague', role: 'Guideur',
+      id: 'wave_zombie', name: 'Flag Zombie', role: 'Guideur',
       hp: 270, speed: 40, dmg: 15, speedTxt: 'Très rapide', topPx: 70,
       shirt: '#a82c26', hair: '#1d1008', hasFlag: true,
       ability: { name: 'Encouragement', desc: 'Les zombies dans son aura circulaire (2,2 cases) se déplacent 2× plus vite.' },
       desc: 'Génère une aura circulaire dorée (2,2 cases) qui double la vitesse de ses alliés.'
     },
     cone_zombie: {
-      id: 'cone_zombie', name: 'Zombie Cône', role: 'Protégé',
+      id: 'cone_zombie', name: 'Conehead Zombie', role: 'Protégé',
       hp: 270, hpt: 300, hptType: 'cone', speed: 20, dmg: 15, speedTxt: 'Normale', topPx: 88,
       shirt: '#485d72', hair: '#2a1b10',
       ability: null,
@@ -38,28 +38,28 @@ OG.Zombies = {
       desc: 'Massif (500 HP) avec un gros ventre qui ressort. Change de rangée voisine pour contourner tes défenses.'
     },
     bucket_zombie: {
-      id: 'bucket_zombie', name: 'Zombie Seau', role: 'Blindé',
+      id: 'bucket_zombie', name: 'Buckethead Zombie', role: 'Blindé',
       hp: 270, hpt: 700, hptType: 'bucket', speed: 20, dmg: 20, speedTxt: 'Normale', topPx: 84,
       shirt: '#536270', hair: '#1a1a1a',
       ability: { name: 'Seau Tombant', desc: 'Quand le seau est détruit, il tombe au sol. Ramasse-le pour créer Métal Shooter ou Métal Nut.' },
       desc: '700 HPT de blindage. Quand le seau tombe, ramasse-le pour forger Métal Shooter ou Métal Nut !'
     },
     rugby_zombie: {
-      id: 'rugby_zombie', name: 'Zombie Rugby', role: 'Chargeur',
+      id: 'rugby_zombie', name: 'Rugby Zombie', role: 'Chargeur',
       hp: 300, hpt: 1000, hptType: 'helmet', speed: 44, dmg: 30, speedTxt: 'Sprint', topPx: 82,
       shirt: '#c41e22', hair: '#120a04', isRugby: true,
       ability: { name: 'Charge !', desc: 'Charge unique : one-shot les plantes fragiles, 100 dmg aux tanks. Casque récupérable pour Rugby Nut (40%).' },
       desc: 'Charge violente (one-shot les plantes non-tanks). Son casque de 1000 HPT tombe au sol à la destruction.'
     },
     sorcier_zombie: {
-      id: 'sorcier_zombie', name: 'Zombie Sorcier', role: 'Invocateur',
+      id: 'sorcier_zombie', name: 'Wizard Zombie', role: 'Invocateur',
       hp: 270, speed: 16, dmg: 45, speedTxt: 'Lente', topPx: 94,
       shirt: '#4e2078', hair: '#1b0430', isSorcier: true,
       ability: { name: 'Invocation + Bouclier', desc: '70% HP : invoque 4 zombies hâtés. 30% HP : bouclier 300 BLC. Lance des boules de feu arcaniques (45 dmg).' },
       desc: 'Lance des boules de feu arcaniques (45 dmg). Invoque 4 zombies hâtés à 70% HP et un bouclier 300 BLC à 30% HP.'
     },
     vieux_zombie: {
-      id: 'vieux_zombie', name: 'Vieux Zombie', role: 'Enragé',
+      id: 'vieux_zombie', name: 'Newspaper Zombie', role: 'Enragé',
       hp: 200, hpt: 300, hptType: 'journal', speed: 14, dmg: 20, speedTxt: 'Lente -> x5', topPx: 70,
       shirt: '#3e3f4c', hair: '#9a9a92', isVieux: true,
       ability: { name: 'Rage du Vieux', desc: 'Journal détruit -> vitesse x5 + motive un zombie voisin à la même vitesse.' },
@@ -73,14 +73,14 @@ OG.Zombies = {
       desc: 'Réactif : lance des soins (+40 HP) et des flammes vertes (20 dmg). Active son aura sous 50% HP et un bouclier BLC sous 45% HP.'
     },
     sonnambul: {
-      id: 'sonnambul', name: 'Sonnambul', role: 'Dormeur',
+      id: 'sonnambul', name: 'Sleepwalker', role: 'Dormeur',
       hp: 270, speed: 10, dmg: 15, speedTxt: 'Lente -> x5', topPx: 68,
       shirt: '#6d6e92', hair: '#2a1b10', isSonnambul: true,
       ability: { name: 'Réveil en Rage', desc: 'Au premier dégât reçu : yeux jaunes furieux et vitesse x5. Ne se rendort jamais.' },
       desc: 'Somnambule très lent. Au premier dégât reçu, se réveille furieux et fonce à vitesse x5 !'
     },
     phantom_zombie: {
-      id: 'phantom_zombie', name: 'Zombie Fantôme', role: 'Spectre v2.0',
+      id: 'phantom_zombie', name: 'Phantom Zombie', role: 'Spectre v2.0',
       hp: 260, speed: 24, dmg: 18, speedTxt: 'Flottante', topPx: 74,
       shirt: '#3e6288', hair: '#a0e8ff', isPhantom: true,
       ability: { name: 'Phase Spectrale', desc: 'Traverse la toute première plante qu\'il rencontre sans s\'arrêter, puis combat normalement.' },

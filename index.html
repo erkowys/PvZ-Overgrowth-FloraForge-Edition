@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PvZ: Overgrowth — FloraForge Edition v2.1</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v2.1.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,44 +15,44 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v2.1</div>
+        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v2.1.1</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
-            <span class="nav-kicker">CAMPAGNE &bull; 2 ACTES</span>
-            <span class="nav-title">Aventure</span>
+            <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
+            <span class="nav-title">Adventure</span>
           </button>
           <button class="nav-btn emerald" onclick="OG.UI.openEndless()">
-            <span class="nav-kicker">SURVIE &bull; RECORD : <b id="menuStatEndless">Vague 0</b></span>
-            <span class="nav-title">Survie Infinie</span>
+            <span class="nav-kicker">ENDLESS &bull; BEST : <b id="menuStatEndless">Wave 0</b></span>
+            <span class="nav-title">Endless</span>
           </button>
           <button class="nav-btn violet" onclick="OG.Grimoire.open()">
-            <span class="nav-kicker">ENCYCLOP&Eacute;DIE &amp; CAPACIT&Eacute;S</span>
-            <span class="nav-title">Grimoire &amp; Fusions</span>
+            <span class="nav-kicker">ENCYCLOPEDIA &amp; FUSIONS</span>
+            <span class="nav-title">Grimoire</span>
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
-            <span class="nav-kicker">NOUVEAUT&Eacute;S</span>
-            <span class="nav-title">Changelog v2.1</span>
+            <span class="nav-kicker">PATCH NOTES</span>
+            <span class="nav-title">Changelog v2.1.1</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
-            <button class="nav-btn slate compact" onclick="OG.UI.openSettings()">Param&egrave;tres</button>
+            <button class="nav-btn slate compact" onclick="OG.UI.openSettings()">Settings</button>
           </div>
           <button class="nav-btn crimson compact" onclick="OG.ModsAdmin.openAdminCode()">Admin Panel</button>
         </nav>
-        <div class="sidebar-hint">Raccourcis : <b>1-6</b> Plantes &bull; <b>X</b> Pelle &bull; <b>Espace</b> Pause &bull; <b>Clic droit</b> Annuler</div>
+        <div class="sidebar-hint">Hotkeys : <b>1-6</b> Plants &bull; <b>X</b> Shovel &bull; <b>Space</b> Pause &bull; <b>Right-Click</b> Cancel</div>
       </aside>
 
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v2.1</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v2.1.1</span></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
-            <div><small>PROGRESSION</small><strong id="menuStatLvl">Niveau 1</strong></div>
-            <div><small>PLANTES</small><strong id="menuStatPlants">2 / 9</strong></div>
-            <div><small>DIFFICULT&Eacute;</small><strong id="menuStatDiff">Normal</strong></div>
+            <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
+            <div><small>PLANTS</small><strong id="menuStatPlants">2 / 9</strong></div>
+            <div><small>DIFFICULTY</small><strong id="menuStatDiff">Normal</strong></div>
           </div>
-          <button class="wood-btn primary" onclick="OG.UI.quickContinue()">Continuer l'Aventure &rarr;</button>
+          <button class="wood-btn primary" onclick="OG.UI.quickContinue()">Continue Adventure &rarr;</button>
         </div>
       </div>
     </div>
@@ -71,9 +71,23 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v2.1.1</span>
+            <strong>&laquo; True PC Scale, Toxic Mist &amp; English UI &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Noms &amp; Menu en anglais :</b> toutes les plantes, zombies, modes (<b>Endless</b>) et menus sont d&eacute;sormais en anglais, tandis que les descriptions du Grimoire et des capacit&eacute;s restent en fran&ccedil;ais.</li>
+            <li><b>Vrai gaz toxique &amp; ciblage corrig&eacute; :</b> Puff-Shroom et Toxic Berry envoient une vraie brume de gaz toxique diffus fa&ccedil;on PvZ et ne tirent plus dans le vent avant l'entr&eacute;e des zombies sur le terrain.</li>
+            <li><b>Solar Lotus :</b> aura de soin verte-dor&eacute;e visible en permanence au sol autour de lui.</li>
+            <li><b>Fragment de pierre grav&eacute; :</b> le Pea Fragment est d&eacute;sormais un fragment en pierre taill&eacute;e avec un logo Peashooter vert grav&eacute; dessus.</li>
+            <li><b>World Map nettoy&eacute;e :</b> retrait complet des fusions sur la carte (seules les plantes d&eacute;bloquables y apparaissent).</li>
+            <li><b>Vraie &eacute;chelle PC :</b> menu principal plus imposant (sidebar large + grand titre) et HUD en jeu agrandi (barre 104px, cartes 92&times;82px, gros boutons Pelle/Multi-Plant).</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v2.1</span>
             <strong>&laquo; Stability, Hybrid Menu &amp; Logical Maps &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>Correction du crash JS :</b> fix de l'erreur de syntaxe dans <code>data-zombies.js</code> qui bloquait le Grimoire et les zombies.</li>
@@ -242,7 +256,7 @@
           <h2>Grimoire FloraForge</h2>
         </div>
         <div class="tab-pills">
-          <button class="tab-pill active" id="grimTabPlants" onclick="OG.Grimoire.setTab('plants')">Plantes</button>
+          <button class="tab-pill active" id="grimTabPlants" onclick="OG.Grimoire.setTab('plants')">Plants</button>
           <button class="tab-pill" id="grimTabZombies" onclick="OG.Grimoire.setTab('zombies')">Zombies</button>
         </div>
         <button class="ghost-btn" onclick="OG.Grimoire.close()">&larr; Menu</button>
@@ -280,7 +294,7 @@
       <header class="frame-head">
         <div>
           <div class="frame-kicker">CONFIGURATION</div>
-          <h2>Param&egrave;tres</h2>
+          <h2>Settings</h2>
         </div>
         <button class="ghost-btn" onclick="OG.UI.closeSettings()">&larr; Retour</button>
       </header>
@@ -289,7 +303,7 @@
         <h3>Difficult&eacute;</h3>
         <div class="diff-grid">
           <div class="diff-tile" id="diff-easy" onclick="OG.UI.setDifficulty('easy')">
-            <strong>Facile</strong>
+            <strong>Easy</strong>
             <span>Zombies -45% vit. &bull; +30% soleil</span>
           </div>
           <div class="diff-tile selected" id="diff-normal" onclick="OG.UI.setDifficulty('normal')">
@@ -297,7 +311,7 @@
             <span>&Eacute;quilibr&eacute; &bull; Classique</span>
           </div>
           <div class="diff-tile" id="diff-hardcore" onclick="OG.UI.setDifficulty('hardcore')">
-            <strong>HardCore</strong>
+            <strong>Hardcore</strong>
             <span>80% H&acirc;te (+35% vit.)</span>
           </div>
         </div>
@@ -332,17 +346,17 @@
     <!-- HUD SUPERIEUR -->
     <div id="hudTop" class="hud-tray">
       <div class="sun-bank" id="sunBank">
-        <canvas id="hudSunIcon" width="32" height="32"></canvas>
+        <canvas id="hudSunIcon" width="38" height="38"></canvas>
         <span id="hudSunVal">150</span>
       </div>
       <div id="hudDeck" class="hud-deck"></div>
       <div id="hudItemSlot" class="item-slot empty" onclick="OG.Engine.clearHeldItem()" title="Objet tenu (clic droit ou cliquer ici pour rel&acirc;cher)">
-        <canvas id="hudItemCanvas" width="40" height="40"></canvas>
-        <span id="hudItemLabel">Vide</span>
+        <canvas id="hudItemCanvas" width="46" height="46"></canvas>
+        <span id="hudItemLabel">Empty</span>
       </div>
       <div class="hud-tools">
         <button id="btnShovel" class="shovel-slot" onclick="OG.Engine.toggleShovel()" title="Pelle (Touche X)">
-          <canvas id="shovelCanvas" width="44" height="44"></canvas>
+          <canvas id="shovelCanvas" width="52" height="52"></canvas>
         </button>
         <button id="btnMultiPlant" class="multi-slot" onclick="OG.Engine.toggleMultiPlant()" title="Plantage / Fusion multiple (ON/OFF)">
           <span class="multi-sq"></span>
@@ -372,10 +386,10 @@
         <div class="result-kicker">PARTIE EN PAUSE</div>
         <h2 style="color:#ffe866;">PAUSE</h2>
         <div class="pause-actions">
-          <button class="wood-btn primary" onclick="OG.Engine.togglePause()">Reprendre</button>
-          <button class="wood-btn amber" onclick="OG.Engine.restartLevel()">Recommencer</button>
-          <button class="wood-btn teal" onclick="OG.UI.openSettingsFromPause()">Param&egrave;tres</button>
-          <button class="wood-btn crimson" onclick="OG.Engine.exitToMenu()">Quitter vers le Menu</button>
+          <button class="wood-btn primary" onclick="OG.Engine.togglePause()">Resume</button>
+          <button class="wood-btn amber" onclick="OG.Engine.restartLevel()">Restart</button>
+          <button class="wood-btn teal" onclick="OG.UI.openSettingsFromPause()">Settings</button>
+          <button class="wood-btn crimson" onclick="OG.Engine.exitToMenu()">Quit to Menu</button>
         </div>
       </div>
     </div>
@@ -419,7 +433,7 @@
       </header>
       <div class="admin-actions">
         <button class="wood-btn violet" onclick="OG.ModsAdmin.unlockEverything()">D&eacute;bloquer TOUT (Niveaux + Plantes + Mod Menu)</button>
-        <button class="wood-btn primary small" onclick="OG.ModsAdmin.unlockAllPlants()">D&eacute;bloquer toutes les Plantes</button>
+        <button class="wood-btn primary small" onclick="OG.ModsAdmin.unlockAllPlants()">D&eacute;bloquer toutes les Plants</button>
         <button class="wood-btn teal small" onclick="OG.ModsAdmin.unlockAllLevels()">D&eacute;bloquer Niveaux + Acte 2</button>
         <button class="wood-btn amber small" onclick="OG.ModsAdmin.enableModMenu()">Activer le Mod Menu en jeu</button>
       </div>
