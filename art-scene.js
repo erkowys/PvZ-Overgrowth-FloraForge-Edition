@@ -82,30 +82,7 @@ OG.Scene = {
 
   _drawAuras: function(ctx, S) {
     var now = Date.now() * 0.001;
-    // Aura de soin visible en permanence autour des Solar Lotus
-    for (var sr = 0; sr < S.ROWS; sr++) {
-      for (var sc2 = 0; sc2 < S.COLS; sc2++) {
-        var spl = S.grid[sr][sc2];
-        if (!spl || spl.type !== 'solar_lotus') continue;
-        var lx = OG.Engine.cx(sc2), ly = OG.Engine.cy(sr);
-        var lRad = S.cellW * 1.85;
-        var lp = 0.5 + 0.5 * Math.sin(now * 2.6 + sr + sc2);
-        ctx.save();
-        var lg = ctx.createRadialGradient(lx, ly, lRad * 0.12, lx, ly, lRad);
-        lg.addColorStop(0, 'rgba(110, 255, 165, 0.22)');
-        lg.addColorStop(0.65, 'rgba(85, 240, 145, 0.11)');
-        lg.addColorStop(1, 'rgba(60, 220, 120, 0)');
-        ctx.fillStyle = lg;
-        ctx.beginPath(); ctx.arc(lx, ly, lRad, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(120, 255, 175, ' + (0.36 + lp * 0.28).toFixed(2) + ')';
-        ctx.lineWidth = 2.2;
-        ctx.setLineDash([10, 8]);
-        ctx.lineDashOffset = -now * 16;
-        ctx.beginPath(); ctx.arc(lx, ly, lRad, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
-      }
-    }
+
     S.zombies.forEach(function(z) {
       if (z.dead) return;
       var zy = OG.Engine.cy(z.row);
@@ -194,11 +171,39 @@ OG.Scene = {
     if (!previewId) return;
 
     var sc = this.plantScale(S);
+    var gcx = OG.Engine.cx(c), gcy = OG.Engine.cy(r);
     ctx.save();
-    ctx.fillStyle = 'rgba(255, 255, 190, 0.16)';
+    // QoL : Aperçu de portée au placement (Cherry Bomb, Puff-Shroom, Toxic Berry, Solar Lotus)
+    if (previewId === 'cherry_bomb') {
+      var cbR = S.cellW * 2.5;
+      ctx.fillStyle = 'rgba(255, 80, 35, 0.16)';
+      ctx.strokeStyle = 'rgba(255, 120, 60, 0.72)'; ctx.lineWidth = 2.2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.arc(gcx, gcy, cbR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (previewId === 'puf_shroom' || previewId === 'toxic_berry') {
+      var cells = previewId === 'toxic_berry' ? 5.0 : 3.5;
+      var rw = Math.min(S.gridOffX + S.COLS * S.cellW - gcx, S.cellW * cells);
+      if (rw > 0) {
+        ctx.fillStyle = 'rgba(185, 95, 255, 0.16)';
+        ctx.strokeStyle = 'rgba(205, 130, 255, 0.65)'; ctx.lineWidth = 2;
+        ctx.setLineDash([7, 6]);
+        ctx.fillRect(gcx, y + 4, rw, S.cellH - 8);
+        ctx.strokeRect(gcx, y + 4, rw, S.cellH - 8);
+        ctx.setLineDash([]);
+      }
+    } else if (previewId === 'solar_lotus') {
+      var slR = S.cellW * 1.85;
+      ctx.fillStyle = 'rgba(90, 255, 155, 0.14)';
+      ctx.strokeStyle = 'rgba(110, 255, 170, 0.65)'; ctx.lineWidth = 2;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath(); ctx.arc(gcx, gcy, slR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.fillStyle = 'rgba(255, 255, 190, 0.18)';
     ctx.fillRect(x, y, S.cellW, S.cellH);
-    ctx.globalAlpha = 0.55;
-    OG.PlantArt.draw(ctx, previewId, OG.Engine.cx(c), this.groundY(S, r), sc, 0, {});
+    ctx.globalAlpha = 0.58;
+    OG.PlantArt.draw(ctx, previewId, gcx, this.groundY(S, r), sc, 0, {});
     ctx.restore();
   },
 

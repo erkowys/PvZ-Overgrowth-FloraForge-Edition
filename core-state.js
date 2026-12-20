@@ -16,6 +16,9 @@ OG.State = {
   difficulty: 'normal',
   showHPText: false,
   landscapeMode: false,
+  hoverSunCollect: true,
+  muted: false,
+  lastDeck: [],
   modsInstalled: { dmg_teller: false },
   modsActive: { dmg_teller: false },
   modMenuEnabled: false,
@@ -65,6 +68,9 @@ OG.State = {
       if (s.difficulty && this.DIFF[s.difficulty]) this.difficulty = s.difficulty;
       this.showHPText = !!s.showHPText;
       this.landscapeMode = !!s.landscapeMode;
+      if (typeof s.hoverSunCollect === 'boolean') this.hoverSunCollect = s.hoverSunCollect;
+      if (typeof s.muted === 'boolean') { this.muted = s.muted; if (OG.Audio) OG.Audio.muted = s.muted; }
+      if (Array.isArray(s.lastDeck)) this.lastDeck = s.lastDeck;
       if (s.modsInstalled) this.modsInstalled = Object.assign({ dmg_teller: false }, s.modsInstalled);
       if (s.modsActive) this.modsActive = Object.assign({ dmg_teller: false }, s.modsActive);
     } catch (e) {}
@@ -80,6 +86,9 @@ OG.State = {
         difficulty: this.difficulty,
         showHPText: this.showHPText,
         landscapeMode: this.landscapeMode,
+        hoverSunCollect: this.hoverSunCollect,
+        muted: this.muted,
+        lastDeck: this.lastDeck,
         modsInstalled: this.modsInstalled,
         modsActive: this.modsActive
       }));

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PvZ: Overgrowth — FloraForge Edition v2.1.1</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v2.1.2</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,7 +15,7 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v2.1.1</div>
+        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v2.1.2</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
@@ -31,7 +31,7 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">PATCH NOTES</span>
-            <span class="nav-title">Changelog v2.1.1</span>
+            <span class="nav-title">Changelog v2.1.2</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
@@ -39,13 +39,13 @@
           </div>
           <button class="nav-btn crimson compact" onclick="OG.ModsAdmin.openAdminCode()">Admin Panel</button>
         </nav>
-        <div class="sidebar-hint">Hotkeys : <b>1-6</b> Plants &bull; <b>X</b> Shovel &bull; <b>Space</b> Pause &bull; <b>Right-Click</b> Cancel</div>
+        <div class="sidebar-hint">Hotkeys : <b>1-6</b> Plants &bull; <b>X</b> Shovel &bull; <b>M</b> Multi &bull; <b>S</b> 2x &bull; <b>Q</b> Mute &bull; <b>Space</b> Pause</div>
       </aside>
 
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v2.1.1</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v2.1.2</span></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
@@ -53,6 +53,13 @@
             <div><small>DIFFICULTY</small><strong id="menuStatDiff">Normal</strong></div>
           </div>
           <button class="wood-btn primary" onclick="OG.UI.quickContinue()">Continue Adventure &rarr;</button>
+        </div>
+        <div class="hero-spotlight glass-card">
+          <div class="spot-head">
+            <span class="spot-badge">FLORAFORGE SPOTLIGHT</span>
+            <button class="ghost-btn spot-btn" onclick="OG.Grimoire.open()">Grimoire &rarr;</button>
+          </div>
+          <p id="menuSpotlightText" class="spot-text">Fusionne tes plantes et objets tomb&eacute;s au combat pour cr&eacute;er des hybrides uniques.</p>
         </div>
       </div>
     </div>
@@ -71,9 +78,23 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v2.1.2</span>
+            <strong>&laquo; Menu Upgrade &amp; Quality of Life Patch &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Menu principal 2&times; meilleur :</b> fond de jardin plus riche (rayons solaires, silhouettes de montagnes et d'arbres, pollen dor&eacute; &amp; &eacute;meraude), reflets anim&eacute;s au survol des boutons et carte <b>FloraForge Spotlight</b> &agrave; droite.</li>
+            <li><b>Solar Lotus :</b> suppression de la zone permanente au sol &mdash; il garde uniquement ses ondes de soin en pulsation.</li>
+            <li><b>QoL &mdash; Collecte des soleils au survol :</b> passe simplement la souris sur les soleils pour les ramasser (activable/d&eacute;sactivable dans Settings).</li>
+            <li><b>QoL &mdash; M&eacute;morisation du dernier Deck + Clear Deck :</b> ton deck pr&eacute;c&eacute;dent est pr&eacute;-rempli automatiquement &agrave; chaque partie.</li>
+            <li><b>QoL &mdash; Aper&ccedil;u de port&eacute;e au placement :</b> affiche la port&eacute;e exacte de Cherry Bomb, Puff-Shroom, Toxic Berry et Solar Lotus avant de poser.</li>
+            <li><b>QoL &mdash; Raccourcis &amp; Encha&icirc;nement :</b> touches <b>M</b> (Multi-Plant), <b>S</b> (Vitesse 2x), <b>Q</b> / bouton <b>SFX/MUTE</b> en jeu + bouton <b>Next Level</b> direct &agrave; la victoire.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v2.1.1</span>
             <strong>&laquo; True PC Scale, Toxic Mist &amp; English UI &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>Noms &amp; Menu en anglais :</b> toutes les plantes, zombies, modes (<b>Endless</b>) et menus sont d&eacute;sormais en anglais, tandis que les descriptions du Grimoire et des capacit&eacute;s restent en fran&ccedil;ais.</li>
@@ -226,7 +247,7 @@
       </header>
 
       <div class="pick-block">
-        <div class="block-label">Ton Deck (<span id="pickCount">0</span>/<span id="pickMax">6</span>)</div>
+        <div class="block-label-row"><span class="block-label">Ton Deck (<span id="pickCount">0</span>/<span id="pickMax">6</span>)</span><button class="ghost-btn mini-clear" onclick="OG.UI.clearDeck()">Clear Deck</button></div>
         <div id="pickDeck" class="seed-tray-pick"></div>
       </div>
 
@@ -324,6 +345,10 @@
           <button class="switch-btn" id="swHP" onclick="OG.UI.toggleOpt('showHPText')">OFF</button>
         </div>
         <div class="set-row">
+          <span>Collecter les soleils au survol de la souris (PC QoL)</span>
+          <button class="switch-btn on" id="swHoverSun" onclick="OG.UI.toggleOpt('hoverSunCollect')">ON</button>
+        </div>
+        <div class="set-row">
           <span>Mode Paysage (HUD lat&eacute;ral)</span>
           <button class="switch-btn" id="swLand" onclick="OG.UI.toggleOpt('landscapeMode')">OFF</button>
         </div>
@@ -363,7 +388,8 @@
         </button>
       </div>
       <div class="hud-controls">
-        <button id="btnSpeed" class="hud-icon-btn" onclick="OG.Engine.toggleSpeed()" title="Vitesse de jeu">1x</button>
+        <button id="btnMute" class="hud-icon-btn" onclick="OG.Engine.toggleMute()" title="Son (Touche Q)">SFX</button>
+        <button id="btnSpeed" class="hud-icon-btn" onclick="OG.Engine.toggleSpeed()" title="Vitesse de jeu (Touche S)">1x</button>
         <button id="btnPause" class="hud-icon-btn" onclick="OG.Engine.togglePause()" title="Pause (Espace)">&#10074;&#10074;</button>
       </div>
     </div>

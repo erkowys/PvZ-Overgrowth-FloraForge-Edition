@@ -3,6 +3,7 @@ window.OG = window.OG || {};
 
 OG.Audio = {
   _ac: null,
+  muted: false,
   _get: function() {
     if (!this._ac) {
       try {
@@ -17,6 +18,7 @@ OG.Audio = {
     if (ac && ac.state === 'suspended') ac.resume().catch(function() {});
   },
   tone: function(freq, type, vol, dur, endFreq) {
+    if (this.muted) return;
     var ac = this._get(); if (!ac) return;
     try {
       var o = ac.createOscillator(), g = ac.createGain();
@@ -29,6 +31,7 @@ OG.Audio = {
     } catch (e) {}
   },
   noise: function(vol, dur) {
+    if (this.muted) return;
     var ac = this._get(); if (!ac) return;
     try {
       var len = Math.max(1, Math.floor(ac.sampleRate * dur));

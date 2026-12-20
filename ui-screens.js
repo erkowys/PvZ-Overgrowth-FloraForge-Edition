@@ -24,6 +24,20 @@ OG.UI = {
     if (elE) elE.textContent = 'Wave ' + S.endlessBestWave;
     if (elP) elP.textContent = S.unlockedPlants.length + ' / ' + OG.Plants.BASE_LIST.length;
     if (elD) elD.textContent = S.difficulty === 'easy' ? 'Easy' : S.difficulty === 'hardcore' ? 'Hardcore' : 'Normal';
+    this._renderMenuSpotlight();
+  },
+
+  _renderMenuSpotlight: function() {
+    var box = document.getElementById('menuSpotlightText');
+    if (!box) return;
+    var tips = [
+      '<b>Solar Lotus :</b> Fusionne Sunflower + Eggplant pour produire du soleil et envoyer des ondes de soin autour de lui.',
+      '<b>Toxic Berry :</b> Fusionne Strawberry + Puff-Shroom pour une rafale de gaz toxique sur 5 cases.',
+      '<b>Iron Chomper :</b> Pose un Seau sur un Chomper pour obtenir 350 HP, 80 dmg et une digestion en 10s.',
+      '<b>Sun Shooter :</b> Craft un Repeater (45% de drop de Pea Fragment), puis pose le fragment sur un Sunflower !',
+      '<b>Raccourcis PC :</b> Appuie sur <b>M</b> pour le Multi-Plant, <b>S</b> pour la vitesse 2x et <b>Q</b> pour couper le son.'
+    ];
+    box.innerHTML = tips[Math.floor(Math.random() * tips.length)];
   },
   quickContinue: function() {
     OG.Audio.click();
@@ -87,7 +101,10 @@ OG.UI = {
   },
 
   openPick: function() {
-    OG.State.deck = [];
+    var S = OG.State;
+    S.deck = (S.lastDeck || []).filter(function(pid) {
+      return S.unlockedPlants.indexOf(pid) >= 0;
+    }).slice(0, S.MAX_DECK);
     this.showScreen('screen-pick');
     var cfg = OG.Levels.get(OG.State.levelId);
     document.getElementById('pickLevelTag').textContent = OG.State.endlessMode ? ('ENDLESS • BEST WAVE ' + OG.State.endlessBestWave) : (cfg.name.toUpperCase() + ' • ' + cfg.waves + ' VAGUES');
@@ -157,7 +174,8 @@ OG.UI = {
     document.getElementById('btnStartBattle').disabled = S.deck.length === 0;
   },
 
-  launchBattle: function() { if (OG.State.deck.length) OG.Engine.start(); },
+  clearDeck: function() { OG.State.deck = []; OG.Audio.click(); this._renderPick(); },
+  launchBattle: function() { if (OG.State.deck.length) { OG.State.lastDeck = OG.State.deck.slice(); OG.State.save(); OG.Engine.start(); } },
 
   buildHud: function() {
     var sunCv = document.getElementById('hudSunIcon');
@@ -188,6 +206,8 @@ OG.UI = {
     OG.PlantArt.shovel(document.getElementById('shovelCanvas'), false);
     var mp = document.getElementById('btnMultiPlant');
     if (mp) mp.classList.toggle('active', OG.State.multiPlant);
+    var mb = document.getElementById('btnMute');
+    if (mb) { mb.textContent = OG.State.muted ? 'MUTE' : 'SFX'; mb.classList.toggle('muted', OG.State.muted); }
   },
 
   syncHeldSlot: function() {
@@ -254,7 +274,7 @@ OG.UI = {
     ['easy', 'normal', 'hardcore'].forEach(function(d) {
       document.getElementById('diff-' + d).classList.toggle('selected', S.difficulty === d);
     });
-    [['swHP', S.showHPText], ['swLand', S.landscapeMode]].forEach(function(m) {
+    [['swHP', S.showHPText], ['swLand', S.landscapeMode], ['swHoverSun', S.hoverSunCollect]].forEach(function(m) {
       var b = document.getElementById(m[0]);
       b.textContent = m[1] ? 'ON' : 'OFF';
       b.classList.toggle('on', m[1]);

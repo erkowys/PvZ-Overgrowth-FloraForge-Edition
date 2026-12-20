@@ -92,6 +92,9 @@ OG.Engine = {
     }
     if (S.paused) return;
     if (e.key === 'x' || e.key === 'X') { this.toggleShovel(); return; }
+    if (e.key === 'm' || e.key === 'M') { this.toggleMultiPlant(); return; }
+    if (e.key === 's' || e.key === 'S') { this.toggleSpeed(); return; }
+    if (e.key === 'q' || e.key === 'Q') { this.toggleMute(); return; }
     var idx = parseInt(e.key, 10) - 1;
     if (idx >= 0 && idx < S.deck.length) this.selectPlant(S.deck[idx]);
   },
@@ -1022,9 +1025,23 @@ OG.Engine = {
 
   _onMove: function(e) {
     var S = OG.State, r = this.cv.getBoundingClientRect();
-    var c = Math.floor((e.clientX - r.left - S.gridOffX) / S.cellW);
-    var row = Math.floor((e.clientY - r.top - S.gridOffY) / S.cellH);
+    var mx = e.clientX - r.left, my = e.clientY - r.top;
+    var c = Math.floor((mx - S.gridOffX) / S.cellW);
+    var row = Math.floor((my - S.gridOffY) / S.cellH);
     S.hoverCell = (row >= 0 && row < S.ROWS && c >= 0 && c < S.COLS) ? { r: row, c: c } : { r: -1, c: -1 };
+
+    // QoL : Collecte des soleils au survol de la souris
+    if (S.hoverSunCollect && !S.paused && S.running && !S.gameOver && !S.gameWon) {
+      for (var i = S.sunDrops.length - 1; i >= 0; i--) {
+        var s = S.sunDrops[i];
+        if (!s.collected && Math.hypot(mx - s.x, my - s.y) < 36) {
+          s.collected = true;
+          S.sun += s.amount || 25;
+          S.flyingSuns.push({ sx: s.x, sy: s.y, x: s.x, y: s.y, t: 0, done: false });
+          OG.Audio.sun();
+        }
+      }
+    }
   },
 
   selectPlant: function(id) {
@@ -1067,6 +1084,17 @@ OG.Engine = {
     var b = document.getElementById('btnSpeed');
     b.textContent = S.speedMult + 'x';
     b.classList.toggle('fast', S.speedMult === 2);
+  },
+
+  toggleMute: function() {
+    var S = OG.State;
+    S.muted = !S.muted;
+    OG.Audio.muted = S.muted;
+    S.save();
+    var b = document.getElementById('btnMute');
+    if (b) { b.textContent = S.muted ? 'MUTE' : 'SFX'; b.classList.toggle('muted', S.muted); }
+    if (!S.muted) OG.Audio.click();
+    OG.UI.toast(S.muted ? 'Son coupé (MUTE)' : 'Son activé (SFX)');
   },
 
   _clearSelectUI: function() {
@@ -1130,10 +1158,15 @@ OG.Engine = {
     document.getElementById('resSub').textContent = cfg.unlocks
       ? 'Nouvelle plante débloquée : ' + OG.Plants.DATA[cfg.unlocks].name + ' !'
       : 'Ton jardin a tenu bon !';
-    document.getElementById('resBtnPrimary').textContent = 'Carte du Monde';
-    document.getElementById('resBtnPrimary').onclick = function() { ov.style.display = 'none'; OG.ModsAdmin.hideModMenu(); OG.WorldMap.open(cfg.act); };
-    document.getElementById('resBtnSecondary').textContent = 'Rejouer';
-    document.getElementById('resBtnSecondary').onclick = function() { ov.style.display = 'none'; OG.ModsAdmin.hideModMenu(); OG.UI.openPick(); };
+    var hasNext = !S.endlessMode && S.levelId < 15;
+    document.getElementById('resBtnPrimary').textContent = hasNext ? ('Next Level (' + (S.levelId + 1) + ') →') : 'World Map';
+    document.getElementById('resBtnPrimary').onclick = function() {
+      ov.style.display = 'none'; OG.ModsAdmin.hideModMenu();
+      if (hasNext) { S.levelId = S.levelId + 1; S.syncUnlocks(); OG.UI.openPick(); }
+      else OG.WorldMap.open(cfg.act);
+    };
+    document.getElementById('resBtnSecondary').textContent = 'World Map';
+    document.getElementById('resBtnSecondary').onclick = function() { ov.style.display = 'none'; OG.ModsAdmin.hideModMenu(); OG.WorldMap.open(cfg.act); };
     ov.style.display = 'flex';
   },
 

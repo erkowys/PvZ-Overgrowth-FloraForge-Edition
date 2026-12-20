@@ -652,3 +652,45 @@ body.landscape .wave-bar { width: 14px; height: 100%; }
 
 #toast { top: 116px; font-size: 16px; padding: 10px 24px; }
 .mod-drawer { top: 116px; }
+
+/* ── v2.1.2 MENU 2x POLISH & QoL ── */
+.nav-btn { position: relative; overflow: hidden; }
+.nav-btn::after {
+  content: ''; position: absolute; top: 0; left: -120%; width: 70%; height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255,255,255,0.22), transparent);
+  transition: left .42s ease;
+  pointer-events: none;
+}
+.nav-btn:hover::after { left: 135%; }
+.nav-btn:hover { transform: translateX(6px); box-shadow: 0 8px 26px rgba(0,0,0,0.55); }
+
+.hero-title {
+  background: linear-gradient(180deg, #fff6a8 0%, #ffd43b 55%, #f09418 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 0 #5c3000) drop-shadow(0 14px 32px rgba(0,0,0,0.75));
+  text-shadow: none;
+}
+
+.hero-spotlight {
+  pointer-events: auto;
+  width: min(92%, 520px);
+  margin-top: 14px;
+  padding: 16px 22px;
+  border-radius: 16px;
+  text-align: left;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.spot-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.spot-badge {
+  font-size: 11px; font-weight: 900; letter-spacing: 2px; color: #c89eff;
+  background: rgba(185, 117, 255, 0.16); border: 1px solid rgba(185, 117, 255, 0.45);
+  padding: 4px 10px; border-radius: 999px;
+}
+.spot-btn { padding: 5px 12px; font-size: 12.5px; }
+.spot-text { font-size: 14px; color: #d6eadc; line-height: 1.45; }
+.spot-text b { color: var(--gold); }
+
+.block-label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mini-clear { padding: 4px 12px; font-size: 12px; border-color: rgba(255, 110, 110, 0.5); color: #ffbbbb; }
+.mini-clear:hover { background: rgba(200, 40, 40, 0.35); }
+.hud-icon-btn.muted { border-color: #ee5555; color: #ff8888; background: rgba(140, 20, 20, 0.45); }
