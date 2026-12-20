@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PvZ: Overgrowth — FloraForge Edition v2.3</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v2.3.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,7 +15,7 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v2.3</div>
+        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v2.3.1</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
@@ -31,7 +31,7 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">PATCH NOTES</span>
-            <span class="nav-title">Changelog v2.3</span>
+            <span class="nav-title">Changelog v2.3.1</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
@@ -45,7 +45,7 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v2.3</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v2.3.1</span></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
@@ -82,9 +82,19 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v2.3.1</span>
+            <strong>&laquo; Lantern &amp; Mod Menu Hotfix &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Correction du crash <code>art-zombies.js</code> :</b> suppression du bloc de lanterne en doublon dans <code>_torso</code> qui provoquait l'erreur <code>armBob is not defined</code>.</li>
+            <li><b>Mod Menu &amp; Grimoire complets :</b> <b>Lantern Zombie</b>, <b>Spore Zombie</b> et <b>Gargantuar</b> s'affichent et spawnent maintenant sans aucune erreur console.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v2.3</span>
             <strong>&laquo; Nocturnal Expansion, 10x Visuals &amp; 10 QoL &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>2 nouveaux Zombies (Acte 2 + Endless + Grimoire + Mod Menu) :</b> <b>Lantern Zombie</b> (d&egrave;s For&ecirc;t 2 : aura spectrale -30% d&eacute;g&acirc;ts + explosion verte &agrave; la mort) et <b>Spore Zombie</b> (d&egrave;s For&ecirc;t 5 : ralentit de 45% la cadence des plantes mordues).</li>

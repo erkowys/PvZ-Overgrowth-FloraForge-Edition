@@ -147,22 +147,6 @@ OG.ZombieArt = {
 
   _torso: function(ct, def, z, flash) {
     ct.strokeStyle = this.INK; ct.lineWidth = 2;
-    if (def.isLantern) {
-      var lx = -24, ly = -8 - armBob * 0.7;
-      var flick = 0.85 + Math.sin(t * 1.6) * 0.15;
-      // Halo spectral vert de la lanterne
-      var lg = ct.createRadialGradient(lx, ly + 10, 2, lx, ly + 10, 26 * flick);
-      lg.addColorStop(0, 'rgba(90, 255, 180, 0.65)'); lg.addColorStop(1, 'rgba(30, 180, 110, 0)');
-      ct.fillStyle = lg; ct.beginPath(); ct.arc(lx, ly + 10, 26 * flick, 0, Math.PI * 2); ct.fill();
-      // Chaîne + cage en fer forgé
-      ct.strokeStyle = '#1b2622'; ct.lineWidth = 2;
-      ct.beginPath(); ct.moveTo(lx, ly - 2); ct.lineTo(lx, ly + 4); ct.stroke();
-      ct.fillStyle = '#182420'; ct.fillRect(lx - 7, ly + 3, 14, 3); ct.fillRect(lx - 7, ly + 16, 14, 3);
-      ct.fillStyle = '#55ffaa'; ct.strokeStyle = '#14201c'; ct.lineWidth = 1.6;
-      ct.fillRect(lx - 5.5, ly + 6, 11, 10); ct.strokeRect(lx - 5.5, ly + 6, 11, 10);
-      // Flamme interne lumineuse
-      ct.fillStyle = '#e8fff4'; ct.beginPath(); ct.ellipse(lx, ly + 11, 2.5, 4 * flick, 0, 0, Math.PI * 2); ct.fill();
-    }
     if (def.isSorcier) {
       // Robe longue de sorcier violette avec étoiles
       ct.fillStyle = flash ? '#fff' : '#4a1878';
