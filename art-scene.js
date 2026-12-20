@@ -326,7 +326,7 @@ export const Scene = {
       ctx.beginPath(); ctx.arc(gcx, gcy, slR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.setLineDash([]);
     } else if (previewId === 'puf_shroom' || previewId === 'toxic_berry') {
-      var cells = previewId === 'toxic_berry' ? 5.0 : 3.5;
+      var cells = previewId === 'toxic_berry' ? 5.5 : 3.5;
       var rw = Math.min(lawnEnd - gcx, S.cellW * cells);
       if (rw > 0) {
         ctx.fillStyle = 'rgba(185, 95, 255, 0.17)';
@@ -337,7 +337,7 @@ export const Scene = {
         ctx.setLineDash([]);
       }
     } else if (previewId === 'chomper' || previewId === 'iron_chomper') {
-      var mw = Math.min(lawnEnd - gcx, S.cellW * 1.28);
+      var mw = Math.min(lawnEnd - gcx, S.cellW * (previewId === 'iron_chomper' ? 1.38 : 1.28));
       if (mw > 0) {
         ctx.fillStyle = 'rgba(255, 95, 175, 0.19)';
         ctx.strokeStyle = 'rgba(255, 135, 200, 0.75)'; ctx.lineWidth = 2.2;
@@ -465,6 +465,25 @@ export const Scene = {
       if ((z.enraged || z.boostedByVieux || z.haste) && !z.dead) {
         ctx.fillStyle = 'rgba(255,45,25,0.22)';
         ctx.beginPath(); ctx.ellipse(z.x, baseY - sc * 28, S.cellW * 0.36, S.cellH * 0.38, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      if ((z.poisonTimer || 0) > 0 && !z.dead) {
+        var pt = Date.now() * 0.006;
+        ctx.save();
+        var pg = ctx.createRadialGradient(z.x, baseY - sc * 30, 4, z.x, baseY - sc * 30, S.cellW * 0.42);
+        pg.addColorStop(0, 'rgba(135, 255, 70, 0.30)');
+        pg.addColorStop(0.55, 'rgba(175, 65, 245, 0.22)');
+        pg.addColorStop(1, 'rgba(120, 20, 190, 0)');
+        ctx.fillStyle = pg;
+        ctx.beginPath(); ctx.ellipse(z.x, baseY - sc * 30, S.cellW * 0.42, S.cellH * 0.44, 0, 0, Math.PI * 2); ctx.fill();
+        for (var pb = 0; pb < 4; pb++) {
+          var progP = (pt + pb * 0.65) % 1;
+          var bxP = z.x + Math.sin(pt * 2.5 + pb * 1.9) * 14;
+          var byP = baseY - sc * 10 - progP * sc * 48;
+          ctx.fillStyle = pb % 2 === 0 ? ('rgba(150, 255, 85, ' + ((1 - progP) * 0.88).toFixed(2) + ')') : ('rgba(205, 110, 255, ' + ((1 - progP) * 0.85).toFixed(2) + ')');
+          ctx.beginPath(); ctx.arc(bxP, byP, 2.8 + (1 - progP) * 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
       }
 
       ctx.save();
@@ -634,60 +653,65 @@ export const Scene = {
     if (!S.biteFx || !S.biteFx.length) return;
     S.biteFx.forEach(function(b) {
       var p = 1 - (b.life / b.maxLife); // 0 -> 1
-      // 0..0.38 : mâchoires ouvertes qui se referment brutalement ; 0.38..1 : impact rouge qui s'estompe
-      var snap = p < 0.38 ? (p / 0.38) : 1;
+      var isRed = !!b.metal; // Chomper de base = TOUT BLANC ; Iron Chomper = TOUT ROUGE
+      var snap = p < 0.36 ? (p / 0.36) : 1;
       var easeSnap = snap * snap;
-      var gap = (1 - easeSnap) * (b.big ? 28 : 20);
-      var alpha = p > 0.52 ? Math.max(0, 1 - (p - 0.52) / 0.48) : 1;
-      var sc = (b.big ? 1.48 : 1.05) * (p >= 0.38 && p < 0.55 ? 1.12 : 1.0);
+      var gap = (1 - easeSnap) * (b.big ? 30 : 22);
+      var alpha = p > 0.54 ? Math.max(0, 1 - (p - 0.54) / 0.46) : 1;
+      var baseSc = isRed
+        ? (b.big ? 2.48 : 1.88)
+        : (b.big ? 1.98 : 1.42);
+      var sc = baseSc * (p >= 0.36 && p < 0.54 ? 1.12 : 1.0);
 
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.scale(sc, sc);
       ctx.globalAlpha = alpha;
 
-      // Flash circulaire rouge à l'instant exact de la fermeture (claquement des dents)
-      if (p >= 0.34 && p <= 0.72) {
-        var fp = (p - 0.34) / 0.38;
-        var rg = ctx.createRadialGradient(0, 0, 2, 0, 0, 36 * (0.5 + fp * 0.7));
-        rg.addColorStop(0, 'rgba(255, 45, 45, ' + (0.75 * (1 - fp)).toFixed(2) + ')');
-        rg.addColorStop(1, 'rgba(180, 0, 15, 0)');
+      // Flash d'impact à l'instant exact du claquement des dents
+      if (p >= 0.32 && p <= 0.72) {
+        var fp = (p - 0.32) / 0.40;
+        var rg = ctx.createRadialGradient(0, 0, 2, 0, 0, 40 * (0.5 + fp * 0.75));
+        if (isRed) {
+          rg.addColorStop(0, 'rgba(255, 38, 48, ' + (0.82 * (1 - fp)).toFixed(2) + ')');
+          rg.addColorStop(1, 'rgba(180, 0, 15, 0)');
+        } else {
+          rg.addColorStop(0, 'rgba(255, 255, 255, ' + (0.85 * (1 - fp)).toFixed(2) + ')');
+          rg.addColorStop(1, 'rgba(180, 225, 255, 0)');
+        }
         ctx.fillStyle = rg;
-        ctx.beginPath(); ctx.arc(0, 0, 36 * (0.5 + fp * 0.7), 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 40 * (0.5 + fp * 0.75), 0, Math.PI * 2); ctx.fill();
       }
 
       var drawJaw = function(dir) {
-        // dir = -1 (mâchoire supérieure), +1 (mâchoire inférieure)
         ctx.save();
         ctx.translate(0, dir * (gap + 3));
-        ctx.fillStyle = b.metal ? '#ff3a48' : '#e6192e';
-        ctx.strokeStyle = '#380208';
-        ctx.lineWidth = 2.4;
+        ctx.fillStyle = isRed ? '#ff2438' : '#f8fbff';
+        ctx.strokeStyle = isRed ? '#3a0208' : '#1e2836';
+        ctx.lineWidth = isRed ? 2.4 : 2.2;
         ctx.lineJoin = 'round';
-        // Arcade de la mâchoire (gencive stylisée FNAF)
         ctx.beginPath();
         ctx.moveTo(-26, dir * 13);
         ctx.quadraticCurveTo(0, dir * 24, 26, dir * 13);
         ctx.lineTo(24, dir * 4);
-        // 5 dents triangulaires acérées qui pointent vers le centre
-        ctx.lineTo(18, -dir * 8);
+        ctx.lineTo(18, -dir * 9);
         ctx.lineTo(12, dir * 3);
-        ctx.lineTo(6, -dir * 10);
+        ctx.lineTo(6, -dir * 11);
         ctx.lineTo(0, dir * 2);
-        ctx.lineTo(-6, -dir * 10);
+        ctx.lineTo(-6, -dir * 11);
         ctx.lineTo(-12, dir * 3);
-        ctx.lineTo(-18, -dir * 8);
+        ctx.lineTo(-18, -dir * 9);
         ctx.lineTo(-24, dir * 4);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Reflet lumineux blanc-rosé sur les crocs
-        ctx.fillStyle = 'rgba(255, 225, 225, 0.72)';
+        // Reflet brillant sur les crocs
+        ctx.fillStyle = isRed ? 'rgba(255, 220, 220, 0.75)' : 'rgba(200, 232, 255, 0.85)';
         [-18, -6, 6, 18].forEach(function(tx) {
           ctx.beginPath();
           ctx.moveTo(tx - 2, dir * 1);
-          ctx.lineTo(tx, -dir * 6.5);
+          ctx.lineTo(tx, -dir * 7.5);
           ctx.lineTo(tx + 2, dir * 1);
           ctx.closePath();
           ctx.fill();

@@ -45,8 +45,8 @@ export const UI = {
     if (!box) return;
     var tips = [
       { id: 'solar_lotus',  html: '<b>Solar Lotus :</b> Fusionne Sunflower + Eggplant pour produire du soleil et envoyer des ondes de soin autour de lui.' },
-      { id: 'toxic_berry',  html: '<b>Toxic Berry :</b> Fusionne Strawberry + Puff-Shroom pour une rafale de gaz toxique sur 5 cases.' },
-      { id: 'iron_chomper', html: '<b>Iron Chomper :</b> Pose un Seau sur un Chomper pour obtenir 350 HP, 80 dmg et une digestion en 10s.' },
+      { id: 'toxic_berry',  html: '<b>Toxic Berry :</b> Fusionne Strawberry + Puff-Shroom : 18 dmg perforants sur 5.5 cases + Poison qui draine 10 HP/s !' },
+      { id: 'iron_chomper', html: '<b>Iron Chomper :</b> Pose un Seau sur un Chomper : morsure rouge de ZONE sur tous les zombies devant lui (80 dmg) + digestion 10s !' },
       { id: 'sun_shooter',  html: '<b>Sun Shooter :</b> Craft un Repeater (45% de drop de Pea Fragment en pierre), puis pose-le sur un Sunflower !' },
       { id: 'rugby_nut',    html: '<b>Rugby Nut :</b> Pose un Casque Rugby sur un Wall-Nut (40%) : 1000 HPT + projection du casque sur toute la rangée !' }
     ];

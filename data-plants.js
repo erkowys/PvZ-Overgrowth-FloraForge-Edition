@@ -113,18 +113,18 @@ export const Plants = {
     },
     // 3 NOUVELLES FUSIONS v2.0
     iron_chomper: {
-      id: 'iron_chomper', name: 'Iron Chomper', role: 'Évolution v2.0',
-      cost: 200, hp: 350, dmg: 80, rate: '2.2s', cooldown: 10000,
+      id: 'iron_chomper', name: 'Iron Chomper', role: 'Évolution v2.5',
+      cost: 200, hp: 350, dmg: 80, rate: '2.2s (Zone)', cooldown: 10000,
       shootInterval: 2200, digestMs: 10000, transformed: true, isTank: true, topPx: 90,
-      ability: { name: 'Mâchoire d\'Acier', desc: '350 HP blindés, morsures à 80 dmg, avale les zombies et digère en seulement 10 secondes !' },
-      desc: 'Chomper blindé d\'acier (350 HP). Morsures dévastatrices (80 dmg) et digestion ultra-rapide (10s).'
+      ability: { name: 'Mâchoire d\'Acier (Zone)', desc: '350 HP blindés. Sa morsure rouge géante touche TOUS les zombies devant lui en même temps (80 dmg), puis avale 1 zombie (digestion 10s).' },
+      desc: 'Chomper blindé d\'acier (350 HP). Morsures de zone sur tous les zombies devant lui (80 dmg), avale 1 cible et digère en 10s.'
     },
     toxic_berry: {
-      id: 'toxic_berry', name: 'Toxic Berry', role: 'Fusion v2.0',
-      cost: 75, hp: 90, dmg: 12, rate: '0.78s', cooldown: 6000,
-      shootInterval: 780, rangeCells: 5, transformed: true, topPx: 66,
-      ability: { name: 'Rafale Toxique', desc: 'Envoie des nuages toxiques rapides (0.78s) sur 5 cases qui traversent tous les zombies et percent les armures.' },
-      desc: 'Hybride Fraise + Puff-Shroom : mitraille des nuages toxiques perforants sur 5 cases.'
+      id: 'toxic_berry', name: 'Toxic Berry', role: 'Fusion v2.5',
+      cost: 75, hp: 115, dmg: 18, rate: '0.75s + Poison', cooldown: 6000,
+      shootInterval: 750, rangeCells: 5.5, transformed: true, topPx: 66,
+      ability: { name: 'Gaz & Poison Toxique', desc: 'Rafale rapide (0.75s, 18 dmg) sur 5.5 cases qui traverse les ennemis et applique un Poison drainant 10 HP/s pendant 4s !' },
+      desc: 'Hybride Fraise + Puff-Shroom (115 HP) : nuages perforants (18 dmg) + poison qui draine 10 HP/s pendant 4s.'
     },
     solar_lotus: {
       id: 'solar_lotus', name: 'Solar Lotus', role: 'Fusion v2.0',
@@ -141,7 +141,7 @@ export const Plants = {
     { kind: 'upgrade', base: 'sunflower', withPlant: 'sunflower', result: 'double_sunflower', chance: 1.0,
       note: 'Double production solaire sur une case' },
     { kind: 'upgrade', base: 'strawberry', withPlant: 'puf_shroom', result: 'toxic_berry', chance: 1.0,
-      note: 'NOUVEAU v2.0 : Rafale de nuages toxiques perforants' },
+      note: '18 dmg perforants + Poison 10 HP/s (4s)' },
     { kind: 'upgrade', base: 'sunflower', withPlant: 'eggplant', result: 'solar_lotus', chance: 1.0,
       note: 'NOUVEAU v2.0 : Soleil + Soin de zone autour de lui' },
     { kind: 'evo', base: 'peashooter', withItem: 'bucket', result: 'metal_shooter', chance: 1.0,
@@ -149,7 +149,7 @@ export const Plants = {
     { kind: 'evo', base: 'wallnut', withItem: 'bucket', result: 'metal_nut', chance: 1.0,
       note: 'Seau lâché par le Zombie Seau' },
     { kind: 'evo', base: 'chomper', withItem: 'bucket', result: 'iron_chomper', chance: 1.0,
-      note: 'NOUVEAU v2.0 : 350 HP, 80 dmg, digestion 10s' },
+      note: '350 HP, morsure de zone 80 dmg, digestion 10s' },
     { kind: 'evo', base: 'wallnut', withItem: 'helmet', result: 'rugby_nut', chance: 0.40,
       note: 'Casque Rugby (40% de réussite)' },
     { kind: 'evo', base: 'sunflower', withItem: 'pea_fragment', result: 'sun_shooter', chance: 1.0,

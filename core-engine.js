@@ -382,20 +382,38 @@ export const Engine = {
             }
           } else {
             pl.shootTimer -= pDtMs;
-            var near = null, nd = S.cellW * 1.28;
+            var maxReach = S.cellW * (isIron ? 1.38 : 1.28);
+            var inRange = [], near = null, nd = maxReach;
             S.zombies.forEach(function(z) {
               if (z.dead || z.row !== r) return;
               var dx = z.x - self.cx(c);
-              if (dx > -S.cellW * 0.25 && dx < nd) { nd = dx; near = z; }
+              if (dx > -S.cellW * 0.25 && dx < maxReach) {
+                inRange.push(z);
+                if (dx < nd) { nd = dx; near = z; }
+              }
             });
             if (pl.shootTimer <= 0 && near) {
-              near.x += S.cellW * 0.16;
-              this.spawnBiteFx(near.x, this.cy(r) - 10, false, isIron);
-              this.damageZombie(near, cDef.dmg || 50);
-              pl.chomperGauge = Math.min(1, (pl.chomperGauge || 0) + (isIron ? 0.12 : 0.08));
+              if (isIron) {
+                // Iron Chomper : morsure rouge GÉANTE en zone sur TOUS les zombies devant lui !
+                this.spawnBiteFx(near.x, this.cy(r) - 12, false, true);
+                inRange.forEach(function(tz) {
+                  tz.x += S.cellW * 0.14;
+                  self.damageZombie(tz, cDef.dmg || 80);
+                  self.spawnBurst(tz.x, self.cy(r) - 8, '#ff4858', 5);
+                });
+                pl.chomperGauge = Math.min(1, (pl.chomperGauge || 0) + 0.12);
+              } else {
+                // Chomper de base : mono-cible (1 par 1), morsure blanche
+                near.x += S.cellW * 0.16;
+                this.spawnBiteFx(near.x, this.cy(r) - 10, false, false);
+                this.damageZombie(near, cDef.dmg || 50);
+                pl.chomperGauge = Math.min(1, (pl.chomperGauge || 0) + 0.08);
+              }
               pl.shootTimer = cDef.shootInterval || 2400; pl.biteAnim = 1; pl.recoil = 1;
-              if (pl.chomperGauge >= 1 && !near.dead) {
-                this._triggerChomperSwallow(pl, near, r, c);
+              // Avalement : toujours limité à 1 SEUL zombie (le plus proche vivant)
+              if (pl.chomperGauge >= 1) {
+                var swallowTarget = !near.dead ? near : inRange.find(function(tz) { return !tz.dead; });
+                if (swallowTarget) this._triggerChomperSwallow(pl, swallowTarget, r, c);
               }
             }
           }
@@ -507,18 +525,18 @@ export const Engine = {
         if (pl.type === 'toxic_berry') {
           var cxTB = this.cx(c);
           var lawnRightTB = S.gridOffX + S.COLS * S.cellW + 8;
-          var maxReachTB = Math.min(lawnRightTB, cxTB + S.cellW * 4.95);
+          var maxReachTB = Math.min(lawnRightTB, cxTB + S.cellW * 5.45);
           var hasTB = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > cxTB - 8 && z.x <= maxReachTB; });
           if (hasTB) {
             pl.shootTimer -= pDtMs;
             if (pl.shootTimer <= 0) {
-              pl.shootTimer = 780; pl.recoil = 0.7;
+              pl.shootTimer = 750; pl.recoil = 0.7;
               var tbSc = Scene.plantScale(S);
               var tbx = cxTB + tbSc * 26, tby = Scene.groundY(S, r) - tbSc * 44;
               S.projectiles.push({
-                x: tbx, y: tby, startX: tbx, maxDist: S.cellW * 5.0,
-                row: r, dmg: 12, speed: 290, isToxicGas: true, seed: Math.random() * 10,
-                life: 1600, maxLife: 1600, hitSet: []
+                x: tbx, y: tby, startX: tbx, maxDist: S.cellW * 5.5,
+                row: r, dmg: 18, speed: 300, isToxicGas: true, appliesPoison: true, seed: Math.random() * 10,
+                life: 1750, maxLife: 1750, hitSet: []
               });
               Audio.shootFast();
             }
@@ -617,6 +635,11 @@ export const Engine = {
           if (!z.dead && z.row === p.row && p.hitSet.indexOf(z) < 0 && Math.abs(z.x - p.x) < S.cellW * 0.28) {
             p.hitSet.push(z);
             this.damageZombie(z, p.dmg);
+            if (p.appliesPoison && !z.dead) {
+              z.poisonTimer = 4000;
+              if (!z.poisonTick || z.poisonTick <= 0) z.poisonTick = 500;
+              this.spawnBurst(p.x, p.y, '#9eff55', 4);
+            }
             this.spawnBurst(p.x, p.y, '#cc77ff', 5);
           }
         }
@@ -665,6 +688,17 @@ export const Engine = {
       if (z.hitFlash > 0) z.hitFlash = Math.max(0, z.hitFlash - dt);
       if (z.displayHp > z.hp) z.displayHp = Math.max(z.hp, z.displayHp - z.maxHp * 0.9 * dt);
       else z.displayHp = z.hp;
+
+      // Poison Toxique (Toxic Berry) : draine 10 HP/s pendant 4s
+      if ((z.poisonTimer || 0) > 0) {
+        z.poisonTimer = Math.max(0, z.poisonTimer - dtMs);
+        z.poisonTick = (z.poisonTick || 500) - dtMs;
+        if (z.poisonTick <= 0) {
+          z.poisonTick = 500;
+          this.damageZombie(z, 5, true);
+          if (z.dead) continue;
+        }
+      }
 
       // Aura circulaire centrée sur le Zombie Drapeau (2.2 cases)
       var zy = this.cy(z.row);
@@ -904,7 +938,7 @@ export const Engine = {
     UI.toast(cDef.name + ' avale ' + (Zombies.DATA[z.type] ? Zombies.DATA[z.type].name : 'un zombie') + ' !');
   },
 
-  damageZombie: function(z, dmg) {
+  damageZombie: function(z, dmg, isPoison) {
     var S = State, self = this;
     // Aura Brume de Lanterne : -30% dégâts dans un rayon de 2 cases d'un Lantern Zombie vivant
     var zyL = this.cy(z.row);
@@ -948,13 +982,13 @@ export const Engine = {
       z.hp -= dmg;
     }
 
-    if (S.modsActive.dmg_teller && dmg > 0) this.addFloat(z.x, this.cy(z.row) - 26, '-' + Math.ceil(dmg), '#ff3838');
+    if (S.modsActive.dmg_teller && dmg > 0) this.addFloat(z.x, this.cy(z.row) - 26, '-' + Math.ceil(dmg), isPoison ? '#9eff55' : '#ff3838');
     if (z.type === 'sonnambul' && !z.sonnambulAwake) {
       z.sonnambulAwake = true; z.originalSpeed = z.baseSpeed * 5;
       UI.toast('Sonnambul réveillé !');
     }
 
-    z.hitFlash = 0.09; Audio.hit();
+    if (!isPoison) { z.hitFlash = 0.09; Audio.hit(); }
     if (z.hp <= 0 && !z.dead) {
       z.dead = true; z.deathProgress = 0; S.matchStats.kills++; Audio.die();
       this.spawnBurst(z.x, this.cy(z.row), '#8cb070', 8);
@@ -1002,7 +1036,7 @@ export const Engine = {
       shootTimer: 2600, shootingPause: 0,
       healerAuraActive: false, healerAuraTimer: 2000, healerHealTimer: 4500,
       healerTotalHealed: 0, healerShieldDone: false, healerShieldHp: 0, healerShieldMaxHp: 0,
-      gargPhase: 1, gargSmashTimer: 2000, gargSmashAnim: 0, sonnambulAwake: false, phantomPhased: false, phantomIgnorePlant: null
+      gargPhase: 1, gargSmashTimer: 2000, gargSmashAnim: 0, sonnambulAwake: false, phantomPhased: false, phantomIgnorePlant: null, poisonTimer: 0, poisonTick: 500
     };
     S.zombies.push(z);
     return z;
