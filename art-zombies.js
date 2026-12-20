@@ -15,6 +15,7 @@ OG.ZombieArt = {
     };
     if (def.isGargantuar) { this._drawGargantuar(ct, frame, ratio, z); return; }
     if (def.isFat) { this._drawFat(ct, def, frame, ratio, z); return; }
+    if (def.isPhantom) { this._drawPhantom(ct, frame, ratio, z); return; }
     this._drawHumanoid(ct, def, frame, ratio, z);
   },
 
@@ -285,6 +286,62 @@ OG.ZombieArt = {
     ct.beginPath(); ct.moveTo(4, -20); ct.lineTo(-28, -10); ct.stroke();
     ct.strokeStyle = skin; ct.lineWidth = 7;
     ct.beginPath(); ct.moveTo(4, -20); ct.lineTo(-28, -10); ct.stroke();
+
+    ct.restore();
+    ct.restore();
+  },
+
+
+  // ── ZOMBIE FANTÔME (v2.0) : spectre cyan translucide flottant ──
+  _drawPhantom: function(ct, frame, ratio, z) {
+    var t = frame || 0, flash = (z.hitFlash || 0) > 0;
+    var hover = Math.sin(t * 0.45) * 6 - 10;
+    var phased = !!z.phantomPhased;
+
+    ct.save();
+    ct.scale(ratio || 1, ratio || 1);
+    ct.globalAlpha = phased ? 0.88 : 0.66;
+
+    // Halo spectral
+    var halo = ct.createRadialGradient(0, -34 + hover, 6, 0, -34 + hover, 34);
+    halo.addColorStop(0, 'rgba(110, 235, 255, 0.36)');
+    halo.addColorStop(1, 'rgba(50, 140, 220, 0)');
+    ct.fillStyle = halo; ct.beginPath(); ct.arc(0, -34 + hover, 34, 0, Math.PI * 2); ct.fill();
+
+    ct.save();
+    ct.translate(0, hover);
+
+    // Drapé fantomatique déchiré en bas
+    var g = ct.createLinearGradient(0, -56, 0, 2);
+    g.addColorStop(0, flash ? '#ffffff' : '#c8f6ff');
+    g.addColorStop(0.55, flash ? '#ffffff' : '#52b8e8');
+    g.addColorStop(1, 'rgba(30, 90, 160, 0.15)');
+    ct.fillStyle = g; ct.strokeStyle = '#183a54'; ct.lineWidth = 2;
+    ct.beginPath();
+    ct.moveTo(-14, -44);
+    ct.quadraticCurveTo(-16, -20, -18, 0);
+    ct.lineTo(-9, -6 + Math.sin(t * 0.8) * 3);
+    ct.lineTo(0, 2);
+    ct.lineTo(9, -6 - Math.sin(t * 0.8) * 3);
+    ct.lineTo(17, 0);
+    ct.quadraticCurveTo(15, -20, 14, -44);
+    ct.arc(0, -44, 14, 0, Math.PI, true);
+    ct.closePath(); ct.fill(); ct.stroke();
+
+    // Bras spectraux tendus vers la gauche
+    ct.strokeStyle = flash ? '#fff' : '#8ce4ff'; ct.lineWidth = 5; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(-6, -30); ct.lineTo(-27, -24 + Math.sin(t * 0.6) * 3); ct.stroke();
+    ct.beginPath(); ct.moveTo(2, -26); ct.lineTo(-24, -18 - Math.sin(t * 0.6) * 3); ct.stroke();
+
+    // Yeux lumineux cyan/blancs
+    [[-8, -45], [1, -45]].forEach(function(e) {
+      ct.fillStyle = '#0c1e34'; ct.beginPath(); ct.ellipse(e[0], e[1], 4.2, 5.2, 0, 0, Math.PI * 2); ct.fill();
+      ct.fillStyle = phased ? '#ffe066' : '#80ffff';
+      ct.beginPath(); ct.arc(e[0] - 0.8, e[1], 2.2, 0, Math.PI * 2); ct.fill();
+    });
+    // Bouche spectrale ouverte
+    ct.fillStyle = '#0c1e34';
+    ct.beginPath(); ct.ellipse(-4, -35, 5, 4, 0, 0, Math.PI * 2); ct.fill();
 
     ct.restore();
     ct.restore();

@@ -214,7 +214,7 @@ OG.Scene = {
         if (pl.type === 'rugby_nut' && (pl.helmetHpT || 0) > 0) {
           this._bar(ctx, cx, Math.max(S.gridOffY + 2, topY - 15), bw, pl.helmetHpT, pl.helmetHpT, pl.helmetMaxHpT, '#3282ff', 'HPT', S.showHPText);
           this._hpBar(ctx, cx, topY, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
-        } else if (pl.type === 'chomper') {
+        } else if (pl.type === 'chomper' || pl.type === 'iron_chomper') {
           this._hpBar(ctx, cx, topY - 4, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
           ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(cx - bw / 2, topY + 12, bw, 6);
           ctx.fillStyle = pl.digesting ? '#b975ff' : '#ff3838';

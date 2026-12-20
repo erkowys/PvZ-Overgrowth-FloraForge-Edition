@@ -45,6 +45,9 @@ OG.PlantArt = {
       case 'eggplant':         this._eggplant(ct, frame); break;
       case 'puf_shroom':       this._pufShroom(ct, frame); break;
       case 'sun_shroom':       this._sunShroom(ct, frame, fx.phase || 1); break;
+      case 'iron_chomper':     this._ironChomper(ct, frame, !!fx.digesting, fx.biteAnim || 0); break;
+      case 'toxic_berry':      this._toxicBerry(ct, frame); break;
+      case 'solar_lotus':      this._solarLotus(ct, frame); break;
       default:                 this._pea(ct, frame, '#92f440', '#40ac18', '#1d620a'); break;
     }
     ct.restore();
@@ -387,6 +390,91 @@ OG.PlantArt = {
     ct.beginPath(); ct.arc(-4, -9 + bob, 2.2, 0, Math.PI * 2); ct.arc(4, -9 + bob, 2.2, 0, Math.PI * 2); ct.fill();
   },
 
+
+  _ironChomper: function(ct, f, digesting, biteAnim) {
+    var bob = Math.sin((f || 0) * 0.09) * 2.2;
+    this._baseLeaves(ct, '#96a8ba', '#4e5f72');
+    this._stem(ct, -4, -46 + bob, '#5a6b7e');
+    var gx = -2, gy = -58 + bob, R = 26;
+    // Cornes d'acier
+    [[-12, -79 + bob, -0.25], [9, -80 + bob, 0.25]].forEach(function(h) {
+      ct.save(); ct.translate(h[0], h[1]); ct.rotate(h[2]);
+      ct.fillStyle = '#d4e2f0'; ct.strokeStyle = OG.PlantArt.INK; ct.lineWidth = 2;
+      ct.beginPath(); ct.moveTo(-5.5, 6); ct.lineTo(0, -12); ct.lineTo(5.5, 6); ct.closePath(); ct.fill(); ct.stroke();
+      ct.restore();
+    });
+    // Crâne blindé métallique
+    var g = ct.createRadialGradient(gx - 8, gy - 10, 3, gx, gy, R);
+    g.addColorStop(0, '#eef5fc'); g.addColorStop(0.5, '#8a9cb0'); g.addColorStop(1, '#344252');
+    ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
+    ct.beginPath(); ct.arc(gx, gy, R, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    // Visière / rivets
+    ct.fillStyle = '#fff';
+    [[-16, gy - 4], [12, gy - 4], [-14, gy + 10]].forEach(function(rv) {
+      ct.beginPath(); ct.arc(rv[0], rv[1], 2.2, 0, Math.PI * 2); ct.fill();
+    });
+    // Yeux rouges cybernétiques
+    var squint = biteAnim > 0.2 ? 0.65 : 1;
+    [[gx - 9, gy - 10], [gx + 8, gy - 10]].forEach(function(e) {
+      ct.fillStyle = '#ff4444'; ct.strokeStyle = OG.PlantArt.INK; ct.lineWidth = 1.9;
+      ct.beginPath(); ct.ellipse(e[0], e[1], 6.2, 6.2 * squint, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#fff099'; ct.beginPath(); ct.arc(e[0] + 1, e[1], 2.4, 0, Math.PI * 2); ct.fill();
+    });
+    // Mâchoire d'acier
+    var open = digesting ? 0.12 : Math.min(1, 0.38 + Math.sin((f || 0) * 0.14) * 0.12 + biteAnim * 0.65);
+    var my = gy + 8;
+    ct.fillStyle = '#141820'; ct.strokeStyle = '#b8c8d8'; ct.lineWidth = 2.8;
+    ct.beginPath(); ct.ellipse(gx + 5, my, 17, 4.5 + open * 10, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = '#e8f2fc';
+    for (var i = -2; i <= 2; i++) {
+      ct.beginPath();
+      ct.moveTo(gx + 5 + i * 5 - 2.4, my - 3);
+      ct.lineTo(gx + 5 + i * 5, my + 5 + open * 4);
+      ct.lineTo(gx + 5 + i * 5 + 2.4, my - 3);
+      ct.fill();
+    }
+    this.itemIcon(ct, 'bucket', gx - 2, gy - 26, 0.85);
+  },
+
+  _toxicBerry: function(ct, f) {
+    var bob = Math.sin((f || 0) * 0.12) * 2.5;
+    this._baseLeaves(ct, '#9a40e8', '#441278');
+    this._stem(ct, 0, -32 + bob, '#5a1e92');
+    this._shooterHead(ct, 0, -44 + bob, 16.5, '#ff88d4', '#b81878', '#4e0644', ((f || 0) % 210) < 6);
+    // Chapeau de champignon violet sur la tête de fraise
+    ct.fillStyle = '#a844f0'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.beginPath(); ct.arc(-2, -55 + bob, 16, Math.PI, 0); ct.closePath(); ct.fill(); ct.stroke();
+    ct.fillStyle = '#9eff66';
+    [[-6, -46], [0, -50], [-8, -37], [2, -35]].forEach(function(p) {
+      ct.beginPath(); ct.arc(p[0], p[1] + bob, 1.8, 0, Math.PI * 2); ct.fill();
+    });
+  },
+
+  _solarLotus: function(ct, f) {
+    var bob = Math.sin((f || 0) * 0.09) * 2.2;
+    this._baseLeaves(ct, '#3ce074', '#167838');
+    // Pétales de lotus dorés & violets
+    ct.save(); ct.translate(0, -38 + bob);
+    for (var i = 0; i < 10; i++) {
+      ct.save(); ct.rotate(i * Math.PI * 2 / 10 + (f || 0) * 0.012);
+      ct.fillStyle = i % 2 === 0 ? '#ffd83b' : '#c678ff';
+      ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+      ct.beginPath(); ct.ellipse(0, -18, 6.5, 13, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+    }
+    var cg = ct.createRadialGradient(-3, -3, 2, 0, 0, 15);
+    cg.addColorStop(0, '#fff6a8'); cg.addColorStop(0.55, '#a848e8'); cg.addColorStop(1, '#4a127a');
+    ct.fillStyle = cg; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.beginPath(); ct.arc(0, 0, 14, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    [[-5, -2], [5, -2]].forEach(function(e) {
+      ct.fillStyle = '#fff'; ct.beginPath(); ct.arc(e[0], e[1], 3.4, 0, Math.PI * 2); ct.fill();
+      ct.fillStyle = '#180a28'; ct.beginPath(); ct.arc(e[0], e[1], 1.6, 0, Math.PI * 2); ct.fill();
+    });
+    ct.strokeStyle = '#fff'; ct.lineWidth = 1.8;
+    ct.beginPath(); ct.arc(0, 2.5, 4.5, 0.15, Math.PI - 0.15); ct.stroke();
+    ct.restore();
+  },
+
   itemIcon: function(ct, type, cx, cy, sc) {
     ct.save(); ct.translate(cx, cy); ct.scale(sc || 1, sc || 1);
     ct.strokeStyle = this.INK; ct.lineWidth = 2;
@@ -432,14 +520,48 @@ OG.PlantArt = {
     if (!cv) return;
     var ct = cv.getContext('2d'), w = cv.width, h = cv.height;
     ct.clearRect(0, 0, w, h);
-    ct.save(); ct.translate(w / 2, h / 2); ct.rotate(-0.45);
-    ct.fillStyle = '#cf8c3c'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
-    ct.fillRect(-2.8, -14, 5.6, 24); ct.strokeRect(-2.8, -14, 5.6, 24);
-    ct.fillStyle = '#c8d4e0';
-    ct.beginPath(); ct.moveTo(-8, 7); ct.lineTo(8, 7); ct.lineTo(0, 19); ct.closePath(); ct.fill(); ct.stroke();
+    ct.save(); ct.translate(w / 2, h / 2); ct.rotate(-0.62);
+    ct.strokeStyle = this.INK; ct.lineWidth = 1.8; ct.lineJoin = 'round';
+
+    // Poignée en D en haut du manche
+    ct.strokeStyle = '#8b4e1e'; ct.lineWidth = 3.2;
+    ct.beginPath();
+    ct.moveTo(-5.5, -18); ct.lineTo(5.5, -18);
+    ct.arc(0, -18, 5.5, 0, Math.PI, false);
+    ct.closePath(); ct.stroke();
+    ct.strokeStyle = '#d48d44'; ct.lineWidth = 1.4;
+    ct.beginPath(); ct.moveTo(-4.5, -18); ct.lineTo(4.5, -18); ct.stroke();
+
+    // Manche en bois
+    var wg = ct.createLinearGradient(-2.8, 0, 2.8, 0);
+    wg.addColorStop(0, '#965620'); wg.addColorStop(0.5, '#d69044'); wg.addColorStop(1, '#7a4214');
+    ct.fillStyle = wg; ct.strokeStyle = this.INK; ct.lineWidth = 1.6;
+    ct.fillRect(-2.6, -12.5, 5.2, 16); ct.strokeRect(-2.6, -12.5, 5.2, 16);
+
+    // Douille métallique (jonction manche/lame)
+    ct.fillStyle = '#8b9aa8';
+    ct.fillRect(-3.6, 2.5, 7.2, 4.5); ct.strokeRect(-3.6, 2.5, 7.2, 4.5);
+
+    // Vraie lame de bêche/pelle arrondie en acier (fini le triangle !)
+    var bg = ct.createLinearGradient(-9, 6, 9, 19);
+    bg.addColorStop(0, '#eaf2fa'); bg.addColorStop(0.45, '#b4c4d4'); bg.addColorStop(1, '#5d6c7a');
+    ct.fillStyle = bg; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+    ct.beginPath();
+    ct.moveTo(-8.5, 6.5);
+    ct.lineTo(8.5, 6.5);
+    ct.lineTo(8.0, 12.5);
+    ct.quadraticCurveTo(7.5, 18.5, 0, 20.5);
+    ct.quadraticCurveTo(-7.5, 18.5, -8.0, 12.5);
+    ct.closePath();
+    ct.fill(); ct.stroke();
+
+    // Rebord supérieur de repose-pied + reflet métallique
+    ct.strokeStyle = '#ffffff'; ct.lineWidth = 1.5;
+    ct.beginPath(); ct.moveTo(-5.5, 9.5); ct.quadraticCurveTo(-5, 15, -1.5, 17); ct.stroke();
+
     if (active) {
       ct.strokeStyle = '#ffd449'; ct.lineWidth = 2.6;
-      ct.beginPath(); ct.arc(0, 0, 17, 0, Math.PI * 2); ct.stroke();
+      ct.beginPath(); ct.arc(0, 0, 20, 0, Math.PI * 2); ct.stroke();
     }
     ct.restore();
   }

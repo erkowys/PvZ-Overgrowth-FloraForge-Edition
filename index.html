@@ -3,54 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PvZ: Overgrowth — FloraForge Edition v1.3</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v2.0</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
 
-  <!-- ECRAN TITRE ASYMETRIQUE -->
+  <!-- ECRAN TITRE PC PLEIN ECRAN (v2.0) -->
   <section id="screen-menu" class="screen active">
     <canvas id="menuBgCanvas"></canvas>
-    <div class="menu-layout">
-      <aside class="menu-sidebar">
-        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v1.3</div>
-        <nav class="sidebar-nav">
-          <button class="nav-btn primary" onclick="OG.UI.openChapters()">
-            <span class="nav-kicker">CAMPAGNE</span>
-            <span class="nav-title">Aventure</span>
-          </button>
-          <button class="nav-btn violet" onclick="OG.Grimoire.open()">
-            <span class="nav-kicker">ENCYCLOP&Eacute;DIE</span>
-            <span class="nav-title">Grimoire &amp; Fusions</span>
-          </button>
-          <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
-            <span class="nav-kicker">NOUVEAUT&Eacute;S</span>
-            <span class="nav-title">Changelog v1.3</span>
-          </button>
-          <div class="sidebar-split">
-            <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
-            <button class="nav-btn slate compact" onclick="OG.UI.openSettings()">Param&egrave;tres</button>
-          </div>
-          <button class="nav-btn crimson compact" onclick="OG.ModsAdmin.openAdminCode()">Acc&egrave;s Admin</button>
-        </nav>
-        <div class="sidebar-hint">Raccourcis en jeu : <b>1-6</b> Plantes &bull; <b>X</b> Pelle &bull; <b>Espace</b> Pause &bull; <b>Clic droit</b> Annuler</div>
-      </aside>
-
-      <div class="menu-hero">
-        <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
+    <div class="pc-menu-shell">
+      <header class="pc-hero-banner">
+        <div class="hero-eyebrow">FLORAFORGE EDITION &bull; v2.0 &bull; PC EDITION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v1.3</span></div>
-        <div class="hero-progress-card">
-          <div class="hp-stats">
-            <div><small>PROGRESSION</small><strong id="menuStatLvl">Niveau 1</strong></div>
-            <div><small>PLANTES</small><strong id="menuStatPlants">2 / 9</strong></div>
-            <div><small>DIFFICULT&Eacute;</small><strong id="menuStatDiff">Normal</strong></div>
-          </div>
-          <button class="wood-btn primary small" onclick="OG.UI.quickContinue()">Continuer l'Aventure &rarr;</button>
-        </div>
+        <div class="hero-sub">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION <span class="ver-pill">v2.0</span></div>
+      </header>
+
+      <div class="pc-menu-grid">
+        <button class="pc-tile primary span2" onclick="OG.UI.openChapters()">
+          <span class="tile-kicker">CAMPAGNE &bull; 2 ACTES (15 NIVEAUX)</span>
+          <span class="tile-title">Aventure</span>
+          <span class="tile-sub">Les Plaines Ensoleill&eacute;es &amp; La For&ecirc;t Nocturne</span>
+        </button>
+
+        <button class="pc-tile emerald" onclick="OG.UI.openEndless()">
+          <span class="tile-kicker">NOUVEAU MODE v2.0</span>
+          <span class="tile-title">Survie Infinie</span>
+          <span class="tile-sub">Record : <b id="menuStatEndless">Vague 0</b></span>
+        </button>
+
+        <button class="pc-tile violet" onclick="OG.Grimoire.open()">
+          <span class="tile-kicker">ENCYCLOP&Eacute;DIE &amp; CAPACIT&Eacute;S</span>
+          <span class="tile-title">Grimoire FloraForge</span>
+          <span class="tile-sub">Plantes, 9 Fusions &amp; 12 Zombies</span>
+        </button>
+
+        <button class="pc-tile amber" onclick="OG.UI.openChangelog()">
+          <span class="tile-kicker">HISTORIQUE</span>
+          <span class="tile-title">Changelog v2.0</span>
+          <span class="tile-sub">Nouvelles fusions, maps 10x &amp; &eacute;quilibrage</span>
+        </button>
+
+        <button class="pc-tile teal" onclick="OG.ModsAdmin.openMods()">
+          <span class="tile-kicker">EXTENSIONS</span>
+          <span class="tile-title">Mods</span>
+          <span class="tile-sub">DMG Teller &amp; plus</span>
+        </button>
+
+        <button class="pc-tile slate" onclick="OG.UI.openSettings()">
+          <span class="tile-kicker">CONFIGURATION</span>
+          <span class="tile-title">Param&egrave;tres</span>
+          <span class="tile-sub">Difficult&eacute; : <b id="menuStatDiff">Normal</b></span>
+        </button>
+
+        <button class="pc-tile crimson" onclick="OG.ModsAdmin.openAdminCode()">
+          <span class="tile-kicker">OUTILS DEV</span>
+          <span class="tile-title">Admin Panel</span>
+          <span class="tile-sub">Mod Menu &amp; D&eacute;blocage</span>
+        </button>
       </div>
+
+      <footer class="pc-menu-footer">
+        <div class="footer-stat">Progression : <strong id="menuStatLvl">Niveau 1</strong></div>
+        <div class="footer-stat">Plantes : <strong id="menuStatPlants">2 / 9</strong></div>
+        <button class="wood-btn primary small" onclick="OG.UI.quickContinue()">Continuer &rarr;</button>
+      </footer>
     </div>
   </section>
 
@@ -67,9 +85,23 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v2.0</span>
+            <strong>&laquo; FloraForge Overhaul &amp; New Content &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Nouvelle identit&eacute; visuelle PC :</b> menu principal plein &eacute;cran &eacute;quilibr&eacute; (fini le vide &agrave; droite), HUD moderne en verre &eacute;meraude/obsidienne, Grimoire grand format et <b>vrai sprite de pelle</b> (poign&eacute;e en D + lame arrondie).</li>
+            <li><b>World Maps 10x plus belles :</b> Acte 1 (ciel azur, nuages, pics enneig&eacute;s, moulin anim&eacute;, rivi&egrave;re scintillante, bosquets) et Acte 2 (aurore bor&eacute;ale, lune &agrave; crat&egrave;res, pins sur 2 plans, &eacute;tang bioluminescent, champignons g&eacute;ants, lucioles).</li>
+            <li><b>3 nouvelles Fusions FloraForge :</b> <b>Iron Chomper</b> (Chomper + Seau : 350 HP, 80 dmg, digestion 10s), <b>Toxic Berry</b> (Fraise + Puf-Shroom : rafale toxique perforante) et <b>Solar Lotus</b> (Aubergine + Tournesol : soleil + soin de zone).</li>
+            <li><b>Acte 2 &eacute;tendu + Zombie Fant&ocirc;me :</b> niveaux <b>For&ecirc;t 3, 4 et 5</b> + nouveau <b>Zombie Fant&ocirc;me</b> qui traverse ta premi&egrave;re plante !</li>
+            <li><b>Mode Survie Infinie :</b> accessible d&egrave;s le menu avec vagues infinies et record sauvegard&eacute;.</li>
+            <li><b>R&eacute;&eacute;quilibrage :</b> Lancepois (1.9s), Fraise (0.65s), Sun-Shroom (+15 soleils en petit &rarr; +27 soleils en forme finale).</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v1.3</span>
             <strong>&laquo; PC Edition, Zombies Rework &amp; World Maps &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>Interface 100% PC-first :</b> menu principal agrandi, gros boutons lisibles, barres de vie plus &eacute;paisses avec chiffres HP bien visibles.</li>
@@ -388,6 +420,7 @@
         <button class="ghost-btn" onclick="OG.ModsAdmin.closeAdminPanel()">Fermer</button>
       </header>
       <div class="admin-actions">
+        <button class="wood-btn violet" onclick="OG.ModsAdmin.unlockEverything()">D&eacute;bloquer TOUT (Niveaux + Plantes + Mod Menu)</button>
         <button class="wood-btn primary small" onclick="OG.ModsAdmin.unlockAllPlants()">D&eacute;bloquer toutes les Plantes</button>
         <button class="wood-btn teal small" onclick="OG.ModsAdmin.unlockAllLevels()">D&eacute;bloquer Niveaux + Acte 2</button>
         <button class="wood-btn amber small" onclick="OG.ModsAdmin.enableModMenu()">Activer le Mod Menu en jeu</button>

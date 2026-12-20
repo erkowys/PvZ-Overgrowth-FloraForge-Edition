@@ -107,6 +107,17 @@ OG.ModsAdmin = {
     OG.State.modMenuEnabled = true; OG.Audio.fusion();
     OG.UI.toast('Mod Menu activé en jeu !'); this.closeAdminPanel();
   },
+  unlockEverything: function() {
+    OG.State.unlockedLevels = 20;
+    OG.State.unlockedPlants = OG.Plants.BASE_LIST.slice();
+    OG.State.modMenuEnabled = true;
+    OG.State.syncUnlocks();
+    OG.State.save();
+    OG.Audio.fusion();
+    OG.UI.openMenu();
+    OG.UI.toast('TOUT débloqué (Niveaux + Plantes + Mod Menu) !');
+    this.closeAdminPanel();
+  },
 
   showModMenu: function() {
     document.getElementById('modMenu').style.display = 'block';

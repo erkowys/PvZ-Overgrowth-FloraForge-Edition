@@ -10,6 +10,8 @@ OG.State = {
   },
 
   unlockedLevels: 1,
+  endlessBestWave: 0,
+  endlessMode: false,
   unlockedPlants: ['sunflower', 'peashooter'],
   difficulty: 'normal',
   showHPText: false,
@@ -58,6 +60,7 @@ OG.State = {
       if (!raw) return;
       var s = JSON.parse(raw);
       if (typeof s.unlockedLevels === 'number') this.unlockedLevels = Math.max(1, Math.min(20, s.unlockedLevels));
+      if (typeof s.endlessBestWave === 'number') this.endlessBestWave = Math.max(0, s.endlessBestWave);
       if (Array.isArray(s.unlockedPlants)) this.unlockedPlants = s.unlockedPlants;
       if (s.difficulty && this.DIFF[s.difficulty]) this.difficulty = s.difficulty;
       this.showHPText = !!s.showHPText;
@@ -72,6 +75,7 @@ OG.State = {
     try {
       localStorage.setItem(this.SAVE_KEY, JSON.stringify({
         unlockedLevels: this.unlockedLevels,
+        endlessBestWave: this.endlessBestWave,
         unlockedPlants: this.unlockedPlants,
         difficulty: this.difficulty,
         showHPText: this.showHPText,

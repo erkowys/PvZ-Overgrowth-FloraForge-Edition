@@ -143,11 +143,22 @@ OG.Engine = {
   },
 
   _buildQueue: function(w) {
-    var plan = OG.Levels.WAVES[OG.State.levelId], q = [];
-    if (plan && plan[w - 1]) {
-      plan[w - 1].forEach(function(e) { for (var i = 0; i < e.n; i++) q.push(e.type); });
+    var S = OG.State, q = [];
+    if (S.endlessMode) {
+      var pool = ['basic', 'cone_zombie', 'wave_zombie', 'bucket_zombie'];
+      if (w >= 2) pool.push('fat_zombie', 'phantom_zombie');
+      if (w >= 3) pool.push('sorcier_zombie', 'sonnambul');
+      if (w >= 4) pool.push('rugby_zombie', 'vieux_zombie', 'healer_zombie');
+      var total = 5 + w * 3;
+      for (var ei = 0; ei < total; ei++) q.push(pool[Math.floor(Math.random() * pool.length)]);
+      if (w % 5 === 0) q.push('gargantuar');
     } else {
-      for (var k = 0; k < 4 + w * 2; k++) q.push('basic');
+      var plan = OG.Levels.WAVES[S.levelId];
+      if (plan && plan[w - 1]) {
+        plan[w - 1].forEach(function(e) { for (var i = 0; i < e.n; i++) q.push(e.type); });
+      } else {
+        for (var k = 0; k < 4 + w * 2; k++) q.push('basic');
+      }
     }
     for (var i = q.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
@@ -239,7 +250,11 @@ OG.Engine = {
         }
       }
       if (S.spawnQueue.length === 0 && alive === 0) {
-        if (cfg.hasBoss && S.wave >= S.totalWaves && !S.bossSpawned) {
+        if (S.endlessMode) {
+          if (S.wave > S.endlessBestWave) { S.endlessBestWave = S.wave; S.save(); }
+          S.waveState = 'cooldown'; S.waveTimer = 3800;
+          OG.UI.toast('Survie : Vague ' + S.wave + ' terminée !');
+        } else if (cfg.hasBoss && S.wave >= S.totalWaves && !S.bossSpawned) {
           S.bossSpawned = true; S.waveState = 'boss'; S.gaugeProgress = 1;
           OG.Audio.boom(); OG.UI.toast('BOSS : GARGANTUAR EN APPROCHE !');
           var self = this;
@@ -309,14 +324,15 @@ OG.Engine = {
           continue;
         }
 
-        if (pl.type === 'chomper') {
+        if (pl.type === 'chomper' || pl.type === 'iron_chomper') {
+          var cDef = OG.Plants.DATA[pl.type];
           if (pl.biteAnim > 0) pl.biteAnim = Math.max(0, pl.biteAnim - dtMs / 350);
           if (pl.digesting) {
             pl.digestTimer -= dtMs;
-            if (pl.digestTimer <= 0) { pl.digesting = false; pl.hp = Math.min(pl.maxHp, Math.round(pl.maxHp * 0.7)); }
+            if (pl.digestTimer <= 0) { pl.digesting = false; pl.hp = Math.min(pl.maxHp, Math.round(pl.maxHp * 0.75)); }
           } else {
             pl.shootTimer -= dtMs;
-            var near = null, nd = S.cellW * 1.25;
+            var near = null, nd = S.cellW * 1.28;
             S.zombies.forEach(function(z) {
               if (z.dead || z.row !== r) return;
               var dx = z.x - self.cx(c);
@@ -324,14 +340,14 @@ OG.Engine = {
             });
             if (pl.shootTimer <= 0 && near) {
               near.x += S.cellW * 0.22;
-              this.damageZombie(near, 50);
-              pl.chomperGauge = Math.min(1, (pl.chomperGauge || 0) + 0.05);
-              pl.shootTimer = 2000; pl.biteAnim = 1; pl.recoil = 1;
+              this.damageZombie(near, cDef.dmg || 50);
+              pl.chomperGauge = Math.min(1, (pl.chomperGauge || 0) + (pl.type === 'iron_chomper' ? 0.08 : 0.05));
+              pl.shootTimer = cDef.shootInterval || 2000; pl.biteAnim = 1; pl.recoil = 1;
               if (pl.chomperGauge >= 1 && !near.dead) {
-                pl.chomperGauge = 0; pl.digesting = true; pl.digestTimer = 15000;
+                pl.chomperGauge = 0; pl.digesting = true; pl.digestTimer = cDef.digestMs || 15000;
                 near.dead = true; near.deathProgress = 0;
-                this.spawnBurst(near.x, this.cy(r), '#b975ff', 12);
-                OG.Audio.fusion(); OG.UI.toast('Chomper avale un zombie !');
+                this.spawnBurst(near.x, this.cy(r), pl.type === 'iron_chomper' ? '#aaccff' : '#b975ff', 14);
+                OG.Audio.fusion(); OG.UI.toast(cDef.name + ' avale un zombie !');
               }
             }
           }
@@ -437,19 +453,64 @@ OG.Engine = {
           }
         }
 
+        if (pl.type === 'toxic_berry') {
+          var cxTB = this.cx(c);
+          var hasTB = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > cxTB - 10 && z.x <= cxTB + S.cellW * 5.2; });
+          if (hasTB) {
+            pl.shootTimer -= dtMs;
+            if (pl.shootTimer <= 0) {
+              pl.shootTimer = 550; pl.recoil = 0.7;
+              var tbSc = OG.Scene.plantScale(S);
+              var tbx = cxTB + tbSc * 26, tby = OG.Scene.groundY(S, r) - tbSc * 44;
+              S.projectiles.push({
+                x: tbx, y: tby, startX: tbx, maxDist: S.cellW * 5.0,
+                row: r, dmg: 12, speed: 290, isToxicGas: true,
+                life: 1600, maxLife: 1600, hitSet: []
+              });
+              OG.Audio.shootFast();
+            }
+          }
+        }
+
+        if (pl.type === 'solar_lotus') {
+          pl.sunTimer -= dtMs;
+          if (pl.sunTimer <= 0) {
+            pl.sunTimer = 6700; pl.recoil = 0.5;
+            this._spawnSunNear(this.cx(c), this.cy(r), 25);
+            OG.Audio.sun();
+          }
+          pl.healTimer -= dtMs;
+          if (pl.healTimer <= 0) {
+            pl.healTimer = 2800;
+            var lx = this.cx(c), ly = this.cy(r), lRad = S.cellW * 1.85;
+            var healedAny = false;
+            for (var lr = 0; lr < S.ROWS; lr++) for (var lc = 0; lc < S.COLS; lc++) {
+              var lp = S.grid[lr][lc];
+              if (!lp || lp.hp >= lp.maxHp) continue;
+              if (Math.hypot(this.cx(lc) - lx, this.cy(lr) - ly) <= lRad) {
+                lp.hp = Math.min(lp.maxHp, lp.hp + 18);
+                lp.healFlash = 1.0;
+                this.spawnHealPlus(this.cx(lc), this.cy(lr), '#55ff99', 4);
+                healedAny = true;
+              }
+            }
+            if (healedAny) this.spawnShockwave(lx, ly, lRad, '#44ff88', 0.42);
+          }
+        }
+
         if (pl.type === 'sun_shroom') {
           if (pl.sunShroomPhase === 1) {
             pl.growTimer -= dtMs;
             if (pl.growTimer <= 0) {
               pl.sunShroomPhase = 2; pl.maxHp = 100; pl.hp = Math.min(100, pl.hp + 60); pl.pop = 1;
-              OG.UI.toast('Sun-Shroom grandit (Phase 2) !');
+              OG.UI.toast('Sun-Shroom grandit (+27 soleils) !');
             }
           }
           pl.sunTimer -= dtMs;
           if (pl.sunTimer <= 0) {
-            pl.sunTimer = 6700; pl.recoil = 0.5;
-            this._spawnSunNear(this.cx(c), this.cy(r));
-            if (pl.sunShroomPhase === 2) this._spawnSunNear(this.cx(c) + 14, this.cy(r));
+            pl.sunTimer = pl.sunShroomPhase === 2 ? 6700 : 7200;
+            pl.recoil = 0.5;
+            this._spawnSunNear(this.cx(c), this.cy(r), pl.sunShroomPhase === 2 ? 27 : 15);
             OG.Audio.sun();
           }
         }
@@ -689,6 +750,19 @@ OG.Engine = {
       z.eating = false;
 
       if (plAt && z.type !== 'sorcier_zombie' && z.type !== 'healer_zombie') {
+        if (z.type === 'phantom_zombie' && !z.phantomPhased) {
+          if (!z.phantomIgnorePlant) z.phantomIgnorePlant = plAt;
+          if (plAt === z.phantomIgnorePlant) {
+            // Traverse la première plante sans s'arrêter !
+            plAt = null;
+          } else {
+            z.phantomPhased = true;
+          }
+        } else if (z.type === 'phantom_zombie' && z.phantomIgnorePlant && plAt !== z.phantomIgnorePlant) {
+          z.phantomPhased = true;
+        }
+      }
+      if (plAt && z.type !== 'sorcier_zombie' && z.type !== 'healer_zombie') {
         if (z.type === 'rugby_zombie' && z.charging) {
           var isTank = !!OG.Plants.DATA[plAt.type].isTank;
           plAt.hp -= isTank ? 100 : (plAt.maxHp + 10);
@@ -730,7 +804,7 @@ OG.Engine = {
     } else {
       pl.hp -= z.eatDmg;
       if (S.modsActive.dmg_teller) this.addFloat(this.cx(c), this.cy(r) - 20, '-' + Math.ceil(z.eatDmg), '#ff44ff');
-      if (pl.type === 'chomper' && !pl.digesting) {
+      if ((pl.type === 'chomper' || pl.type === 'iron_chomper') && !pl.digesting) {
         pl.chomperGauge = Math.min(1, (pl.chomperGauge || 0) + 0.2);
         pl.biteAnim = 0.6;
         if (pl.chomperGauge >= 1) {
@@ -817,7 +891,7 @@ OG.Engine = {
       shootTimer: 2600, shootingPause: 0,
       healerAuraActive: false, healerAuraTimer: 2000, healerHealTimer: 4500,
       healerTotalHealed: 0, healerShieldDone: false, healerShieldHp: 0, healerShieldMaxHp: 0,
-      gargPhase: 1, gargSmashTimer: 2000, gargSmashAnim: 0, sonnambulAwake: false
+      gargPhase: 1, gargSmashTimer: 2000, gargSmashAnim: 0, sonnambulAwake: false, phantomPhased: false, phantomIgnorePlant: null
     };
     S.zombies.push(z);
     return z;
@@ -827,9 +901,9 @@ OG.Engine = {
     OG.State.itemDrops.push({ type: type, x: x, y: y, timer: 20000, anim: 0, collected: false });
   },
 
-  _spawnSunNear: function(x, y) {
+  _spawnSunNear: function(x, y, amt) {
     var ox = (Math.random() - 0.5) * 38, oy = -18 - Math.random() * 14;
-    OG.State.sunDrops.push({ x: x + ox, y: y + oy, targetY: y + oy + 14, amount: 25, fromSky: false, timer: 16000, anim: 0, collected: false });
+    OG.State.sunDrops.push({ x: x + ox, y: y + oy, targetY: y + oy + 14, amount: amt || 25, fromSky: false, timer: 16000, anim: 0, collected: false });
   },
 
   _explodeCherry: function(r, c) {
@@ -1061,9 +1135,11 @@ OG.Engine = {
     S.gameOver = true; this.stop(); OG.Audio.gameOver();
     var cfg = OG.Levels.get(S.levelId);
     var ov = document.getElementById('battleOverlay');
-    document.getElementById('resKicker').textContent = cfg.name.toUpperCase();
-    var t = document.getElementById('resTitle'); t.textContent = 'DÉFAITE'; t.style.color = '#ff4c4c';
-    document.getElementById('resSub').textContent = 'Les zombies ont franchi le porche…';
+    document.getElementById('resKicker').textContent = S.endlessMode ? 'SURVIE INFINIE' : cfg.name.toUpperCase();
+    var t = document.getElementById('resTitle'); t.textContent = S.endlessMode ? ('VAGUE ' + S.wave) : 'DÉFAITE'; t.style.color = S.endlessMode ? '#ffd449' : '#ff4c4c';
+    document.getElementById('resSub').textContent = S.endlessMode
+      ? ('Record Survie : Vague ' + Math.max(S.endlessBestWave, S.wave - 1))
+      : 'Les zombies ont franchi le porche…';
     document.getElementById('resBtnPrimary').textContent = 'Réessayer';
     document.getElementById('resBtnPrimary').onclick = function() { ov.style.display = 'none'; OG.ModsAdmin.hideModMenu(); OG.UI.openPick(); };
     document.getElementById('resBtnSecondary').textContent = 'Carte';

@@ -5,7 +5,7 @@ OG.Zombies = {
   LIST: [
     'basic', 'wave_zombie', 'cone_zombie', 'fat_zombie', 'bucket_zombie',
     'rugby_zombie', 'sorcier_zombie', 'vieux_zombie', 'healer_zombie',
-    'sonnambul', 'gargantuar'
+    'sonnambul', 'phantom_zombie', 'gargantuar'
   ],
 
   DATA: {
@@ -78,6 +78,13 @@ OG.Zombies = {
       shirt: '#6d6e92', hair: '#2a1b10', isSonnambul: true,
       ability: { name: 'Réveil en Rage', desc: 'Au premier dégât reçu : yeux jaunes furieux et vitesse x5. Ne se rendort jamais.' },
       desc: 'Somnambule très lent. Au premier dégât reçu, se réveille furieux et fonce à vitesse x5 !'
+    },
+    phantom_zombie: {
+      id: 'phantom_zombie', name: 'Zombie Fantôme', role: 'Spectre v2.0',
+      hp: 260, speed: 24, dmg: 18, speedTxt: 'Flottante', topPx: 74,
+      shirt: '#3e6288', hair: '#a0e8ff', isPhantom: true,
+      ability: { name: 'Phase Spectrale', desc: 'Traverse la toute première plante qu'il rencontre sans s'arrêter, puis combat normalement.' },
+      desc: 'Spectre nocturne translucide. Traverse ta première ligne de défense comme un fantôme !'
     },
     gargantuar: {
       id: 'gargantuar', name: 'Gargantuar', role: 'Boss',
