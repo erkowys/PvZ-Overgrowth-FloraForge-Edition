@@ -299,6 +299,7 @@ OG.Engine = {
         pl.frame += dtMs * 0.05;
         if (pl.recoil > 0) pl.recoil = Math.max(0, pl.recoil - dtMs / 180);
         if (pl.pop > 0) pl.pop = Math.max(0, pl.pop - dtMs / 240);
+        if (pl.healFlash > 0) pl.healFlash = Math.max(0, pl.healFlash - dtMs / 450);
         if (pl.displayHp > pl.hp) pl.displayHp = Math.max(pl.hp, pl.displayHp - pl.maxHp * 0.9 * dt);
         else pl.displayHp = pl.hp;
 
@@ -348,12 +349,15 @@ OG.Engine = {
               if (a.hp / a.maxHp < br) { br = a.hp / a.maxHp; best = { r: hr, c: hc, pl: a }; }
             }
             if (best) {
-              var sx = this.cx(c), sy = this.cy(r), tx = this.cx(best.c), ty = this.cy(best.r);
-              best.pl.hp = Math.min(best.pl.maxHp, best.pl.hp + 25);
-              pl.recoil = 0.8;
-              var d = Math.hypot(tx - sx, ty - sy) || 1, sp = Math.max(330, d * 1.8);
-              S.projectiles.push({ x: sx, y: sy, targetX: tx, targetY: ty, isHeal: true, vx: (tx - sx) / d * sp, vy: (ty - sy) / d * sp, life: d / sp + 0.15 });
-              this.spawnBurst(tx, ty, '#44ff88', 6);
+              var sx = this.cx(c), sy = this.cy(r);
+              var tx = this.cx(best.c), ty = this.cy(best.r);
+              pl.recoil = 0.85;
+              var d = Math.hypot(tx - sx, ty - sy) || 1, sp = 310;
+              S.projectiles.push({
+                x: sx, y: sy, targetX: tx, targetY: ty,
+                targetR: best.r, targetC: best.c, targetPlant: best.pl, healAmt: 25,
+                isHeal: true, vx: (tx - sx) / d * sp, vy: (ty - sy) / d * sp, life: d / sp + 0.6
+              });
             }
           }
           continue;
@@ -383,8 +387,8 @@ OG.Engine = {
             var hasZ = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > self.cx(c) - 10; });
             if (hasZ) {
               var pDef = OG.Plants.DATA[pl.type];
-              var sc = Math.min(S.cellH / 84, S.cellW / 70);
-              var px = this.cx(c) + sc * 28, py = this.cy(r) + S.cellH * 0.12 - sc * 44;
+              var sc = OG.Scene.plantScale(S);
+              var px = this.cx(c) + sc * 28, py = OG.Scene.groundY(S, r) - sc * 44;
               pl.recoil = 1;
               if (pl.type === 'repeater') {
                 S.projectiles.push({ x: px, y: py - 6, row: r, dmg: 20, speed: 310, type: 'peashooter' });
@@ -457,16 +461,31 @@ OG.Engine = {
       var p = S.projectiles[i]; if (p.gone) continue;
       if (p.isHeal) {
         p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
-        if (p.life <= 0 || Math.hypot(p.x - p.targetX, p.y - p.targetY) < 14) p.gone = true;
+        var hitTarget = Math.hypot(p.x - p.targetX, p.y - p.targetY) < 18;
+        if (hitTarget) {
+          var livePl = S.grid[p.targetR] && S.grid[p.targetR][p.targetC];
+          if (livePl && livePl === p.targetPlant) {
+            livePl.hp = Math.min(livePl.maxHp, livePl.hp + (p.healAmt || 25));
+            livePl.healFlash = 1.0;
+            this.spawnHealPlus(p.targetX, p.targetY, '#44ff88', 6);
+            if (S.modsActive.dmg_teller) this.addFloat(p.targetX, p.targetY - 22, '+' + (p.healAmt || 25), '#44ff88');
+          }
+          p.gone = true;
+        } else if (p.life <= 0) {
+          p.gone = true;
+        }
         continue;
       }
       if (p.isHealZ) {
         var tx = p.healTarget && !p.healTarget.dead ? p.healTarget.x : p.targetX;
         var ty = p.healTarget && !p.healTarget.dead ? this.cy(p.healTarget.row) : p.targetY;
         var d = Math.hypot(tx - p.x, ty - p.y) || 1;
-        p.x += (tx - p.x) / d * 220 * dt; p.y += (ty - p.y) / d * 220 * dt; p.life -= dt;
-        if (d < 15 || p.life <= 0) {
-          if (d < 15 && p.healTarget && !p.healTarget.dead) p.healTarget.hp = Math.min(p.healTarget.maxHp, p.healTarget.hp + p.healAmt);
+        p.x += (tx - p.x) / d * 210 * dt; p.y += (ty - p.y) / d * 210 * dt; p.life -= dt;
+        if (d < 18 || p.life <= 0) {
+          if (d < 18 && p.healTarget && !p.healTarget.dead) {
+            p.healTarget.hp = Math.min(p.healTarget.maxHp, p.healTarget.hp + p.healAmt);
+            this.spawnHealPlus(tx, ty, '#ff5588', 5);
+          }
           p.gone = true;
         }
         continue;
@@ -565,32 +584,42 @@ OG.Engine = {
 
       if (z.type === 'healer_zombie') {
         var hpct = z.hp / z.maxHp;
-        if (hpct < 0.5) z.healerAuraActive = true;
+        if (hpct < 0.5 && !z.healerAuraActive) {
+          z.healerAuraActive = true;
+          OG.UI.toast('Healer : Aura de régénération activée !');
+        }
         if (z.healerAuraActive) {
           z.healerAuraTimer -= dtMs;
           if (z.healerAuraTimer <= 0) {
             z.healerAuraTimer = 2000;
             S.zombies.forEach(function(hz) {
-              if (!hz.dead && Math.hypot(hz.x - z.x, self.cy(hz.row) - zy) < S.cellW * 2.4) hz.hp = Math.min(hz.maxHp, hz.hp + 10);
+              if (!hz.dead && Math.hypot(hz.x - z.x, self.cy(hz.row) - zy) < S.cellW * 2.5) {
+                if (hz.hp < hz.maxHp) {
+                  hz.hp = Math.min(hz.maxHp, hz.hp + 10);
+                  z.healerTotalHealed += 10;
+                  self.spawnHealPlus(hz.x, self.cy(hz.row), '#44ff88', 2);
+                }
+              }
             });
           }
         }
         if (hpct < 0.45 && !z.healerShieldDone) {
           z.healerShieldDone = true;
-          var sv = Math.max(60, Math.round(z.healerTotalHealed));
+          var sv = Math.max(50, Math.round(z.healerTotalHealed));
           z.healerShieldHp = sv; z.healerShieldMaxHp = sv;
+          OG.UI.toast('Healer : Bouclier BLC (' + sv + ') !');
         }
         var hc = this._rightmostCol(z.row);
-        z.stopX = hc >= 0 ? this.cx(hc) + S.cellW * 2.1 : -S.cellW;
+        z.stopX = hc >= 0 ? this.cx(hc) + S.cellW * 2.2 : -S.cellW;
         z.shootTimer -= dtMs;
         if (z.shootTimer <= 0 && hc >= 0) {
-          z.shootTimer = 3200; z.shootingPause = 520;
-          S.projectiles.push({ x: z.x - 18, y: zy, row: z.row, dmg: 20, speed: -195, isMagic: true, col: '#44ff88' });
+          z.shootTimer = 3000 + Math.random() * 600; z.shootingPause = 600;
+          S.projectiles.push({ x: z.x - 20, y: zy, row: z.row, dmg: 20, speed: -185, isMagic: true, col: '#44ff88' });
         }
         if (z.shootingPause > 0) z.shootingPause -= dtMs;
         z.healerHealTimer -= dtMs;
         if (z.healerHealTimer <= 0) {
-          z.healerHealTimer = 4600;
+          z.healerHealTimer = 5000 + Math.random() * 500;
           var w = null, wr = 1;
           S.zombies.forEach(function(hz) { if (!hz.dead && hz !== z && hz.hp / hz.maxHp < wr) { wr = hz.hp / hz.maxHp; w = hz; } });
           if (w) {
@@ -805,7 +834,7 @@ OG.Engine = {
     return {
       type: type, hp: d.hp, displayHp: d.hp, maxHp: d.hp,
       helmetHpT: d.helmetHpT || 0, helmetMaxHpT: d.helmetHpT || 0, helmetLaunched: false,
-      frame: 0, recoil: 0, pop: 1,
+      frame: 0, recoil: 0, pop: 1, healFlash: 0,
       shootTimer: d.shootInterval ? Math.min(700, d.shootInterval) : 1500,
       sunTimer: d.sunInterval || 6700, growTimer: d.growMs || 30000, sunShroomPhase: 1,
       fuseTimer: d.fuseMs || 3000, healTimer: d.healInterval || 2200,
@@ -935,6 +964,16 @@ OG.Engine = {
 
   _clearSelectUI: function() {
     document.querySelectorAll('.hud-card').forEach(function(c) { c.classList.remove('selected'); });
+  },
+
+  spawnHealPlus: function(x, y, col, n) {
+    for (var i = 0; i < (n || 5); i++) {
+      OG.State.particles.push({
+        x: x + (Math.random() - 0.5) * 34, y: y + (Math.random() - 0.5) * 20,
+        vx: (Math.random() - 0.5) * 16, vy: -38 - Math.random() * 28,
+        col: col || '#44ff88', life: 0.75 + Math.random() * 0.3, r: 5 + Math.random() * 2, shape: 'plus'
+      });
+    }
   },
 
   spawnBurst: function(x, y, col, n) {

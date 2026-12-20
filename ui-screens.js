@@ -13,7 +13,22 @@ OG.UI = {
     if (id !== 'screen-worldmap') OG.WorldMap.stop();
   },
 
-  openMenu: function() { this.showScreen('screen-menu'); },
+  openMenu: function() {
+    this.showScreen('screen-menu');
+    var S = OG.State;
+    var elL = document.getElementById('menuStatLvl');
+    var elP = document.getElementById('menuStatPlants');
+    var elD = document.getElementById('menuStatDiff');
+    if (elL) elL.textContent = 'Niveau ' + Math.min(12, S.unlockedLevels);
+    if (elP) elP.textContent = S.unlockedPlants.length + ' / ' + OG.Plants.BASE_LIST.length;
+    if (elD) elD.textContent = S.difficulty === 'easy' ? 'Facile' : S.difficulty === 'hardcore' ? 'HardCore' : 'Normal';
+  },
+  quickContinue: function() {
+    OG.Audio.click();
+    OG.State.levelId = Math.min(12, OG.State.unlockedLevels);
+    OG.State.syncUnlocks();
+    this.openPick();
+  },
   openChangelog: function() { OG.Audio.click(); this.showScreen('screen-changelog'); },
 
   openChapters: function() {

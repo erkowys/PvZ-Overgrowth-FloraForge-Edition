@@ -5,6 +5,10 @@ OG.Scene = {
   ctx: null,
   setContext: function(ctx) { this.ctx = ctx; },
 
+  plantScale: function(S) { return Math.min(S.cellH / 106, S.cellW / 84); },
+  zombieScale: function(S) { return Math.min(S.cellH / 98, S.cellW / 78); },
+  groundY: function(S, r) { return OG.Engine.cy(r) + S.cellH * 0.34; },
+
   draw: function() {
     var ctx = this.ctx, S = OG.State;
     if (!ctx) return;
@@ -13,7 +17,6 @@ OG.Scene = {
     var cfg = OG.Levels.get(S.levelId);
     var isNight = !!cfg.isNight;
 
-    // Screen Shake
     ctx.save();
     if (S.shakeTime > 0) {
       var amp = S.shakeAmp * (S.shakeTime / 0.35);
@@ -33,7 +36,6 @@ OG.Scene = {
     this._drawFloatTexts(ctx, S);
     ctx.restore();
 
-    // Soleils magnétiques en vol (au-dessus du shake, vers le HUD)
     S.flyingSuns.forEach(function(fs) {
       OG.PlantArt.sunOrb(ctx, fs.x, fs.y, Math.max(12, S.cellH * 0.16));
     });
@@ -52,7 +54,6 @@ OG.Scene = {
     ctx.fillStyle = isNight ? '#0a120c' : '#2f5a1e';
     ctx.fillRect(0, 0, S.W, S.H);
 
-    // Porche en pierre
     var px = S.gridOffX - S.PORCH_W;
     ctx.fillStyle = isNight ? '#242a32' : '#6c6860';
     ctx.fillRect(px, S.gridOffY, S.PORCH_W, S.cellH * S.ROWS);
@@ -61,12 +62,10 @@ OG.Scene = {
       ctx.strokeRect(px + 4, S.gridOffY + pr * S.cellH + 4, S.PORCH_W - 8, S.cellH - 8);
     }
 
-    // Route zombie à droite
     var rx = S.gridOffX + S.COLS * S.cellW;
     ctx.fillStyle = isNight ? '#1c1a16' : '#826b4e';
     ctx.fillRect(rx, S.gridOffY, S.W - rx, S.cellH * S.ROWS);
 
-    // Dalles de gazon
     for (var r = 0; r < S.ROWS; r++) {
       for (var c = 0; c < S.COLS; c++) {
         var x = S.gridOffX + c * S.cellW, y = S.gridOffY + r * S.cellH;
@@ -75,13 +74,12 @@ OG.Scene = {
         ctx.fillRect(x, y, S.cellW, S.cellH);
         ctx.strokeStyle = isNight ? 'rgba(90,180,100,0.12)' : 'rgba(220,255,150,0.22)';
         ctx.lineWidth = 1.5;
-        var gx = x + S.cellW * 0.25, gy = y + S.cellH * 0.78;
+        var gx = x + S.cellW * 0.25, gy = y + S.cellH * 0.80;
         ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 3, gy - 6); ctx.moveTo(gx, gy); ctx.lineTo(gx + 3, gy - 5); ctx.stroke();
       }
     }
   },
 
-  // Rework Zombie Drapeau : aura circulaire compacte (2.2 cases) + onde pulsée
   _drawAuras: function(ctx, S) {
     var now = Date.now() * 0.001;
     S.zombies.forEach(function(z) {
@@ -96,24 +94,26 @@ OG.Scene = {
         g.addColorStop(1, 'rgba(255, 160, 0, 0)');
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(z.x, zy, rad, 0, Math.PI * 2); ctx.fill();
-
-        // Anneau extérieur net
-        ctx.strokeStyle = 'rgba(255, 210, 55, 0.65)';
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(255, 210, 55, 0.68)'; ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.arc(z.x, zy, rad, 0, Math.PI * 2); ctx.stroke();
-
-        // Onde pulsée depuis ses pieds
         var p = (now * 0.85) % 1;
         ctx.strokeStyle = 'rgba(255, 235, 110, ' + ((1 - p) * 0.65).toFixed(2) + ')';
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.arc(z.x, zy, rad * p, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
       if (z.type === 'healer_zombie' && z.healerAuraActive) {
+        var hr = S.cellW * 2.5;
         ctx.save();
-        var hr = S.cellW * 2.4;
-        ctx.fillStyle = 'rgba(50,255,130,0.11)'; ctx.strokeStyle = 'rgba(50,240,110,0.58)'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(z.x, zy, hr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        var hp = 0.5 + 0.5 * Math.sin(now * 4);
+        var hg = ctx.createRadialGradient(z.x, zy, hr * 0.1, z.x, zy, hr);
+        hg.addColorStop(0, 'rgba(60, 255, 130, 0.20)');
+        hg.addColorStop(1, 'rgba(30, 200, 80, 0.03)');
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.arc(z.x, zy, hr, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(40, 240, 110, ' + (0.45 + hp * 0.35).toFixed(2) + ')';
+        ctx.lineWidth = 2.4 + hp;
+        ctx.beginPath(); ctx.arc(z.x, zy, hr, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
     });
@@ -144,7 +144,6 @@ OG.Scene = {
     }
   },
 
-  // Fantôme de placement & aperçu de la plante résultante en cas de fusion
   _drawGhostPreview: function(ctx, S) {
     var r = S.hoverCell.r, c = S.hoverCell.c;
     if (r < 0 || c < 0) return;
@@ -170,31 +169,31 @@ OG.Scene = {
     }
     if (!previewId) return;
 
-    var sc = Math.min(S.cellH / 84, S.cellW / 70);
+    var sc = this.plantScale(S);
     ctx.save();
     ctx.fillStyle = 'rgba(255, 255, 190, 0.16)';
     ctx.fillRect(x, y, S.cellW, S.cellH);
     ctx.globalAlpha = 0.55;
-    OG.PlantArt.draw(ctx, previewId, OG.Engine.cx(c), OG.Engine.cy(r) + S.cellH * 0.12, sc, 0, {});
+    OG.PlantArt.draw(ctx, previewId, OG.Engine.cx(c), this.groundY(S, r), sc, 0, {});
     ctx.restore();
   },
 
   _drawPlants: function(ctx, S, isNight) {
-    var sc = Math.min(S.cellH / 84, S.cellW / 70);
+    var sc = this.plantScale(S);
     for (var r = 0; r < S.ROWS; r++) {
       for (var c = 0; c < S.COLS; c++) {
         var pl = S.grid[r][c]; if (!pl) continue;
-        var cx = OG.Engine.cx(c), cy = OG.Engine.cy(r) + S.cellH * 0.12;
+        var cx = OG.Engine.cx(c), baseY = this.groundY(S, r);
         var def = OG.Plants.DATA[pl.type];
 
         if (isNight && (pl.type === 'puf_shroom' || pl.type === 'sun_shroom')) {
-          var g = ctx.createRadialGradient(cx, cy - 12, 4, cx, cy - 12, S.cellW * 0.75);
+          var g = ctx.createRadialGradient(cx, baseY - sc * 20, 4, cx, baseY - sc * 20, S.cellW * 0.72);
           g.addColorStop(0, pl.type === 'sun_shroom' ? 'rgba(255,215,70,0.24)' : 'rgba(195,105,255,0.24)');
           g.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy - 12, S.cellW * 0.75, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, baseY - sc * 20, S.cellW * 0.72, 0, Math.PI * 2); ctx.fill();
         }
 
-        OG.PlantArt.draw(ctx, pl.type, cx, cy, sc, pl.frame, {
+        OG.PlantArt.draw(ctx, pl.type, cx, baseY, sc, pl.frame, {
           hpRatio: pl.hp / pl.maxHp,
           helmetRatio: pl.helmetMaxHpT ? pl.helmetHpT / pl.helmetMaxHpT : 1,
           fuseTimer: pl.fuseTimer,
@@ -203,20 +202,23 @@ OG.Scene = {
           headbuttAnim: pl.headbuttAnim,
           phase: pl.sunShroomPhase || 1,
           recoil: pl.recoil || 0,
-          pop: pl.pop || 0
+          pop: pl.pop || 0,
+          healFlash: pl.healFlash || 0
         });
 
-        // Barre calibrée individuellement
-        var bw = S.cellW * 0.68;
-        var topY = OG.Engine.cy(r) - S.cellH * (def.barOffset || 0.44);
+        // Position exacte AU-DESSUS du sommet réel du sprite
+        var bw = S.cellW * 0.64;
+        var spriteTop = baseY - (def.topPx || 64) * sc;
+        var topY = Math.max(S.gridOffY + 4, spriteTop - 12);
+
         if (pl.type === 'rugby_nut' && (pl.helmetHpT || 0) > 0) {
-          this._bar(ctx, cx, topY - 10, bw, pl.helmetHpT, pl.helmetHpT, pl.helmetMaxHpT, '#3282ff', 'HPT', S.showHPText);
+          this._bar(ctx, cx, Math.max(S.gridOffY + 2, topY - 10), bw, pl.helmetHpT, pl.helmetHpT, pl.helmetMaxHpT, '#3282ff', 'HPT', S.showHPText);
           this._hpBar(ctx, cx, topY, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
         } else if (pl.type === 'chomper') {
-          this._hpBar(ctx, cx, topY, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
-          ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(cx - bw / 2, topY + 10, bw, 5.5);
+          this._hpBar(ctx, cx, topY - 4, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
+          ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(cx - bw / 2, topY + 6, bw, 5);
           ctx.fillStyle = pl.digesting ? '#b975ff' : '#ff3838';
-          ctx.fillRect(cx - bw / 2, topY + 10, bw * (pl.chomperGauge || 0), 5.5);
+          ctx.fillRect(cx - bw / 2, topY + 6, bw * (pl.chomperGauge || 0), 5);
         } else if (pl.hp < pl.maxHp || S.showHPText) {
           this._hpBar(ctx, cx, topY, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
         }
@@ -226,32 +228,32 @@ OG.Scene = {
 
   _drawZombies: function(ctx, S) {
     var self = this;
-    var sc = Math.min(S.cellH / 76, S.cellW / 62);
+    var sc = this.zombieScale(S);
     S.zombies.forEach(function(z) {
       if (z.dead && z.deathProgress >= 1) return;
+      var baseY = self.groundY(S, z.row);
       var zy = OG.Engine.cy(z.row);
       var def = OG.Zombies.DATA[z.type] || OG.Zombies.DATA.basic;
 
-      // Traînées dorées si boosté par le Zombie Drapeau !
       if (z.encouraged && !z.dead) {
         ctx.save();
-        ctx.strokeStyle = 'rgba(255, 215, 60, 0.78)';
+        ctx.strokeStyle = 'rgba(255, 215, 60, 0.8)';
         ctx.lineWidth = 2.4; ctx.lineCap = 'round';
         for (var si = 0; si < 3; si++) {
-          var sy = zy - S.cellH * 0.25 + si * S.cellH * 0.22;
-          var len = S.cellW * (0.28 + (si % 2) * 0.14);
-          ctx.beginPath(); ctx.moveTo(z.x + 14, sy); ctx.lineTo(z.x + 14 + len, sy); ctx.stroke();
+          var sy = baseY - sc * (14 + si * 15);
+          var len = S.cellW * (0.26 + (si % 2) * 0.14);
+          ctx.beginPath(); ctx.moveTo(z.x + 12, sy); ctx.lineTo(z.x + 12 + len, sy); ctx.stroke();
         }
         ctx.restore();
       }
 
       if ((z.enraged || z.boostedByVieux || z.haste) && !z.dead) {
         ctx.fillStyle = 'rgba(255,45,25,0.22)';
-        ctx.beginPath(); ctx.ellipse(z.x, zy, S.cellW * 0.44, S.cellH * 0.44, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(z.x, baseY - sc * 28, S.cellW * 0.36, S.cellH * 0.38, 0, 0, Math.PI * 2); ctx.fill();
       }
 
       ctx.save();
-      ctx.translate(z.x, zy + S.cellH * 0.18);
+      ctx.translate(z.x, baseY);
       ctx.scale(sc, sc);
       OG.ZombieArt.draw(ctx, z.type, z.frame, z.dead ? Math.max(0, 1 - z.deathProgress) : 1, z);
       ctx.restore();
@@ -261,13 +263,13 @@ OG.Scene = {
         ctx.strokeStyle = (z.healerShieldHp || 0) > 0 ? '#ff66bb' : '#b975ff';
         ctx.fillStyle = (z.healerShieldHp || 0) > 0 ? 'rgba(255,90,180,0.18)' : 'rgba(165,90,255,0.18)';
         ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.ellipse(z.x, zy - 8, S.cellW * 0.44, S.cellH * 0.46, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(z.x, baseY - sc * 32, S.cellW * 0.38, S.cellH * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
 
-      // Barres calibrées par zombie
-      var bw = def.isGargantuar ? S.cellW * 1.2 : S.cellW * 0.68;
-      var baseY = zy - S.cellH * (def.barOffset || 0.48);
+      // Position exacte AU-DESSUS du sommet réel du zombie (y compris cône/seau/chapeau/Gargantuar)
+      var bw = def.isGargantuar ? S.cellW * 1.1 : S.cellW * 0.64;
+      var spriteTop = baseY - (def.topPx || 68) * sc;
       var extras = [];
       if ((z.journalHp || 0) > 0) extras.push([z.journalHp, z.journalMaxHp, '#3888ff', 'HPT']);
       if ((z.helmetHp || 0) > 0) extras.push([z.helmetHp, z.helmetMaxHp, '#2868dd', 'HPT']);
@@ -276,15 +278,53 @@ OG.Scene = {
       if ((z.sorcierShieldHp || 0) > 0) extras.push([z.sorcierShieldHp, z.sorcierShieldMaxHp, '#9a44ff', 'BLC']);
       if ((z.healerShieldHp || 0) > 0) extras.push([z.healerShieldHp, z.healerShieldMaxHp, '#ee4499', 'BLC']);
 
-      var yCur = baseY - extras.length * 10;
+      var totalH = (extras.length + 1) * 10;
+      var yCur = Math.max(S.gridOffY + 4, spriteTop - totalH - 4);
       extras.forEach(function(b) { self._bar(ctx, z.x, yCur, bw, b[0], b[0], b[1], b[2], b[3], S.showHPText); yCur += 10; });
       self._hpBar(ctx, z.x, yCur, bw, z.hp, z.displayHp, z.maxHp, S.showHPText);
     });
   },
 
-  // Projectiles dimensionnés en % de cellH + traînées lumineuses !
+  // Helper : boule de feu magique animée pour TOUS les projectiles ennemis à distance
+  _drawMagicFireball: function(ctx, r, cCore, cMid, cOuter, dirSign) {
+    var t = Date.now() * 0.015;
+    var flick = 1 + Math.sin(t) * 0.14;
+    // Queue de flammes arcaniques (opposée à la direction du tir)
+    var tailDir = dirSign || 1;
+    for (var i = 0; i < 3; i++) {
+      var off = (i + 1) * r * 0.72 * tailDir;
+      var fr = r * (0.95 - i * 0.24) * flick;
+      var wy = Math.sin(t * 1.4 + i * 1.8) * r * 0.28;
+      ctx.fillStyle = i === 0 ? cMid : cOuter;
+      ctx.globalAlpha = 0.72 - i * 0.2;
+      ctx.beginPath(); ctx.arc(off, wy, fr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // Halo magique externe
+    var halo = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.9);
+    halo.addColorStop(0, cMid); halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2); ctx.fill();
+
+    // Noyau incandescent
+    var core = ctx.createRadialGradient(-r * 0.2, -r * 0.2, 1, 0, 0, r * 1.1);
+    core.addColorStop(0, '#ffffff');
+    core.addColorStop(0.35, cCore);
+    core.addColorStop(0.75, cMid);
+    core.addColorStop(1, cOuter);
+    ctx.fillStyle = core;
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.05 * flick, 0, Math.PI * 2); ctx.fill();
+
+    // Étincelles en orbite
+    for (var s = 0; s < 2; s++) {
+      var a = t * 1.3 + s * Math.PI;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(Math.cos(a) * r * 1.25, Math.sin(a) * r * 0.9, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+  },
+
   _drawProjectiles: function(ctx, S) {
-    var baseR = Math.max(8, S.cellH * 0.115);
+    var baseR = Math.max(8, S.cellH * 0.11);
+    var self = this;
     S.projectiles.forEach(function(p) {
       ctx.save(); ctx.translate(p.x, p.y);
       if (p.type === 'sun_shooter_proj') {
@@ -292,19 +332,35 @@ OG.Scene = {
         ctx.beginPath(); ctx.ellipse(-baseR * 1.2, 0, baseR * 1.3, baseR * 0.55, 0, 0, Math.PI * 2); ctx.fill();
         OG.PlantArt.sunOrb(ctx, 0, 0, baseR * 1.05);
       } else if (p.isPufCloud) {
-        var rCloud = Math.max(7, S.cellH * 0.095) * (p.rScale || 1);
+        var rCloud = Math.max(7, S.cellH * 0.092) * (p.rScale || 1);
         ctx.fillStyle = 'rgba(185, 80, 255, ' + Math.max(0.2, p.life / p.maxLife * 0.85) + ')';
         ctx.beginPath(); ctx.arc(0, 0, rCloud, 0, Math.PI * 2); ctx.fill();
-      } else if (p.isHeal || p.isHealZ) {
-        var hr = baseR * 1.15;
-        ctx.fillStyle = p.isHeal ? '#32ee78' : '#ee265a';
-        ctx.beginPath(); ctx.arc(0, 0, hr, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(0, -hr * 0.55); ctx.lineTo(0, hr * 0.55); ctx.moveTo(-hr * 0.55, 0); ctx.lineTo(hr * 0.55, 0); ctx.stroke();
+      } else if (p.isHeal) {
+        // GROS orbe curatif magique de l'Aubergine
+        var hr = baseR * 1.48;
+        var pulse = 1 + Math.sin(Date.now() * 0.012) * 0.1;
+        var halo = ctx.createRadialGradient(0, 0, hr * 0.4, 0, 0, hr * 1.85);
+        halo.addColorStop(0, 'rgba(60, 255, 140, 0.55)'); halo.addColorStop(1, 'rgba(0, 200, 80, 0)');
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, hr * 1.85, 0, Math.PI * 2); ctx.fill();
+        var og = ctx.createRadialGradient(-hr * 0.25, -hr * 0.25, 2, 0, 0, hr);
+        og.addColorStop(0, '#d8ffe8'); og.addColorStop(0.5, '#2ee878'); og.addColorStop(1, '#0c883c');
+        ctx.fillStyle = og; ctx.strokeStyle = '#b0ffd0'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, hr * pulse, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, -hr * 0.52); ctx.lineTo(0, hr * 0.52); ctx.moveTo(-hr * 0.52, 0); ctx.lineTo(hr * 0.52, 0); ctx.stroke();
+      } else if (p.isHealZ) {
+        // Sort magique de soin rouge du Zombie Soigneur (avec flammes + croix)
+        var hzR = baseR * 1.15;
+        self._drawMagicFireball(ctx, hzR, '#ff98b0', '#ff2255', '#880024', 0);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, -hzR * 0.52); ctx.lineTo(0, hzR * 0.52); ctx.moveTo(-hzR * 0.52, 0); ctx.lineTo(hzR * 0.52, 0); ctx.stroke();
       } else if (p.isMagic) {
-        ctx.fillStyle = p.col || '#cc44ff';
-        ctx.beginPath(); ctx.arc(0, 0, baseR * 1.05, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#f2ccff'; ctx.lineWidth = 1.8; ctx.stroke();
+        // Boule de feu magique (violette pour Sorcier, verte pour Soigneur)
+        if (p.col === '#44ff88') {
+          self._drawMagicFireball(ctx, baseR * 1.1, '#ccffdd', '#2ee878', '#0a7a34', 1);
+        } else {
+          self._drawMagicFireball(ctx, baseR * 1.18, '#f0ccff', '#aa44ff', '#4b088a', 1);
+        }
       } else if (p.isHelmetProj) {
         ctx.rotate(p.rot || 0);
         OG.PlantArt.itemIcon(ctx, 'helmet', 0, 0, Math.max(0.95, S.cellH / 88));
@@ -317,10 +373,9 @@ OG.Scene = {
         ctx.fillStyle = 'rgba(180, 210, 240, 0.35)';
         ctx.beginPath(); ctx.ellipse(-baseR * 1.3, 0, baseR * 1.4, baseR * 0.6, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#9aaabc'; ctx.strokeStyle = '#18222c'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(0, 0, baseR * 1.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, baseR * 1.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(-baseR * 0.35, -baseR * 0.35, baseR * 0.35, 0, Math.PI * 2); ctx.fill();
       } else {
-        // Pois vert généreux + traînée lumineuse
         ctx.fillStyle = 'rgba(120, 255, 80, 0.32)';
         ctx.beginPath(); ctx.ellipse(-baseR * 1.2, 0, baseR * 1.3, baseR * 0.55, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#62e028'; ctx.strokeStyle = '#143808'; ctx.lineWidth = 2;
@@ -331,36 +386,32 @@ OG.Scene = {
     });
   },
 
-  // Ondes de choc (Gargantuar Smash, Cherry Bombe, Coup de Tête)
   _drawShockwaves: function(ctx, S) {
     S.shockwaves.forEach(function(sw) {
       var p = 1 - (sw.life / sw.maxLife);
       var rad = sw.maxR * (0.15 + 0.85 * p);
       var alpha = Math.max(0, 1 - p);
       ctx.save();
-      ctx.globalAlpha = alpha * 0.30;
-      ctx.fillStyle = sw.col;
+      ctx.globalAlpha = alpha * 0.30; ctx.fillStyle = sw.col;
       ctx.beginPath(); ctx.arc(sw.x, sw.y, rad, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = alpha * 0.92;
-      ctx.strokeStyle = sw.col;
-      ctx.lineWidth = Math.max(2, (1 - p) * 12);
+      ctx.globalAlpha = alpha * 0.92; ctx.strokeStyle = sw.col; ctx.lineWidth = Math.max(2, (1 - p) * 12);
       ctx.beginPath(); ctx.arc(sw.x, sw.y, rad, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     });
   },
 
   _drawDrops: function(ctx, S) {
-    var sunR = Math.max(16, S.cellH * 0.20);
+    var sunR = Math.max(15, S.cellH * 0.19);
     S.sunDrops.forEach(function(s) {
       if (!s.collected) OG.PlantArt.sunOrb(ctx, s.x, s.y + Math.sin(s.anim || 0) * 3.5, sunR);
     });
-    var itemSc = Math.max(1.25, S.cellH / 76);
+    var itemSc = Math.max(1.2, S.cellH / 80);
     S.itemDrops.forEach(function(it) {
       if (it.collected) return;
       var bob = Math.sin((it.anim || 0) * 0.08) * 3.5;
       ctx.save();
       ctx.fillStyle = it.type === 'pea_fragment' ? 'rgba(185,117,255,0.38)' : 'rgba(255,212,73,0.38)';
-      ctx.beginPath(); ctx.arc(it.x, it.y + bob, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(it.x, it.y + bob, 25, 0, Math.PI * 2); ctx.fill();
       OG.PlantArt.itemIcon(ctx, it.type, it.x, it.y + bob, itemSc);
       ctx.restore();
     });
@@ -375,8 +426,16 @@ OG.Scene = {
       ctx.restore();
     });
     S.particles.forEach(function(p) {
-      ctx.save(); ctx.globalAlpha = Math.max(0, p.life * 2);
-      ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.6));
+      if (p.shape === 'plus') {
+        ctx.strokeStyle = p.col; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.x - p.r, p.y); ctx.lineTo(p.x + p.r, p.y);
+        ctx.moveTo(p.x, p.y - p.r); ctx.lineTo(p.x, p.y + p.r);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     });
   },

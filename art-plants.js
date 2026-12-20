@@ -20,6 +20,14 @@ OG.PlantArt = {
     ct.ellipse(0, sc * 6, sc * 22, sc * 6.5, 0, 0, Math.PI * 2);
     ct.fill();
 
+    if ((fx.healFlash || 0) > 0) {
+      var hg = ct.createRadialGradient(0, -sc * 26, 2, 0, -sc * 26, sc * 34);
+      hg.addColorStop(0, 'rgba(80, 255, 130, ' + (fx.healFlash * 0.65).toFixed(2) + ')');
+      hg.addColorStop(1, 'rgba(40, 220, 90, 0)');
+      ct.fillStyle = hg;
+      ct.beginPath(); ct.arc(0, -sc * 26, sc * 34, 0, Math.PI * 2); ct.fill();
+    }
+
     ct.scale(sx, sy);
     switch (id) {
       case 'peashooter':       this._pea(ct, frame, '#92f440', '#40ac18', '#1d620a'); break;
@@ -44,11 +52,10 @@ OG.PlantArt = {
 
   drawPreview: function(ct, id, w, h, frame) {
     ct.clearRect(0, 0, w, h);
-    var centered = (id === 'wallnut' || id === 'metal_nut' || id === 'rugby_nut' || id === 'cherry_bomb');
-    var sc = Math.min(w / 68, h / 82);
-    if (id === 'chomper') sc *= 0.80;
+    var sc = Math.min(w / 70, h / 86);
+    if (id === 'chomper') sc *= 0.78;
     else if (id === 'sun_shooter' || id === 'double_sunflower') sc *= 0.82;
-    this.draw(ct, id, w / 2, centered ? h * 0.64 : h * 0.88, sc, frame || 0, { hpRatio: 1, helmetRatio: 1, fuseTimer: 3000, phase: 1 });
+    this.draw(ct, id, w / 2, h * 0.88, sc, frame || 0, { hpRatio: 1, helmetRatio: 1, fuseTimer: 3000, phase: 1 });
   },
 
   _baseLeaves: function(ct, cLight, cDark) {
@@ -199,37 +206,37 @@ OG.PlantArt = {
   _nut: function(ct, f, hpRatio, variant, helmetRatio) {
     var bob = Math.sin((f || 0) * 0.07) * 1.5;
     ct.translate(0, bob);
-    var g = ct.createRadialGradient(-8, -14, 4, 0, -4, 32);
+    var g = ct.createRadialGradient(-8, -34, 4, 0, -25, 32);
     if (variant === 'metal') {
       g.addColorStop(0, '#d8e4f0'); g.addColorStop(0.55, '#8494a6'); g.addColorStop(1, '#364250');
     } else {
       g.addColorStop(0, '#f2cc74'); g.addColorStop(0.55, '#c28c38'); g.addColorStop(1, '#684010');
     }
     ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.8;
-    ct.beginPath(); ct.ellipse(0, -4, 25, 29, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.beginPath(); ct.ellipse(0, -25, 24, 27, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
     if (variant === 'metal') {
       ct.fillStyle = '#eef6ff';
-      [[-15, -16], [15, -16], [-18, 0], [18, 0], [-12, 14], [12, 14]].forEach(function(r) {
+      [[-15, -36], [15, -36], [-18, -22], [18, -22], [-12, -8], [12, -8]].forEach(function(r) {
         ct.beginPath(); ct.arc(r[0], r[1], 2.6, 0, Math.PI * 2); ct.fill();
       });
     }
-    [[-9, -10], [9, -10]].forEach(function(e) {
+    [[-9, -30], [9, -30]].forEach(function(e) {
       ct.fillStyle = '#fff'; ct.strokeStyle = OG.PlantArt.INK; ct.lineWidth = 1.8;
       ct.beginPath(); ct.ellipse(e[0], e[1], 6.2, 7.2, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
       ct.fillStyle = '#141414'; ct.beginPath(); ct.arc(e[0], e[1], 2.7, 0, Math.PI * 2); ct.fill();
     });
     ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
-    ct.beginPath(); ct.arc(0, 4, 7.5, 0.2, Math.PI - 0.2); ct.stroke();
+    ct.beginPath(); ct.arc(0, -17, 7.5, 0.2, Math.PI - 0.2); ct.stroke();
     if (variant === 'wood' && hpRatio !== undefined && hpRatio < 0.65) {
       ct.strokeStyle = '#3a2008'; ct.lineWidth = 2.2;
-      ct.beginPath(); ct.moveTo(-12, -16); ct.lineTo(-4, -3); ct.lineTo(-9, 10); ct.stroke();
+      ct.beginPath(); ct.moveTo(-12, -36); ct.lineTo(-4, -23); ct.lineTo(-9, -10); ct.stroke();
     }
     if (variant === 'wood' && hpRatio !== undefined && hpRatio < 0.33) {
       ct.strokeStyle = '#3a2008'; ct.lineWidth = 2.4;
-      ct.beginPath(); ct.moveTo(7, -18); ct.lineTo(14, -4); ct.lineTo(8, 12); ct.stroke();
+      ct.beginPath(); ct.moveTo(7, -38); ct.lineTo(14, -24); ct.lineTo(8, -8); ct.stroke();
     }
     if (variant === 'rugby' && (helmetRatio === undefined || helmetRatio > 0)) {
-      this.itemIcon(ct, 'helmet', 0, -25, 1.6);
+      this.itemIcon(ct, 'helmet', 0, -46, 1.55);
     }
   },
 
@@ -237,24 +244,24 @@ OG.PlantArt = {
     var pulse = Math.sin((f || 0) * 0.28) * 2.5;
     var urgent = fuseTimer !== undefined && fuseTimer < 1400;
     ct.strokeStyle = '#248c1c'; ct.lineWidth = 3.2; ct.lineCap = 'round';
-    ct.beginPath(); ct.moveTo(-8, -8); ct.quadraticCurveTo(-4, -28, 4, -26); ct.moveTo(9, -8); ct.quadraticCurveTo(10, -26, 4, -26); ct.stroke();
-    [[-10, -6, 13.5], [10, -5, 12.5]].forEach(function(c) {
+    ct.beginPath(); ct.moveTo(-8, -18); ct.quadraticCurveTo(-4, -38, 4, -36); ct.moveTo(9, -18); ct.quadraticCurveTo(10, -36, 4, -36); ct.stroke();
+    [[-10, -14, 13.5], [10, -13, 12.5]].forEach(function(c) {
       var g = ct.createRadialGradient(c[0] - 4, c[1] - 4, 2, c[0], c[1], c[2]);
       g.addColorStop(0, '#ff9090'); g.addColorStop(0.45, '#e01630'); g.addColorStop(1, '#680410');
       ct.fillStyle = g; ct.strokeStyle = OG.PlantArt.INK; ct.lineWidth = 2.2;
       ct.beginPath(); ct.arc(c[0], c[1] + pulse * 0.2, c[2], 0, Math.PI * 2); ct.fill(); ct.stroke();
     });
     // Yeux fâchés
-    [[-12, -7], [8, -6]].forEach(function(e) {
+    [[-12, -15], [8, -14]].forEach(function(e) {
       ct.fillStyle = '#fff'; ct.beginPath(); ct.arc(e[0], e[1], 3.2, 0, Math.PI * 2); ct.fill();
       ct.fillStyle = '#111'; ct.beginPath(); ct.arc(e[0] + 0.8, e[1], 1.6, 0, Math.PI * 2); ct.fill();
       ct.strokeStyle = '#111'; ct.lineWidth = 2;
       ct.beginPath(); ct.moveTo(e[0] - 4, e[1] - 4.5); ct.lineTo(e[0] + 3.5, e[1] - 2); ct.stroke();
     });
-    ct.fillStyle = '#ffcc22'; ct.beginPath(); ct.arc(4, -32 + pulse, 4.8, 0, Math.PI * 2); ct.fill();
-    ct.fillStyle = '#ff3300'; ct.beginPath(); ct.arc(4, -32 + pulse, 2.3, 0, Math.PI * 2); ct.fill();
+    ct.fillStyle = '#ffcc22'; ct.beginPath(); ct.arc(4, -42 + pulse, 4.8, 0, Math.PI * 2); ct.fill();
+    ct.fillStyle = '#ff3300'; ct.beginPath(); ct.arc(4, -42 + pulse, 2.3, 0, Math.PI * 2); ct.fill();
     if (urgent && Math.floor((f || 0) * 0.45) % 2 === 0) {
-      ct.fillStyle = 'rgba(255,80,0,0.38)'; ct.beginPath(); ct.arc(0, -6, 26, 0, Math.PI * 2); ct.fill();
+      ct.fillStyle = 'rgba(255,80,0,0.38)'; ct.beginPath(); ct.arc(0, -16, 26, 0, Math.PI * 2); ct.fill();
     }
   },
 

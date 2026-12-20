@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PvZ: Overgrowth — FloraForge Edition v1.1</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v1.2</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,7 +15,7 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar">
-        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v1.1</div>
+        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v1.2</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAGNE</span>
@@ -27,7 +27,7 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">NOUVEAUT&Eacute;S</span>
-            <span class="nav-title">Changelog v1.1</span>
+            <span class="nav-title">Changelog v1.2</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
@@ -41,7 +41,15 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v1.1</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v1.2</span></div>
+        <div class="hero-progress-card">
+          <div class="hp-stats">
+            <div><small>PROGRESSION</small><strong id="menuStatLvl">Niveau 1</strong></div>
+            <div><small>PLANTES</small><strong id="menuStatPlants">2 / 9</strong></div>
+            <div><small>DIFFICULT&Eacute;</small><strong id="menuStatDiff">Normal</strong></div>
+          </div>
+          <button class="wood-btn primary small" onclick="OG.UI.quickContinue()">Continuer l'Aventure &rarr;</button>
+        </div>
       </div>
     </div>
   </section>
@@ -59,9 +67,23 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v1.2</span>
+            <strong>&laquo; Arcane Fire &amp; Polish Update &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Proportions &amp; Barres de vie exactes :</b> plantes et zombies recalibr&eacute;s et ancr&eacute;s au sol (z&eacute;ro flottement), barres de vie positionn&eacute;es math&eacute;matiquement au-dessus de chaque t&ecirc;te/chapeau.</li>
+            <li><b>Aubergine refaite :</b> orbe curatif plus gros &agrave; la vitesse des pois, soin appliqu&eacute; uniquement &agrave; l'impact avec lueur verte et particules <b>+</b>.</li>
+            <li><b>Zombie Soigneur r&eacute;actif :</b> m&eacute;canique fid&egrave;le (aura permanente sous 50% HP qui soigne alli&eacute;s et lui-m&ecirc;me, bouclier BLC sous 45% HP, soin cibl&eacute; +40 HP &agrave; l'impact).</li>
+            <li><b>Projectiles magiques ennemis :</b> les tirs &agrave; distance du Sorcier et du Soigneur sont d&eacute;sormais de vraies boules de feu arcaniques anim&eacute;es avec tra&icirc;n&eacute;es de flammes et &eacute;tincelles.</li>
+            <li><b>Menu vivant enrichi :</b> mini-bataille anim&eacute;e en fond sur le jardin + carte de progression rapide avec bouton <b>Continuer</b>.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v1.1</span>
             <strong>&laquo; Polish, Scale &amp; Shockwave Update &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
+            
           </div>
           <ul class="cl-items">
             <li><b>&Eacute;chelle agrandie par d&eacute;faut :</b> suppression du Mode PC, tous les sprites, pois, soleils et cartes s'adaptent en grand format lisible.</li>
