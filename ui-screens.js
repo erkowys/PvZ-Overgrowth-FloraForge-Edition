@@ -14,6 +14,7 @@ OG.UI = {
   },
 
   openMenu: function() { this.showScreen('screen-menu'); },
+  openChangelog: function() { OG.Audio.click(); this.showScreen('screen-changelog'); },
 
   openChapters: function() {
     OG.Audio.click();
@@ -65,12 +66,11 @@ OG.UI = {
     var cfg = OG.Levels.get(OG.State.levelId);
     document.getElementById('pickLevelTag').textContent = cfg.name.toUpperCase() + ' • ' + cfg.waves + ' VAGUES';
     document.getElementById('pickMax').textContent = OG.State.MAX_DECK;
+    document.getElementById('pickInfoBar').textContent = 'Survole une plante pour consulter son rôle et ses statistiques.';
     this._renderPick();
   },
 
-  backFromPick: function() {
-    OG.WorldMap.open(OG.Levels.get(OG.State.levelId).act);
-  },
+  backFromPick: function() { OG.WorldMap.open(OG.Levels.get(OG.State.levelId).act); },
 
   _renderPick: function() {
     var S = OG.State, self = this;
@@ -80,8 +80,8 @@ OG.UI = {
     S.deck.forEach(function(pid, idx) {
       var pd = OG.Plants.DATA[pid];
       var slot = document.createElement('div'); slot.className = 'seed-slot card';
-      var cv = document.createElement('canvas'); cv.width = 52; cv.height = 50;
-      OG.PlantArt.drawPreview(cv.getContext('2d'), pid, 52, 50, 0);
+      var cv = document.createElement('canvas'); cv.width = 56; cv.height = 54;
+      OG.PlantArt.drawPreview(cv.getContext('2d'), pid, 56, 54, 0);
       slot.appendChild(cv);
       slot.insertAdjacentHTML('beforeend', '<span class="seed-name">' + pd.name + '</span><span class="seed-cost">' + pd.cost + '</span>');
       slot.onclick = function() { S.deck.splice(idx, 1); OG.Audio.click(); self._renderPick(); };
@@ -89,10 +89,11 @@ OG.UI = {
     });
     for (var i = S.deck.length; i < S.MAX_DECK; i++) {
       var em = document.createElement('div'); em.className = 'seed-slot';
-      em.innerHTML = '<span style="color:#6c8c6c;font-size:20px;">+</span>';
+      em.innerHTML = '<span style="color:#6c8c6c;font-size:22px;">+</span>';
       deckBox.appendChild(em);
     }
 
+    var infoBar = document.getElementById('pickInfoBar');
     var avail = document.getElementById('pickAvail'); avail.innerHTML = '';
     OG.Plants.BASE_LIST.forEach(function(pid) {
       var pd = OG.Plants.DATA[pid];
@@ -100,17 +101,19 @@ OG.UI = {
       var inD = S.deck.indexOf(pid) >= 0;
       var slot = document.createElement('div');
       slot.className = 'seed-slot card' + ((!unl || inD) ? ' disabled' : '');
-      var cv = document.createElement('canvas'); cv.width = 52; cv.height = 50;
-      OG.PlantArt.drawPreview(cv.getContext('2d'), pid, 52, 50, 0);
+      var cv = document.createElement('canvas'); cv.width = 56; cv.height = 54;
+      OG.PlantArt.drawPreview(cv.getContext('2d'), pid, 56, 54, 0);
       slot.appendChild(cv);
       slot.insertAdjacentHTML('beforeend', '<span class="seed-name">' + pd.name + '</span><span class="seed-cost">' + pd.cost + '</span>');
+      slot.onmouseenter = function() {
+        infoBar.innerHTML = '<b>' + pd.name + '</b> (' + pd.role + ') &mdash; <b>' + pd.cost + '</b> soleils &bull; <b>' + pd.hp + ' HP</b> : ' + pd.desc;
+      };
       if (unl && !inD && S.deck.length < S.MAX_DECK) {
         slot.onclick = function() { S.deck.push(pid); OG.Audio.click(); self._renderPick(); };
       }
       avail.appendChild(slot);
     });
 
-    // Aperçu zombies du niveau
     var zBox = document.getElementById('pickZombies'); zBox.innerHTML = '';
     var seen = {};
     (OG.Levels.WAVES[S.levelId] || []).forEach(function(w) { w.forEach(function(e) { seen[e.type] = true; }); });
@@ -118,8 +121,8 @@ OG.UI = {
     OG.Zombies.LIST.filter(function(t) { return seen[t]; }).forEach(function(zt) {
       var def = OG.Zombies.DATA[zt];
       var chip = document.createElement('div'); chip.className = 'threat-chip';
-      var cv = document.createElement('canvas'); cv.width = 48; cv.height = 52;
-      OG.ZombieArt.drawPreview(cv.getContext('2d'), zt, 48, 52, 0);
+      var cv = document.createElement('canvas'); cv.width = 52; cv.height = 56;
+      OG.ZombieArt.drawPreview(cv.getContext('2d'), zt, 52, 56, 0);
       chip.appendChild(cv);
       chip.insertAdjacentHTML('beforeend', '<span>' + def.name.replace('Zombie ', '') + '</span><small>' + def.hp + ' HP</small>');
       zBox.appendChild(chip);
@@ -128,29 +131,27 @@ OG.UI = {
     document.getElementById('btnStartBattle').disabled = S.deck.length === 0;
   },
 
-  launchBattle: function() {
-    if (!OG.State.deck.length) return;
-    OG.Engine.start();
-  },
+  launchBattle: function() { if (OG.State.deck.length) OG.Engine.start(); },
 
-  // ── HUD ──
   buildHud: function() {
     var sunCv = document.getElementById('hudSunIcon');
-    OG.PlantArt.sunOrb(sunCv.getContext('2d'), 14, 14, 9);
+    OG.PlantArt.sunOrb(sunCv.getContext('2d'), 16, 16, 10);
 
     var deck = document.getElementById('hudDeck'); deck.innerHTML = '';
-    OG.State.deck.forEach(function(pid) {
+    OG.State.deck.forEach(function(pid, idx) {
       var pd = OG.Plants.DATA[pid];
       var c = document.createElement('div'); c.className = 'hud-card'; c.id = 'hcard-' + pid;
-      var cv = document.createElement('canvas'); cv.width = 48; cv.height = 46;
-      OG.PlantArt.drawPreview(cv.getContext('2d'), pid, 48, 46, 0);
+      var cv = document.createElement('canvas'); cv.width = 56; cv.height = 52;
+      OG.PlantArt.drawPreview(cv.getContext('2d'), pid, 56, 52, 0);
       c.appendChild(cv);
-      c.insertAdjacentHTML('beforeend', '<span class="hud-card-cost">' + pd.cost + '</span><div class="hud-card-cd" id="hcd-' + pid + '"></div>');
+      c.insertAdjacentHTML('beforeend',
+        '<span class="hud-card-key">' + (idx + 1) + '</span>' +
+        '<span class="hud-card-cost">' + pd.cost + '</span>' +
+        '<div class="hud-card-cd" id="hcd-' + pid + '"></div>');
       c.onclick = function() { OG.Engine.selectPlant(pid); };
       deck.appendChild(c);
     });
 
-    // Marqueurs de vagues
     var flags = document.getElementById('hudWaveFlags'); flags.innerHTML = '';
     for (var i = 1; i < OG.State.totalWaves; i++) {
       var mk = document.createElement('div'); mk.className = 'w-flag-mark';
@@ -170,7 +171,7 @@ OG.UI = {
     var h = OG.State.heldItem;
     slot.classList.toggle('empty', !h);
     if (!h) { lbl.textContent = 'Vide'; return; }
-    OG.PlantArt.itemIcon(ct, h, 17, 20, 0.9);
+    OG.PlantArt.itemIcon(ct, h, 19, 22, 1.0);
     lbl.textContent = h === 'bucket' ? 'Seau' : h === 'helmet' ? 'Casque' : 'Frag. Pois';
   },
 
@@ -181,8 +182,10 @@ OG.UI = {
       var card = document.getElementById('hcard-' + pid);
       var ov = document.getElementById('hcd-' + pid);
       if (!card || !ov) return;
-      var cd = S.cooldowns[pid] || 0, max = OG.Plants.DATA[pid].cooldown || 1;
+      var pd = OG.Plants.DATA[pid];
+      var cd = S.cooldowns[pid] || 0, max = pd.cooldown || 1;
       card.classList.toggle('cooling', cd > 0);
+      card.classList.toggle('unaffordable', S.sun < pd.cost);
       ov.style.height = cd > 0 ? Math.min(100, cd / max * 100) + '%' : '0%';
     });
     document.getElementById('hudWaveFill').style.width = Math.round(S.gaugeProgress * 100) + '%';
@@ -193,11 +196,28 @@ OG.UI = {
     document.getElementById('hudZCount').textContent = S.zombies.filter(function(z) { return !z.dead; }).length;
   },
 
-  // ── SETTINGS ──
   openSettings: function() {
     OG.Audio.click();
+    OG.State.settingsReturnTo = 'menu';
     this.showScreen('screen-settings');
     this.syncSettings();
+  },
+
+  openSettingsFromPause: function() {
+    OG.Audio.click();
+    OG.State.settingsReturnTo = 'pause';
+    this.showScreen('screen-settings');
+    this.syncSettings();
+  },
+
+  closeSettings: function() {
+    OG.Audio.click();
+    if (OG.State.settingsReturnTo === 'pause' && OG.State.running) {
+      this.showScreen('screen-game');
+      OG.Engine.layout();
+    } else {
+      this.openMenu();
+    }
   },
 
   syncSettings: function() {
@@ -205,13 +225,11 @@ OG.UI = {
     ['easy', 'normal', 'hardcore'].forEach(function(d) {
       document.getElementById('diff-' + d).classList.toggle('selected', S.difficulty === d);
     });
-    var map = [['swHP', S.showHPText], ['swLand', S.landscapeMode], ['swPC', S.pcMode]];
-    map.forEach(function(m) {
+    [['swHP', S.showHPText], ['swLand', S.landscapeMode]].forEach(function(m) {
       var b = document.getElementById(m[0]);
       b.textContent = m[1] ? 'ON' : 'OFF';
       b.classList.toggle('on', m[1]);
     });
-    document.body.classList.toggle('pc-mode', S.pcMode);
     document.body.classList.toggle('landscape', S.landscapeMode);
   },
 

@@ -14,7 +14,6 @@ OG.State = {
   difficulty: 'normal',
   showHPText: false,
   landscapeMode: false,
-  pcMode: false,
   modsInstalled: { dmg_teller: false },
   modsActive: { dmg_teller: false },
   modMenuEnabled: false,
@@ -25,11 +24,13 @@ OG.State = {
   selectedMapLevel: null,
   deck: [],
   MAX_DECK: 6,
+  settingsReturnTo: 'menu',
 
   // Runtime bataille
   ROWS: 5, COLS: 9,
   grid: [], zombies: [], projectiles: [], particles: [],
-  sunDrops: [], itemDrops: [], floatTexts: [], debris: [],
+  sunDrops: [], flyingSuns: [], itemDrops: [], floatTexts: [],
+  debris: [], shockwaves: [],
 
   sun: 150,
   selectedPlant: null,
@@ -39,15 +40,16 @@ OG.State = {
   hoverCell: { r: -1, c: -1 },
 
   wave: 1, totalWaves: 2, waveState: 'frozen',
-  waveTimer: 5500, gaugeProgress: 0,
+  waveTimer: 5000, gaugeProgress: 0,
   spawnQueue: [], zombiesSpawned: 0, zombiesThisWave: 0,
   spawnTimer: 0, sunTimer: 0, bossSpawned: false,
 
-  running: false, gameOver: false, gameWon: false,
+  running: false, paused: false, gameOver: false, gameWon: false,
   timeFrozen: false, noCooldown: false, speedMult: 1,
+  shakeTime: 0, shakeAmp: 0,
 
-  W: 0, H: 0, cellW: 80, cellH: 80, gridOffX: 54, gridOffY: 64,
-  HUD_TOP: 64, HUD_BOT: 48, PORCH_W: 54, ROAD_W: 48,
+  W: 0, H: 0, cellW: 90, cellH: 90, gridOffX: 54, gridOffY: 74,
+  HUD_TOP: 74, HUD_BOT: 54, PORCH_W: 54, ROAD_W: 48,
 
   load: function() {
     try {
@@ -59,7 +61,6 @@ OG.State = {
       if (s.difficulty && this.DIFF[s.difficulty]) this.difficulty = s.difficulty;
       this.showHPText = !!s.showHPText;
       this.landscapeMode = !!s.landscapeMode;
-      this.pcMode = !!s.pcMode;
       if (s.modsInstalled) this.modsInstalled = Object.assign({ dmg_teller: false }, s.modsInstalled);
       if (s.modsActive) this.modsActive = Object.assign({ dmg_teller: false }, s.modsActive);
     } catch (e) {}
@@ -74,7 +75,6 @@ OG.State = {
         difficulty: this.difficulty,
         showHPText: this.showHPText,
         landscapeMode: this.landscapeMode,
-        pcMode: this.pcMode,
         modsInstalled: this.modsInstalled,
         modsActive: this.modsActive
       }));

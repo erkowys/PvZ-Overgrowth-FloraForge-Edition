@@ -31,7 +31,7 @@ OG.Levels = {
 
   CONFIG: [
     { id: 1,  act: 'plains', name: 'Niveau 1',  waves: 2,  spawnMs: 8200, diffMult: 0.68, sun: 150, desc: 'Premiers zombies. Teste la fusion 2x Lancepois !', unlocks: 'cherry_bomb' },
-    { id: 2,  act: 'plains', name: 'Niveau 2',  waves: 3,  spawnMs: 7400, diffMult: 0.80, sun: 150, desc: 'Le Zombie Vague booste ses alliés.', unlocks: 'strawberry' },
+    { id: 2,  act: 'plains', name: 'Niveau 2',  waves: 3,  spawnMs: 7400, diffMult: 0.80, sun: 150, desc: 'Le Zombie Vague booste ses alliés dans son aura.', unlocks: 'strawberry' },
     { id: 3,  act: 'plains', name: 'Niveau 3',  waves: 3,  spawnMs: 6800, diffMult: 0.92, sun: 150, desc: 'Cônes et premier Fat Zombie.', unlocks: null },
     { id: 4,  act: 'plains', name: 'Niveau 4',  waves: 4,  spawnMs: 6200, diffMult: 1.04, sun: 150, desc: 'Les Seaux tombent au sol : fais évoluer tes plantes !', unlocks: 'wallnut' },
     { id: 5,  act: 'plains', name: 'Niveau 5',  waves: 5,  spawnMs: 5600, diffMult: 1.15, sun: 150, desc: 'Apparition du Zombie Sorcier.', unlocks: 'chomper' },

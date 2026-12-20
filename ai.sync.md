@@ -1,17 +1,16 @@
-# PvZ: Overgrowth — FloraForge Edition (v1.0 Refonte complète)
+# PvZ: Overgrowth — FloraForge Edition (v1.1)
 
-## Architecture à plat (18 fichiers à la racine, 0 sous-dossier)
-- `index.html` & `style.css` : Nouvelle UI complète (écran titre vivant, plateau bois en jeu, slot d'objet tenu, Grimoire livre ouvert, boutons 1x/2x).
-- `data-plants.js` : 9 plantes de base, 6 fusions/évolutions, table unifiée `OG.Plants.RECIPES`.
-- `data-zombies.js` : 11 zombies (dont HPT, BLC, Boss Gargantuar).
-- `data-levels.js` : Chapitres, Acte 1 (Les Plaines 1–10) et Acte 2 (Forêt Nocturne 11–12).
-- `core-state.js` : État centralisé + sauvegarde `localStorage`.
-- `core-audio.js` : Moteur audio synthétisé Web Audio API.
-- `core-engine.js` : Boucle de jeu, vitesse 1x/2x, vagues, combats, débris, fusions & évolutions.
-- `art-plants.js` & `art-zombies.js` : Sprites 100% redessinés (style cartoon-fantasy aux contours épais + squash & stretch).
-- `art-scene.js` : Jardin texturé (porche en pierre, route zombie, halos nocturnes, surbrillance des cases compatibles pour fusion/upgrade).
-- `ui-titlebg.js` : Fond animé Canvas pour l'écran titre.
-- `ui-worldmap.js` : Carte du monde illustrée.
-- `ui-grimoire.js` : Grimoire FloraForge avec arbre de fusion visuel.
-- `ui-mods-admin.js` : Gestionnaire de mods (DMG Teller), Admin (code `Dandana2011`), Mod Menu glissable.
-- `ui-screens.js` & `main.js` : Navigation, Pick Screen, HUD, Paramètres, bootstrap.
+## Changelog
+### v1.1 — "Polish, Scale & Shockwave Update"
+- **Échelle agrandie par défaut** : suppression du Mode PC, sprites/projectiles/soleils/HUD calibrés en grand format proportionnel aux cases (`cellH`).
+- **Fix écran noir & 404** : suppression des overrides CSS `display:none` sur les IDs d'écrans + ajout d'un favicon SVG intégré.
+- **Fix Freeze Temps** : `effDt = timeFrozen ? 0 : dt` appliqué partout (zombies, projectiles, animations, timers).
+- **Barres de vie calibrées** : `barOffset` individuel par plante et par zombie + jauge de dégâts fluide (`displayHp`).
+- **Rework Zombie Drapeau** : aura circulaire compacte de 2,2 cases centrée autour de lui + onde pulsée + traînées dorées sur les zombies boostés.
+- **Gargantuar & Juice** : onde de choc enflammée sur le Smash + screen shake (Smash, Cherry Bombe, Coup de Tête) + flash blanc d'impact sur les zombies + animation pop-in.
+- **Chomper corrigé** : redessiné avec ses yeux expressifs, ses cornes et sa mâchoire animée.
+- **Nouveau Menu & Pause** : écran titre asymétrique sur diorama vivant, écran Changelog intégré, vrai menu Pause (bouton HUD + `Espace`).
+- **QoL** : fantôme de placement + aperçu de fusion au survol, soleils magnétiques vers la banque, raccourcis clavier (`1-6`, `X`, `Espace`, clic droit pour annuler), aperçu de stats au survol sur le Pick Screen.
+
+### v1.0 — "FloraForge Rebirth"
+- Refonte complète à plat (18 fichiers), 9 plantes de base, 6 fusions/évolutions, 11 zombies, 2 actes, Grimoire FloraForge, Gestionnaire de Mods (DMG Teller) et Mod Menu.

@@ -28,15 +28,8 @@ OG.WorldMap = {
     this.rafId = requestAnimationFrame(loop);
   },
 
-  back: function() {
-    this.stop();
-    OG.UI.openActs(OG.State.chapterIdx);
-  },
-
-  stop: function() {
-    if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
-  },
-
+  back: function() { this.stop(); OG.UI.openActs(OG.State.chapterIdx); },
+  stop: function() { if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; } },
   resize: function() {
     if (!this.cv) return;
     this.w = this.cv.width = window.innerWidth;
@@ -57,7 +50,6 @@ OG.WorldMap = {
     else { g.addColorStop(0, '#78c870'); g.addColorStop(0.5, '#98dc78'); g.addColorStop(1, '#6ab852'); }
     c.fillStyle = g; c.fillRect(0, 0, w, h);
 
-    // Décor
     if (dark) {
       for (var i = 0; i < 60; i++) {
         c.fillStyle = 'rgba(210,230,255,' + (0.25 + Math.abs(Math.sin(this.t * 0.03 + i)) * 0.7) + ')';
@@ -69,31 +61,29 @@ OG.WorldMap = {
       c.beginPath(); c.moveTo(w * 0.92, h * 0.06); c.bezierCurveTo(w * 0.66, h * 0.24, w * 0.4, h * 0.46, w * 0.02, h * 0.86); c.stroke();
     }
 
-    // Chemin pavé
-    c.strokeStyle = dark ? '#2c261d' : '#c8a676'; c.lineWidth = 14; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = dark ? '#2c261d' : '#c8a676'; c.lineWidth = 16; c.lineCap = 'round'; c.lineJoin = 'round';
     c.beginPath();
     var p0 = this._pos(0); c.moveTo(p0.x, p0.y);
     for (var k = 1; k < 10; k++) { var pk = this._pos(k); c.lineTo(pk.x, pk.y); }
     c.stroke();
 
-    // Médaillons de niveaux
     var off = dark ? 10 : 0, maxP = dark ? 12 : 10;
     for (var idx = 0; idx < 10; idx++) {
       var p = this._pos(idx), id = idx + 1 + off;
       var playable = id <= maxP, unlocked = id <= OG.State.unlockedLevels, done = id < OG.State.unlockedLevels;
 
       if (playable && unlocked) {
-        c.fillStyle = dark ? 'rgba(120,255,170,0.22)' : 'rgba(255,235,100,0.32)';
-        c.beginPath(); c.arc(p.x, p.y, 28 + Math.sin(this.t * 0.07 + idx) * 3, 0, Math.PI * 2); c.fill();
+        c.fillStyle = dark ? 'rgba(120,255,170,0.22)' : 'rgba(255,235,100,0.34)';
+        c.beginPath(); c.arc(p.x, p.y, 30 + Math.sin(this.t * 0.07 + idx) * 3, 0, Math.PI * 2); c.fill();
       }
       c.fillStyle = !playable ? '#4a4e4a' : !unlocked ? '#3e463e' : done ? '#289828' : '#e6a818';
       c.strokeStyle = '#141a12'; c.lineWidth = 3;
-      c.beginPath(); c.arc(p.x, p.y, 21, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.arc(p.x, p.y, 23, 0, Math.PI * 2); c.fill(); c.stroke();
 
-      c.fillStyle = '#fff'; c.font = '900 14px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#fff'; c.font = '900 15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(playable && unlocked ? String(id) : '-', p.x, p.y);
-      c.font = '700 10px sans-serif'; c.fillStyle = dark ? '#b8f0cc' : '#183410';
-      c.fillText(playable ? ('Niv. ' + id) : 'Bientôt', p.x, p.y + 30);
+      c.font = '700 11px sans-serif'; c.fillStyle = dark ? '#b8f0cc' : '#183410';
+      c.fillText(playable ? ('Niv. ' + id) : 'Bientôt', p.x, p.y + 33);
     }
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   },
@@ -105,7 +95,7 @@ OG.WorldMap = {
     var hit = -1;
     for (var i = 0; i < 10; i++) {
       var p = this._pos(i);
-      if (Math.hypot(mx - p.x, my - p.y) <= 26) { hit = i + 1 + off; break; }
+      if (Math.hypot(mx - p.x, my - p.y) <= 28) { hit = i + 1 + off; break; }
     }
     var tt = document.getElementById('wmTooltip');
     if (hit < 0) { tt.style.display = 'none'; return; }
@@ -121,8 +111,8 @@ OG.WorldMap = {
     document.getElementById('wmTtDesc').textContent = cfg.desc;
     document.getElementById('wmTtMeta').textContent =
       cfg.waves + ' vagues' + (cfg.unlocks ? ' • Débloque : ' + OG.Plants.DATA[cfg.unlocks].name : '');
-    tt.style.left = Math.min(pos.x + 26, this.w - 255) + 'px';
-    tt.style.top = Math.max(pos.y - 75, 64) + 'px';
+    tt.style.left = Math.min(pos.x + 28, this.w - 275) + 'px';
+    tt.style.top = Math.max(pos.y - 75, 68) + 'px';
     tt.style.display = 'block';
   }
 };

@@ -57,7 +57,7 @@ OG.Audio = {
   hit: function() { this.noise(0.06, 0.04); this.tone(150, 'sawtooth', 0.045, 0.04, 80); },
   eat: function() { this.noise(0.04, 0.05); this.tone(210, 'sawtooth', 0.035, 0.045, 110); },
   die: function() { this.tone(135, 'sawtooth', 0.11, 0.14, 65); },
-  boom: function() { this.tone(65, 'sine', 0.24, 0.42, 32); this.noise(0.12, 0.25); },
+  boom: function() { this.tone(65, 'sine', 0.25, 0.45, 30); this.noise(0.14, 0.28); },
   wave: function() {
     var s = this;
     [330, 440, 554, 659].forEach(function(f, i) { setTimeout(function() { s.tone(f, 'square', 0.09, 0.14); }, i * 80); });

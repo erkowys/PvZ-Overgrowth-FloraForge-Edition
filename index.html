@@ -3,43 +3,88 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PvZ: Overgrowth — FloraForge Edition</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v1.1</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
 
-  <!-- ECRAN TITRE VIVANT -->
+  <!-- ECRAN TITRE ASYMETRIQUE -->
   <section id="screen-menu" class="screen active">
     <canvas id="menuBgCanvas"></canvas>
-    <div class="menu-shell">
-      <div class="brand-crest">
-        <div class="brand-eyebrow">TOWER DEFENSE &bull; FUSION</div>
-        <h1 class="brand-title">PvZ: Overgrowth</h1>
-        <div class="brand-sub">FLORAFORGE EDITION <span class="ver-pill">v1.0</span></div>
+    <div class="menu-layout">
+      <aside class="menu-sidebar">
+        <div class="sidebar-badge">FLORAFORGE EDITION &bull; v1.1</div>
+        <nav class="sidebar-nav">
+          <button class="nav-btn primary" onclick="OG.UI.openChapters()">
+            <span class="nav-kicker">CAMPAGNE</span>
+            <span class="nav-title">Aventure</span>
+          </button>
+          <button class="nav-btn violet" onclick="OG.Grimoire.open()">
+            <span class="nav-kicker">ENCYCLOP&Eacute;DIE</span>
+            <span class="nav-title">Grimoire &amp; Fusions</span>
+          </button>
+          <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
+            <span class="nav-kicker">NOUVEAUT&Eacute;S</span>
+            <span class="nav-title">Changelog v1.1</span>
+          </button>
+          <div class="sidebar-split">
+            <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
+            <button class="nav-btn slate compact" onclick="OG.UI.openSettings()">Param&egrave;tres</button>
+          </div>
+          <button class="nav-btn crimson compact" onclick="OG.ModsAdmin.openAdminCode()">Acc&egrave;s Admin</button>
+        </nav>
+        <div class="sidebar-hint">Raccourcis en jeu : <b>1-6</b> Plantes &bull; <b>X</b> Pelle &bull; <b>Espace</b> Pause &bull; <b>Clic droit</b> Annuler</div>
+      </aside>
+
+      <div class="menu-hero">
+        <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
+        <h1 class="hero-title">PvZ: Overgrowth</h1>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v1.1</span></div>
       </div>
-      <nav class="menu-dock">
-        <button class="wood-btn primary" onclick="OG.UI.openChapters()">
-          <span class="btn-tag">PLAY</span>
-          <span class="btn-label">Aventure</span>
-        </button>
-        <div class="menu-row">
-          <button class="wood-btn violet" onclick="OG.Grimoire.open()">
-            <span class="btn-label">Grimoire</span>
-          </button>
-          <button class="wood-btn teal" onclick="OG.ModsAdmin.openMods()">
-            <span class="btn-label">Mods</span>
-          </button>
+    </div>
+  </section>
+
+  <!-- CHANGELOG -->
+  <section id="screen-changelog" class="screen modal-bg">
+    <div class="stone-frame wide">
+      <header class="frame-head">
+        <div>
+          <div class="frame-kicker">HISTORIQUE DES MISES &Agrave; JOUR</div>
+          <h2>Changelog</h2>
         </div>
-        <div class="menu-row">
-          <button class="wood-btn amber" onclick="OG.UI.openSettings()">
-            <span class="btn-label">Param&egrave;tres</span>
-          </button>
-          <button class="wood-btn crimson" onclick="OG.ModsAdmin.openAdminCode()">
-            <span class="btn-label">Admin</span>
-          </button>
-        </div>
-      </nav>
+        <button class="ghost-btn" onclick="OG.UI.openMenu()">&larr; Menu</button>
+      </header>
+      <div class="changelog-list">
+        <article class="cl-card latest">
+          <div class="cl-head">
+            <span class="cl-ver">v1.1</span>
+            <strong>&laquo; Polish, Scale &amp; Shockwave Update &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>&Eacute;chelle agrandie par d&eacute;faut :</b> suppression du Mode PC, tous les sprites, pois, soleils et cartes s'adaptent en grand format lisible.</li>
+            <li><b>Barres de vie calibr&eacute;es :</b> hauteur individuelle par plante et par zombie, jauge de d&eacute;g&acirc;ts fluide et z&eacute;ro chevauchement.</li>
+            <li><b>Zombie Drapeau rework :</b> aura circulaire compacte (2,2 cases) centr&eacute;e autour de lui + tra&icirc;n&eacute;es dor&eacute;es sur les zombies boost&eacute;s.</li>
+            <li><b>Gargantuar &amp; Impacts :</b> vraie onde de choc enflamm&eacute;e sur le Smash, tremblement d'&eacute;cran (Smash, Cherry Bombe, Coup de T&ecirc;te) et flash blanc &agrave; l'impact.</li>
+            <li><b>Sprites corrig&eacute;s :</b> Chomper redessin&eacute; avec ses yeux expressifs, ses cornes et sa m&acirc;choire anim&eacute;e.</li>
+            <li><b>Freeze Temps r&eacute;par&eacute; :</b> stoppe r&eacute;ellement tous les zombies, projectiles et animations.</li>
+            <li><b>Nouvel &eacute;cran titre &amp; Pause :</b> menu asym&eacute;trique sur diorama vivant + vrai menu Pause (bouton HUD ou touche <b>Espace</b>).</li>
+            <li><b>QoL :</b> fant&ocirc;me de placement &amp; aper&ccedil;u de fusion au survol, soleils magn&eacute;tiques vers le compteur, raccourcis clavier (<b>1-6</b>, <b>X</b>, <b>Espace</b>, <b>Clic droit</b>) et favicon int&eacute;gr&eacute;.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
+            <span class="cl-ver">v1.0</span>
+            <strong>&laquo; FloraForge Rebirth &raquo;</strong>
+          </div>
+          <ul class="cl-items">
+            <li>Refonte de z&eacute;ro de l'architecture (fichiers &agrave; plat), 9 plantes de base, 6 fusions/&eacute;volutions, 11 zombies, 2 actes (Les Plaines + For&ecirc;t Nocturne).</li>
+            <li>Grimoire FloraForge avec arbre de fusion visuel, Gestionnaire de Mods (DMG Teller) et Mod Menu glissable.</li>
+          </ul>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -106,8 +151,9 @@
       </div>
 
       <div class="pick-block">
-        <div class="block-label">Plantes d&eacute;bloqu&eacute;es</div>
+        <div class="block-label">Plantes d&eacute;bloqu&eacute;es (survole pour voir les stats)</div>
         <div id="pickAvail" class="seed-grid-pick"></div>
+        <div id="pickInfoBar" class="pick-info-bar">Survole une plante pour consulter son r&ocirc;le et ses statistiques.</div>
       </div>
 
       <div class="pick-block">
@@ -121,7 +167,7 @@
     </div>
   </section>
 
-  <!-- GRIMOIRE FLORAFORGE (ALMANAC + ARBRE DE FUSION) -->
+  <!-- GRIMOIRE FLORAFORGE -->
   <section id="screen-grimoire" class="screen modal-bg">
     <div class="grimoire-book">
       <header class="frame-head">
@@ -170,7 +216,7 @@
           <div class="frame-kicker">CONFIGURATION</div>
           <h2>Param&egrave;tres</h2>
         </div>
-        <button class="ghost-btn" onclick="OG.UI.openMenu()">&larr; Menu</button>
+        <button class="ghost-btn" onclick="OG.UI.closeSettings()">&larr; Retour</button>
       </header>
 
       <div class="set-section">
@@ -201,10 +247,6 @@
           <span>Mode Paysage (HUD lat&eacute;ral)</span>
           <button class="switch-btn" id="swLand" onclick="OG.UI.toggleOpt('landscapeMode')">OFF</button>
         </div>
-        <div class="set-row">
-          <span>Mode PC (Interface agrandie)</span>
-          <button class="switch-btn" id="swPC" onclick="OG.UI.toggleOpt('pcMode')">OFF</button>
-        </div>
       </div>
 
       <div class="set-section">
@@ -221,20 +263,20 @@
   <section id="screen-game" class="screen">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- HUD SUPERIEUR (PLATEAU BOIS) -->
+    <!-- HUD SUPERIEUR -->
     <div id="hudTop" class="hud-tray">
-      <div class="sun-bank">
-        <canvas id="hudSunIcon" width="28" height="28"></canvas>
+      <div class="sun-bank" id="sunBank">
+        <canvas id="hudSunIcon" width="32" height="32"></canvas>
         <span id="hudSunVal">150</span>
       </div>
       <div id="hudDeck" class="hud-deck"></div>
-      <div id="hudItemSlot" class="item-slot empty" onclick="OG.Engine.clearHeldItem()" title="Objet tenu (cliquer pour rel&acirc;cher)">
-        <canvas id="hudItemCanvas" width="34" height="34"></canvas>
+      <div id="hudItemSlot" class="item-slot empty" onclick="OG.Engine.clearHeldItem()" title="Objet tenu (clic droit ou cliquer ici pour rel&acirc;cher)">
+        <canvas id="hudItemCanvas" width="38" height="38"></canvas>
         <span id="hudItemLabel">Vide</span>
       </div>
       <div class="hud-controls">
-        <button id="btnSpeed" class="hud-icon-btn" onclick="OG.Engine.toggleSpeed()">1x</button>
-        <button class="hud-icon-btn danger" onclick="OG.Engine.exitToMenu()">&#10005;</button>
+        <button id="btnSpeed" class="hud-icon-btn" onclick="OG.Engine.toggleSpeed()" title="Vitesse de jeu">1x</button>
+        <button id="btnPause" class="hud-icon-btn" onclick="OG.Engine.togglePause()" title="Pause (Espace)">&#10074;&#10074;</button>
       </div>
     </div>
 
@@ -248,9 +290,23 @@
         </div>
       </div>
       <div class="zcount-pill">Zombies : <strong id="hudZCount">0</strong></div>
-      <button id="btnShovel" class="shovel-slot" onclick="OG.Engine.toggleShovel()" title="Pelle (retirer une plante)">
-        <canvas id="shovelCanvas" width="38" height="38"></canvas>
+      <button id="btnShovel" class="shovel-slot" onclick="OG.Engine.toggleShovel()" title="Pelle (Touche X)">
+        <canvas id="shovelCanvas" width="42" height="42"></canvas>
       </button>
+    </div>
+
+    <!-- MENU PAUSE -->
+    <div id="pauseOverlay" class="battle-overlay">
+      <div class="result-card pause-card">
+        <div class="result-kicker">PARTIE EN PAUSE</div>
+        <h2 style="color:#ffe866;">PAUSE</h2>
+        <div class="pause-actions">
+          <button class="wood-btn primary" onclick="OG.Engine.togglePause()">Reprendre</button>
+          <button class="wood-btn amber" onclick="OG.Engine.restartLevel()">Recommencer</button>
+          <button class="wood-btn teal" onclick="OG.UI.openSettingsFromPause()">Param&egrave;tres</button>
+          <button class="wood-btn crimson" onclick="OG.Engine.exitToMenu()">Quitter vers le Menu</button>
+        </div>
+      </div>
     </div>
 
     <!-- OVERLAY FIN DE PARTIE -->
@@ -326,7 +382,7 @@
 
 </div>
 
-<!-- SCRIPTS A PLAT (ZERO SOUS-DOSSIERS) -->
+<!-- SCRIPTS A PLAT -->
 <script src="data-plants.js"></script>
 <script src="data-zombies.js"></script>
 <script src="data-levels.js"></script>

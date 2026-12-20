@@ -9,7 +9,7 @@ OG.ModsAdmin = {
 
   CATALOG: [
     {
-      id: 'dmg_teller', name: 'DMG Teller', version: 'v1.0', author: 'FloraForge',
+      id: 'dmg_teller', name: 'DMG Teller', version: 'v1.1', author: 'FloraForge',
       desc: 'Affiche les chiffres de dégâts flottants à l\'impact : rouge sur les zombies, magenta sur les plantes.'
     }
   ],
@@ -70,12 +70,9 @@ OG.ModsAdmin = {
     }
   },
 
-  // ── ADMIN ──
   openAdminCode: function() {
     OG.Audio.click();
-    try {
-      if (localStorage.getItem('og_admin_ok') === '1') { this.openAdminPanel(); return; }
-    } catch (e) {}
+    try { if (localStorage.getItem('og_admin_ok') === '1') { this.openAdminPanel(); return; } } catch (e) {}
     document.getElementById('adminCodeInput').value = '';
     document.getElementById('adminCodeErr').textContent = '';
     document.getElementById('adminCodeModal').style.display = 'flex';
@@ -115,9 +112,7 @@ OG.ModsAdmin = {
     document.getElementById('modMenu').style.display = 'block';
     document.getElementById('modDrawerBody').style.display = 'block';
     document.getElementById('modCollapseBtn').innerHTML = '&minus;';
-    this._buildZGrid();
-    this._initDrag();
-    this._syncMM();
+    this._buildZGrid(); this._initDrag(); this._syncMM();
   },
   hideModMenu: function() {
     document.getElementById('modMenu').style.display = 'none';
@@ -130,8 +125,14 @@ OG.ModsAdmin = {
     btn.innerHTML = open ? '+' : '&minus;';
   },
   giveSun: function() { OG.State.sun += 10000; OG.Audio.sun(); OG.UI.toast('+10 000 Soleil !'); },
-  toggleFreeze: function() { OG.State.timeFrozen = !OG.State.timeFrozen; this._syncMM(); },
-  toggleNoCool: function() { OG.State.noCooldown = !OG.State.noCooldown; this._syncMM(); },
+  toggleFreeze: function() {
+    OG.State.timeFrozen = !OG.State.timeFrozen; this._syncMM();
+    OG.UI.toast(OG.State.timeFrozen ? 'Temps gelé !' : 'Temps relancé !');
+  },
+  toggleNoCool: function() {
+    OG.State.noCooldown = !OG.State.noCooldown; this._syncMM();
+    OG.UI.toast(OG.State.noCooldown ? 'Cooldown x0 actif !' : 'Cooldown normal.');
+  },
   dropItem: function(type) {
     OG.Engine.spawnItem(type, OG.Engine.cx(4), OG.Engine.cy(2));
     OG.UI.toast('Objet généré au centre du jardin !');

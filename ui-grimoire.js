@@ -40,9 +40,9 @@ OG.Grimoire = {
       var data = tab === 'plants' ? OG.Plants.DATA[id] : OG.Zombies.DATA[id];
       var tile = document.createElement('div');
       tile.className = 'grim-tile';
-      var cv = document.createElement('canvas'); cv.width = 64; cv.height = 68;
-      if (tab === 'plants') OG.PlantArt.drawPreview(cv.getContext('2d'), id, 64, 68, 0);
-      else OG.ZombieArt.drawPreview(cv.getContext('2d'), id, 64, 68, 0);
+      var cv = document.createElement('canvas'); cv.width = 66; cv.height = 70;
+      if (tab === 'plants') OG.PlantArt.drawPreview(cv.getContext('2d'), id, 66, 70, 0);
+      else OG.ZombieArt.drawPreview(cv.getContext('2d'), id, 66, 70, 0);
       var sp = document.createElement('span'); sp.textContent = data.name;
       tile.appendChild(cv); tile.appendChild(sp);
       tile.onclick = function() {
@@ -62,10 +62,10 @@ OG.Grimoire = {
     var d = tab === 'plants' ? OG.Plants.DATA[id] : OG.Zombies.DATA[id];
 
     var hero = document.createElement('div'); hero.className = 'grim-hero';
-    var hcv = document.createElement('canvas'); hcv.width = 96; hcv.height = 104;
+    var hcv = document.createElement('canvas'); hcv.width = 100; hcv.height = 108;
     this.animTargets.push({ cv: hcv, kind: tab, id: id });
     var hinfo = document.createElement('div');
-    hinfo.innerHTML = '<h3 style="font-size:21px;color:#ffe678;">' + d.name + '</h3>' +
+    hinfo.innerHTML = '<h3 style="font-size:22px;color:#ffe678;">' + d.name + '</h3>' +
       '<span class="grim-role">' + d.role + '</span>';
     hero.appendChild(hcv); hero.appendChild(hinfo);
     box.appendChild(hero);
@@ -84,7 +84,6 @@ OG.Grimoire = {
     });
     box.appendChild(stats);
 
-    // Arbre visuel des Fusions & Évolutions
     if (tab === 'plants') {
       var recs = OG.Plants.getRecipesFor(id);
       if (recs.length) {
@@ -96,17 +95,17 @@ OG.Grimoire = {
           var row = document.createElement('div');
           row.className = 'recipe-row' + (r.kind === 'upgrade' ? ' upg' : '');
 
-          var c1 = document.createElement('canvas'); c1.width = 44; c1.height = 46;
-          OG.PlantArt.drawPreview(c1.getContext('2d'), r.base, 44, 46, 0);
+          var c1 = document.createElement('canvas'); c1.width = 46; c1.height = 48;
+          OG.PlantArt.drawPreview(c1.getContext('2d'), r.base, 46, 48, 0);
           var op1 = document.createElement('span'); op1.className = 'recipe-op'; op1.textContent = '+';
 
-          var c2 = document.createElement('canvas'); c2.width = 44; c2.height = 46;
-          if (r.withPlant) OG.PlantArt.drawPreview(c2.getContext('2d'), r.withPlant, 44, 46, 0);
-          else OG.PlantArt.itemIcon(c2.getContext('2d'), r.withItem, 22, 26, 1.05);
+          var c2 = document.createElement('canvas'); c2.width = 46; c2.height = 48;
+          if (r.withPlant) OG.PlantArt.drawPreview(c2.getContext('2d'), r.withPlant, 46, 48, 0);
+          else OG.PlantArt.itemIcon(c2.getContext('2d'), r.withItem, 23, 27, 1.08);
 
           var op2 = document.createElement('span'); op2.className = 'recipe-op'; op2.textContent = '→';
 
-          var c3 = document.createElement('canvas'); c3.width = 52; c3.height = 54;
+          var c3 = document.createElement('canvas'); c3.width = 54; c3.height = 56;
           self.animTargets.push({ cv: c3, kind: 'plants', id: r.result });
 
           var ri = document.createElement('div'); ri.className = 'recipe-info';
