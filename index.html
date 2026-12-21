@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PvZ: Overgrowth — FloraForge Edition v3.0 — The Fragment Update</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v3.0.1 — The Fragment Update</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,7 +21,7 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">THE FRAGMENT UPDATE &bull; v3.0</div>
+        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">THE FRAGMENT UPDATE &bull; v3.0.1</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
@@ -37,7 +37,7 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">PATCH NOTES</span>
-            <span class="nav-title">Changelog v3.0</span>
+            <span class="nav-title">Changelog v3.0.1</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
@@ -50,7 +50,7 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v3.0</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v3.0.1</span></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
@@ -87,9 +87,22 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v3.0.1</span>
+            <strong>&laquo; True Fusion Sprites &amp; Anti-Lag Engine &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Refonte de z&eacute;ro des 3 fusions Fragment de Pois (z&eacute;ro recyclage) :</b>
+              <b><code>Carnivore Shooter</code></b> (cr&eacute;ature hybride vert-violet unifi&eacute;e qui tire ses pois directement depuis sa propre m&acirc;choire-canon dent&eacute;e),
+              <b><code>Grenade Shooter</code></b> (vrai fruit grenade rubis &agrave; couronne dentel&eacute;e et plaques vert kaki + projectile fruit grenade qui &eacute;clate en graines explosives) et
+              <b><code>Healer Shooter</code></b> (canon-calice alchimiste en aubergine parcouru de veines &eacute;meraude avec noyau curatif lumineux).</li>
+            <li><b>Optimisations Anti-Lag (0 changement sur la difficult&eacute; ou le gameplay) :</b> pr&eacute;-rendu du terrain statique sur canvas hors-&eacute;cran (<code>drawImage</code> unique par frame), suppression des <code>shadowBlur</code> co&ucirc;teux (Spore Zombie), pr&eacute;-calcul des auras de zombies en O(N) au lieu de O(N&sup2;), rendu all&eacute;g&eacute; des nuages toxiques, mise &agrave; jour DOM du HUD uniquement sur changement et plafond propre sur les particules visuelles.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v3.0</span>
             <strong>&laquo; The Fragment Update &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>Difficult&eacute; revue &agrave; la hausse (vrai challenge tactique) :</b> PV des zombies augment&eacute;s (+20 &agrave; +25%, ex. Basic 330 HP, Fat 620 HP, Gargantuar 3600 HP), vitesse augment&eacute;e (+15%), spawns plus rapides et <b>+1 &agrave; +2 vagues suppl&eacute;mentaires</b> dans les niveaux avanc&eacute;s (niveaux 5&ndash;10 et For&ecirc;t 2&ndash;5).</li>

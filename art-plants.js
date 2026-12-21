@@ -575,66 +575,331 @@ export const PlantArt = {
     ct.restore();
   },
 
+  // ── GRENADE SHOOTER (v3.0.1) : Vraie fusion Fruit Grenade / Fraise + Fragment de Pois (mortier rubis à couronne) ──
   _grenadeShooter: function(ct, f) {
-    var bob = Math.sin((f || 0) * 0.11) * 2.4;
-    var spark = Math.sin((f || 0) * 0.45) * 1.8;
-    this._baseLeaves(ct, '#468a28', '#1f4412');
-    this._stem(ct, 0, -32 + bob, '#346620');
-    // Tête hybride Fraise-Grenade (olive-écarlate + motif quadrillé tactique)
-    this._shooterHead(ct, 0, -44 + bob, 17, '#ff7866', '#b82434', '#4d0a18', ((f || 0) % 210) < 6);
-    // Bande tactique verte sur la tête + graines dorées
-    ct.strokeStyle = '#2d4e20'; ct.lineWidth = 2.6;
-    ct.beginPath(); ct.arc(0, -44 + bob, 15.5, Math.PI * 0.75, Math.PI * 1.55); ct.stroke();
-    ct.fillStyle = '#ffe878';
-    [[-6, -48], [-1, -51], [-8, -38], [1, -36]].forEach(function(p) {
-      ct.beginPath(); ct.arc(p[0], p[1] + bob, 1.5, 0, Math.PI * 2); ct.fill();
-    });
-    // Goupille métallique & anneau de grenade au sommet
-    ct.fillStyle = '#7e8c98'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
-    ct.fillRect(-5, -66 + bob, 10, 6); ct.strokeRect(-5, -66 + bob, 10, 6);
-    ct.strokeStyle = '#ffd449'; ct.lineWidth = 2.2;
-    ct.beginPath(); ct.arc(-10, -64 + bob, 5, 0, Math.PI * 2); ct.stroke();
-    // Étincelle de mèche au bout du canon
-    ct.fillStyle = '#ffcc22'; ct.beginPath(); ct.arc(28, -51 + bob + spark * 0.4, 3.6, 0, Math.PI * 2); ct.fill();
-    ct.fillStyle = '#ff3814'; ct.beginPath(); ct.arc(28, -51 + bob + spark * 0.4, 1.8, 0, Math.PI * 2); ct.fill();
-  },
+    var bob = Math.sin((f || 0) * 0.11) * 2.2;
+    var pulse = 1 + Math.sin((f || 0) * 0.16) * 0.025;
+    var blink = ((f || 0) % 220) < 6;
 
-  _healerShooter: function(ct, f) {
-    var bob = Math.sin((f || 0) * 0.10) * 2.3;
-    // Halo curatif doux
-    var halo = ct.createRadialGradient(0, -45 + bob, 6, 0, -45 + bob, 32);
-    halo.addColorStop(0, 'rgba(70, 255, 155, 0.36)');
-    halo.addColorStop(1, 'rgba(70, 255, 155, 0)');
-    ct.fillStyle = halo; ct.beginPath(); ct.arc(0, -45 + bob, 32, 0, Math.PI * 2); ct.fill();
+    // Feuilles trapues vert kaki / émeraude
+    this._baseLeaves(ct, '#4ca22c', '#1e4e14');
 
-    this._baseLeaves(ct, '#44e07a', '#197c3a');
-    this._stem(ct, 0, -33 + bob, '#34a852');
-    // Tête Aubergine-Peashooter violet-émeraude
-    this._shooterHead(ct, 0, -45 + bob, 17, '#e29eff', '#8834d2', '#3a0c6a', ((f || 0) % 230) < 6);
-    // Calice vert d'aubergine + croix curative lumineuse
-    ct.fillStyle = '#38c848'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
-    ct.beginPath(); ct.ellipse(-2, -61 + bob, 12, 4.5, -0.1, 0, Math.PI * 2); ct.fill(); ct.stroke();
-    ct.strokeStyle = '#7affb2'; ct.lineWidth = 2.8; ct.lineCap = 'round';
-    ct.beginPath();
-    ct.moveTo(-4, -52 + bob); ct.lineTo(-4, -44 + bob);
-    ct.moveTo(-8, -48 + bob); ct.lineTo(0, -48 + bob);
-    ct.stroke();
-    // Orbe vert lumineux prêt dans le canon
-    ct.fillStyle = 'rgba(110, 255, 170, 0.85)';
-    ct.beginPath(); ct.arc(27, -45 + bob, 4.2, 0, Math.PI * 2); ct.fill();
-  },
-
-  _carnivoreShooter: function(ct, f, digesting, biteAnim, swallowAnim, digestRatio) {
-    // Hybride Chomper + Fragment de Pois : corps & mâchoire de Chomper + canon Peashooter vert intégré sur le côté !
-    var bob = Math.sin((f || 0) * 0.1) * 2.5;
-    this._chomper(ct, f, digesting, biteAnim, swallowAnim, digestRatio);
-    // Petite tourelle Peashooter verte fusionnée sur la tige (tire des pois normaux quand il ne digère pas)
     ct.save();
-    var scP = digesting ? 0.82 : 1.0;
-    ct.translate(18, -28 + bob);
-    ct.scale(scP, scP);
-    this._shooterHead(ct, 0, 0, 10.5, '#9eff4e', '#44b81a', '#1b640a', ((f || 0) % 240) < 7);
+    ct.translate(0, bob);
+    ct.scale(pulse, pulse);
+
+    // Tige épaisse & courte (base de mortier solide)
+    ct.fillStyle = '#336c1c'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.beginPath();
+    ct.moveTo(-7, 1); ct.lineTo(-9, -15); ct.lineTo(9, -15); ct.lineTo(7, 1);
+    ct.closePath(); ct.fill(); ct.stroke();
+
+    // Couronne dentelée de fruit grenade (calice rouge-or au sommet)
+    ct.fillStyle = '#b6182c'; ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
+    ct.beginPath();
+    ct.moveTo(-10, -52);
+    ct.lineTo(-12, -65); ct.lineTo(-5, -58);
+    ct.lineTo(0, -68); ct.lineTo(5, -58);
+    ct.lineTo(12, -65); ct.lineTo(10, -52);
+    ct.closePath(); ct.fill(); ct.stroke();
+    // Reflet doré sur la couronne
+    ct.fillStyle = '#ff9988';
+    ct.beginPath(); ct.moveTo(-2, -64); ct.lineTo(0, -66); ct.lineTo(2, -64); ct.lineTo(0, -57); ct.closePath(); ct.fill();
+
+    // Corps ovoïde trapu de Grenade (fruit rouge rubis profond)
+    var g = ct.createRadialGradient(-8, -42, 3, -2, -33, 27);
+    g.addColorStop(0, '#ff6878');
+    g.addColorStop(0.45, '#c91430');
+    g.addColorStop(0.85, '#7a0a1c');
+    g.addColorStop(1, '#440410');
+    ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.5;
+    ct.beginPath();
+    ct.ellipse(-2, -33, 22, 21, 0, 0, Math.PI * 2);
+    ct.fill(); ct.stroke();
+
+    // Plaques blindées segmentées vert kaki sur le flanc arrière (clin d'œil grenade à fragmentation + fragment de pois)
+    ct.fillStyle = '#3f6a28'; ct.strokeStyle = this.INK; ct.lineWidth = 1.9;
+    ct.beginPath();
+    ct.arc(-2, -33, 21.5, Math.PI * 0.65, Math.PI * 1.42);
+    ct.quadraticCurveTo(-8, -33, -12, -16);
+    ct.closePath(); ct.fill(); ct.stroke();
+    ct.strokeStyle = '#1d3812'; ct.lineWidth = 1.5;
+    ct.beginPath();
+    ct.moveTo(-22, -37); ct.lineTo(-10, -35);
+    ct.moveTo(-21, -27); ct.lineTo(-10, -28);
+    ct.stroke();
+
+    // Fente lumineuse sur le fruit révélant des grains de grenade rubis brillants
+    ct.fillStyle = '#36040e';
+    ct.beginPath();
+    ct.ellipse(-10, -24, 6.5, 4.2, 0.35, 0, Math.PI * 2);
+    ct.fill();
+    ct.fillStyle = '#ff3858';
+    [[-12, -25], [-9, -23], [-7, -25], [-10, -22]].forEach(function(aril) {
+      ct.beginPath(); ct.arc(aril[0], aril[1], 1.7, 0, Math.PI * 2); ct.fill();
+    });
+    ct.fillStyle = '#ffd2dc';
+    ct.beginPath(); ct.arc(-12.3, -25.4, 0.6, 0, Math.PI * 2); ct.arc(-9.3, -23.4, 0.6, 0, Math.PI * 2); ct.fill();
+
+    // Graines dorées de fraise sur le haut du front
+    ct.fillStyle = '#ffe678';
+    [[-4, -46], [3, -48], [-8, -42], [7, -44]].forEach(function(sd) {
+      ct.beginPath(); ct.arc(sd[0], sd[1], 1.4, 0, Math.PI * 2); ct.fill();
+    });
+
+    // Gros canon-mortier organique court et large intégré directement à l'avant du fruit
+    var cg = ct.createLinearGradient(10, -45, 10, -21);
+    cg.addColorStop(0, '#e82844'); cg.addColorStop(0.55, '#a81428'); cg.addColorStop(1, '#580814');
+    ct.fillStyle = cg; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.beginPath();
+    ct.moveTo(12, -42);
+    ct.lineTo(29, -46);
+    ct.lineTo(29, -21);
+    ct.lineTo(12, -25);
+    ct.closePath(); ct.fill(); ct.stroke();
+    // Bague vert blindé autour du canon-mortier
+    ct.fillStyle = '#4c802e';
+    ct.fillRect(16, -44, 5, 21); ct.strokeRect(16, -44, 5, 21);
+    // Gueule sombre du mortier + grain rouge incandescent prêt à partir
+    ct.fillStyle = '#18060a';
+    ct.beginPath(); ct.ellipse(29, -33.5, 4.5, 11.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = '#ff6044';
+    ct.beginPath(); ct.arc(28.5, -33.5, 4.2, 0, Math.PI * 2); ct.fill();
+
+    // Oeil expressif déterminé
+    ct.fillStyle = '#fff'; ct.strokeStyle = this.INK; ct.lineWidth = 1.9;
+    ct.beginPath(); ct.ellipse(5, -39, 5.6, blink ? 1.4 : 6.2, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    if (!blink) {
+      ct.fillStyle = '#141214'; ct.beginPath(); ct.arc(6.5, -38.8, 2.9, 0, Math.PI * 2); ct.fill();
+      ct.fillStyle = '#fff'; ct.beginPath(); ct.arc(5.3, -40.5, 1.2, 0, Math.PI * 2); ct.fill();
+    }
+    // Sourcil froncé
+    ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.beginPath(); ct.moveTo(-1, -46); ct.lineTo(11, -43); ct.stroke();
+
     ct.restore();
+  },
+
+  // ── HEALER SHOOTER (v3.0.1) : Vraie fusion Aubergine + Fragment de Pois (canon-calice alchimiste) ──
+  _healerShooter: function(ct, f) {
+    var bob = Math.sin((f || 0) * 0.09) * 2.2;
+    var glowP = 0.5 + 0.5 * Math.sin((f || 0) * 0.14);
+    var blink = ((f || 0) % 230) < 6;
+
+    // Halo curatif léger (sans gradient coûteux)
+    ct.fillStyle = 'rgba(72, 255, 160, ' + (0.14 + glowP * 0.10).toFixed(2) + ')';
+    ct.beginPath(); ct.arc(4, -36 + bob, 29, 0, Math.PI * 2); ct.fill();
+
+    // Feuilles émeraude lumineuses
+    this._baseLeaves(ct, '#3ee07a', '#16743c');
+
+    ct.save();
+    ct.translate(0, bob);
+
+    // Corps d'aubergine bombé incliné vers l'avant (zéro recyclage de _shooterHead)
+    var eg = ct.createRadialGradient(-9, -42, 3, -3, -32, 28);
+    eg.addColorStop(0, '#df96ff');
+    eg.addColorStop(0.45, '#862ec8');
+    eg.addColorStop(1, '#32085c');
+    ct.fillStyle = eg; ct.strokeStyle = this.INK; ct.lineWidth = 2.5;
+    ct.beginPath();
+    ct.ellipse(-4, -31, 19, 25, 0.18, 0, Math.PI * 2);
+    ct.fill(); ct.stroke();
+
+    // Veines d'énergie curative vert-émeraude parcourant le corps d'aubergine
+    ct.strokeStyle = 'rgba(110, 255, 185, ' + (0.65 + glowP * 0.30).toFixed(2) + ')';
+    ct.lineWidth = 2.1; ct.lineCap = 'round';
+    ct.beginPath();
+    ct.moveTo(-14, -14); ct.quadraticCurveTo(-8, -26, -2, -34);
+    ct.moveTo(-6, -10); ct.quadraticCurveTo(2, -22, 10, -33);
+    ct.stroke();
+
+    // Calice-collerette de feuilles royales au sommet de l'aubergine
+    ct.fillStyle = '#36c456'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.beginPath();
+    ct.moveTo(-16, -50);
+    ct.quadraticCurveTo(-8, -62, 0, -56);
+    ct.quadraticCurveTo(6, -63, 12, -49);
+    ct.quadraticCurveTo(0, -45, -16, -50);
+    ct.closePath(); ct.fill(); ct.stroke();
+    // Petit pédoncule courbé
+    ct.strokeStyle = '#228c38'; ct.lineWidth = 3.2;
+    ct.beginPath(); ct.moveTo(-2, -57); ct.quadraticCurveTo(-6, -65, -11, -63); ct.stroke();
+
+    // Bouche-corolle cristalline de canon (fusion directe avec le Fragment de Pois)
+    var cg = ct.createLinearGradient(8, -46, 28, -22);
+    cg.addColorStop(0, '#58e88a'); cg.addColorStop(0.5, '#26a85c'); cg.addColorStop(1, '#125e34');
+    ct.fillStyle = cg; ct.strokeStyle = this.INK; ct.lineWidth = 2.3;
+    ct.beginPath();
+    ct.moveTo(8, -42);
+    ct.quadraticCurveTo(18, -46, 28, -49);
+    ct.lineTo(28, -21);
+    ct.quadraticCurveTo(18, -24, 8, -27);
+    ct.closePath(); ct.fill(); ct.stroke();
+
+    // Intérieur lumineux du canon-calice + noyau curatif pulsant
+    ct.fillStyle = '#0c2e1c';
+    ct.beginPath(); ct.ellipse(27.5, -35, 5, 13.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = '#7affb8';
+    ct.beginPath(); ct.arc(26.5, -35, 5.2 + glowP * 1.4, 0, Math.PI * 2); ct.fill();
+    // Petite croix blanche curative gravée dans le noyau
+    ct.strokeStyle = '#ffffff'; ct.lineWidth = 2;
+    ct.beginPath();
+    ct.moveTo(26.5, -38.5); ct.lineTo(26.5, -31.5);
+    ct.moveTo(23.5, -35); ct.lineTo(29.5, -35);
+    ct.stroke();
+
+    // Emblème '+' émeraude sur le flanc
+    ct.strokeStyle = '#9effc8'; ct.lineWidth = 2.6;
+    ct.beginPath();
+    ct.moveTo(-11, -33); ct.lineTo(-11, -25);
+    ct.moveTo(-15, -29); ct.lineTo(-7, -29);
+    ct.stroke();
+
+    // Yeux bienveillants mais concentrés
+    ct.fillStyle = '#fff'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+    ct.beginPath(); ct.ellipse(4, -40, 5.2, blink ? 1.3 : 5.8, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    if (!blink) {
+      ct.fillStyle = '#180c2e'; ct.beginPath(); ct.arc(5.3, -40, 2.5, 0, Math.PI * 2); ct.fill();
+      ct.fillStyle = '#a8ffda'; ct.beginPath(); ct.arc(4.2, -41.5, 1.1, 0, Math.PI * 2); ct.fill();
+    }
+
+    ct.restore();
+  },
+
+  // ── CARNIVORE SHOOTER (v3.0.1) : VRAIE FUSION UNIFIÉE Chomper + Fragment de Pois (ZÉRO mini-peashooter collé !) ──
+  _carnivoreShooter: function(ct, f, digesting, biteAnim, swallowAnim, digestRatio) {
+    var sw = swallowAnim || 0;
+    var bob = Math.sin((f || 0) * 0.1) * 2.4;
+    var chew = digesting ? Math.sin((f || 0) * 0.34) : 0;
+
+    // Feuilles hybrides vert vif & pointes violettes
+    this._baseLeaves(ct, '#52d828', '#381c68');
+
+    // Tige musclée vert émeraude à nervures violettes
+    this._stem(ct, -3, -45 + bob, '#3aa822');
+    ct.strokeStyle = '#7c2cc4'; ct.lineWidth = 2.2;
+    ct.beginPath(); ct.moveTo(-1, -4); ct.quadraticCurveTo(-6, -22, -3, -42 + bob); ct.stroke();
+
+    if (digesting) {
+      var bulge = 1 + Math.abs(chew) * 0.12;
+      ct.fillStyle = '#3d9e28'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+      ct.beginPath(); ct.ellipse(-3, -24 + bob, 14.5 * bulge, 13.5 * bulge, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = 'rgba(180, 120, 255, 0.36)';
+      ct.beginPath(); ct.ellipse(-3, -24 + bob, 8.5, 7.5, 0, 0, Math.PI * 2); ct.fill();
+    }
+
+    var lungeX = sw > 0 ? Math.sin(sw * Math.PI) * 14 : (biteAnim > 0 ? Math.sin(biteAnim * Math.PI) * 9 : 0);
+    var gx = -2 + lungeX, gy = -56 + bob + (digesting ? chew * 1.8 : 0);
+    var R = digesting ? (27 + Math.abs(chew) * 2.1) : (sw > 0 ? 27 : 25);
+
+    // Crête arrière de feuilles-épines (fusion feuille Peashooter + crête de Chomper)
+    ct.fillStyle = '#38a81c'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.beginPath();
+    ct.moveTo(gx - 18, gy - 6);
+    ct.quadraticCurveTo(gx - 35, gy - 18, gx - 28, gy + 2);
+    ct.quadraticCurveTo(gx - 22, gy + 6, gx - 16, gy + 2);
+    ct.closePath(); ct.fill(); ct.stroke();
+
+    // Cornes hybrides vert-violet sur le sommet du crâne
+    [[-10, gy - R + 5, -0.28], [7, gy - R + 4, 0.24]].forEach(function(h) {
+      ct.save(); ct.translate(h[0] + lungeX, h[1]); ct.rotate(h[2]);
+      ct.fillStyle = '#b462ff'; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 2;
+      ct.beginPath(); ct.moveTo(-5.5, 6); ct.lineTo(0, -12); ct.lineTo(5.5, 6); ct.closePath(); ct.fill(); ct.stroke();
+      ct.restore();
+    });
+
+    // GROSSE TÊTE CARNASSIÈRE VERT ÉMERAUDE À TACHES VIOLETTES (vrai corps fusionné)
+    var g = ct.createRadialGradient(gx - 8, gy - 10, 3, gx, gy, R);
+    g.addColorStop(0, '#a8ff5a');
+    g.addColorStop(0.52, '#3eb824');
+    g.addColorStop(1, '#185e16');
+    ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
+    ct.beginPath();
+    ct.ellipse(gx, gy, R * (digesting ? 1.14 : 1.04), R * (digesting ? 0.96 : 0.98), 0, 0, Math.PI * 2);
+    ct.fill(); ct.stroke();
+
+    // Taches organiques violettes (ADN Chomper fusionné dans la peau verte)
+    ct.fillStyle = 'rgba(138, 42, 212, 0.52)';
+    ct.beginPath(); ct.ellipse(gx - 12, gy - 6, 5.5, 4, -0.3, 0, Math.PI * 2); ct.fill();
+    ct.beginPath(); ct.ellipse(gx - 6, gy - 17, 4.5, 3, 0.2, 0, Math.PI * 2); ct.fill();
+    ct.beginPath(); ct.ellipse(gx - 14, gy + 8, 4, 3, 0.4, 0, Math.PI * 2); ct.fill();
+
+    // Yeux féroces jaune-or
+    var squint = digesting ? 0.55 : (biteAnim > 0.2 ? 0.65 : 1);
+    [[gx - 7, gy - 10], [gx + 9, gy - 10]].forEach(function(e, idx) {
+      ct.fillStyle = '#fffbe0'; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 1.9;
+      ct.beginPath(); ct.ellipse(e[0], e[1], 6.4, 6.6 * squint, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#180c24';
+      ct.beginPath(); ct.arc(e[0] + 1.6, e[1], 3.0, 0, Math.PI * 2); ct.fill();
+      ct.fillStyle = '#fff';
+      ct.beginPath(); ct.arc(e[0] - 0.4, e[1] - 2, 1.3, 0, Math.PI * 2); ct.fill();
+      ct.strokeStyle = PlantArt.INK; ct.lineWidth = 2.2;
+      ct.beginPath();
+      if (idx === 0) { ct.moveTo(e[0] - 6, e[1] - 7); ct.lineTo(e[0] + 5, e[1] - 4); }
+      else { ct.moveTo(e[0] + 6, e[1] - 7); ct.lineTo(e[0] - 5, e[1] - 4); }
+      ct.stroke();
+    });
+
+    // ÉNORME MÂCHOIRE-CANON : lèvres violettes-vertes évasées formant un canon organique denté !
+    var open = sw > 0
+      ? (sw > 0.45 ? 1.55 : sw / 0.45 * 1.45)
+      : digesting
+        ? (0.14 + Math.abs(chew) * 0.16)
+        : Math.min(1, 0.46 + Math.sin((f || 0) * 0.14) * 0.12 + biteAnim * 0.60);
+    var my = gy + 7;
+
+    // Collerette/bourrelet de canon organique autour de la mâchoire (tire les pois directement de sa gueule !)
+    ct.fillStyle = '#7e26c4'; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.beginPath();
+    ct.ellipse(gx + 10, my, 17 + (sw > 0 ? 5 : 0), 7 + open * 10.5, 0, 0, Math.PI * 2);
+    ct.fill(); ct.stroke();
+
+    // Intérieur profond de la gueule-canon
+    ct.fillStyle = '#160618';
+    ct.beginPath();
+    ct.ellipse(gx + 11, my, 13.5 + (sw > 0 ? 4 : 0), 4 + open * 8.5, 0, 0, Math.PI * 2);
+    ct.fill();
+
+    // Petit pois lumineux prêt au fond de la gueule quand il ne digère pas !
+    if (!digesting && sw <= 0) {
+      ct.fillStyle = '#78f438'; ct.strokeStyle = '#1a480a'; ct.lineWidth = 1.4;
+      ct.beginPath(); ct.arc(gx + 12, my + 1, 4.8, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#d4ffaa'; ct.beginPath(); ct.arc(gx + 10.6, my - 0.5, 1.5, 0, Math.PI * 2); ct.fill();
+    }
+
+    // Avalement : zombie aspiré dans la gueule
+    if (sw > 0) {
+      var pullX = gx + 14 + sw * 22;
+      var zSc = Math.max(0.25, sw * 0.9);
+      ct.save(); ct.translate(pullX, my + 2); ct.scale(zSc, zSc);
+      ct.fillStyle = '#8eb372'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+      ct.beginPath(); ct.arc(0, -4, 11, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#485d72'; ct.fillRect(-6, 4, 16, 12); ct.strokeRect(-6, 4, 16, 12);
+      ct.restore();
+    }
+
+    // Digestion : main de zombie qui dépasse + bulles vertes
+    if (digesting) {
+      ct.save(); ct.translate(gx + 22, my + 2 + chew * 2); ct.rotate(0.25 + chew * 0.2);
+      ct.fillStyle = '#8eb372'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+      ct.fillRect(-2, -3, 12, 6); ct.strokeRect(-2, -3, 12, 6);
+      ct.beginPath(); ct.arc(11, 0, 4.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+      var bOff = ((f || 0) * 0.6) % 16;
+      ct.fillStyle = 'rgba(155, 255, 115, ' + (0.75 - bOff / 22).toFixed(2) + ')';
+      ct.beginPath(); ct.arc(gx + 14, gy - 14 - bOff, 3, 0, Math.PI * 2); ct.fill();
+    }
+
+    // Crocs acérés autour de la gueule-canon
+    ct.fillStyle = '#f8f8f0';
+    for (var i = -2; i <= 2; i++) {
+      ct.beginPath();
+      ct.moveTo(gx + 10 + i * 4.8 - 2.1, my - 3.5);
+      ct.lineTo(gx + 10 + i * 4.8, my + 3.8 + open * 3.2);
+      ct.lineTo(gx + 10 + i * 4.8 + 2.1, my - 3.5);
+      ct.fill();
+    }
   },
 
   itemIcon: function(ct, type, cx, cy, sc) {
@@ -670,7 +935,7 @@ export const PlantArt = {
       ct.beginPath(); ct.moveTo(-11, 5); ct.lineTo(-6, 7); ct.lineTo(-8, 11); ct.stroke();
       // Logo gravé lumineux vert de Peashooter au centre de la pierre
       ct.save();
-      ct.shadowColor = '#66ff44'; ct.shadowBlur = 5;
+      
       ct.fillStyle = '#62eb34'; ct.strokeStyle = '#1b5a10'; ct.lineWidth = 1.2;
       // Tête ronde gravée
       ct.beginPath(); ct.arc(-2.5, -1, 5.4, 0, Math.PI * 2); ct.fill(); ct.stroke();

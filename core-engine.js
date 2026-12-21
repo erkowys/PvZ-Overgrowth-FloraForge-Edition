@@ -423,7 +423,8 @@ export const Engine = {
                 var hasZC = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > self.cx(c) - 10 && z.x <= S.gridOffX + S.COLS * S.cellW + 16; });
                 if (hasZC) {
                   var cSc = Scene.plantScale(S);
-                  S.projectiles.push({ x: this.cx(c) + cSc * 34, y: Scene.groundY(S, r) - cSc * 28, row: r, dmg: cDef.peaDmg || 20, speed: cDef.projSpeed || 305, type: 'peashooter' });
+                  pl.recoil = 0.55;
+                  S.projectiles.push({ x: this.cx(c) + cSc * 26, y: Scene.groundY(S, r) - cSc * 49, row: r, dmg: cDef.peaDmg || 20, speed: cDef.projSpeed || 305, type: 'peashooter' });
                   Audio.shoot();
                   pl.peaTimer = cDef.peaInterval || 3200;
                 } else {
@@ -699,9 +700,9 @@ export const Engine = {
                 this.damageZombie(oz, p.splashDmg || 18);
               }
             }
-            this.spawnShockwave(p.x, gY, gRad, '#ff5822', 0.34);
-            this.spawnBurst(p.x, gY, '#ff7733', 14);
-            this.spawnBurst(p.x, gY, '#ffd449', 8);
+            this.spawnShockwave(p.x, gY, gRad, '#ff2a48', 0.34);
+            this.spawnBurst(p.x, gY, '#e6183a', 14);
+            this.spawnBurst(p.x, gY, '#ff88a0', 8);
             this.triggerShake(4, 0.14);
             Audio.boom();
           } else if (p.type === 'healer_proj') {
@@ -734,7 +735,17 @@ export const Engine = {
 
   _tickZombies: function(dt, dtMs) {
     var S = State, self = this;
-    var auraRad = S.cellW * 2.2; // Aura circulaire 2.2 cases du Zombie Drapeau
+    var auraRad2 = (S.cellW * 2.2) * (S.cellW * 2.2);
+    // Pré-calcul des auras une seule fois par frame (évite O(N^2) quand il y a 25+ zombies)
+    var waveList = [];
+    var lanternList = [];
+    for (var wi = 0; wi < S.zombies.length; wi++) {
+      var wz = S.zombies[wi];
+      if (wz.dead) continue;
+      if (wz.type === 'wave_zombie') waveList.push({ z: wz, x: wz.x, y: this.cy(wz.row) });
+      else if (wz.type === 'lantern_zombie') lanternList.push({ x: wz.x, y: this.cy(wz.row) });
+    }
+    this._activeLanterns = lanternList;
 
     for (var i = 0; i < S.zombies.length; i++) {
       var z = S.zombies[i];
@@ -755,12 +766,15 @@ export const Engine = {
         }
       }
 
-      // Aura circulaire centrée sur le Zombie Drapeau (2.2 cases)
+      // Aura circulaire centrée sur le Zombie Drapeau (2.2 cases, distance au carré)
       var zy = this.cy(z.row);
-      z.encouraged = S.zombies.some(function(w) {
-        return w !== z && !w.dead && w.type === 'wave_zombie' &&
-               Math.hypot(z.x - w.x, zy - self.cy(w.row)) <= auraRad;
-      });
+      z.encouraged = false;
+      for (var wj = 0; wj < waveList.length; wj++) {
+        var wl = waveList[wj];
+        if (wl.z === z) continue;
+        var wdx = z.x - wl.x, wdy = zy - wl.y;
+        if (wdx * wdx + wdy * wdy <= auraRad2) { z.encouraged = true; break; }
+      }
       var spd = z.encouraged ? z.originalSpeed * 2 : z.originalSpeed;
 
       if (z.type === 'rugby_zombie' && !z.hasCharged) {
@@ -995,11 +1009,14 @@ export const Engine = {
 
   damageZombie: function(z, dmg, isPoison) {
     var S = State, self = this;
-    // Aura Brume de Lanterne : -30% dégâts dans un rayon de 2 cases d'un Lantern Zombie vivant
-    var zyL = this.cy(z.row);
-    var protectedByLantern = S.zombies.some(function(lz) {
-      return !lz.dead && lz.type === 'lantern_zombie' && Math.hypot(z.x - lz.x, zyL - self.cy(lz.row)) <= S.cellW * 2.0;
-    });
+    // Aura Brume de Lanterne : -30% dégâts dans un rayon de 2 cases (lookup rapide)
+    var zyL = this.cy(z.row), lRad2 = (S.cellW * 2.0) * (S.cellW * 2.0);
+    var protectedByLantern = false;
+    var lList = this._activeLanterns || [];
+    for (var li = 0; li < lList.length; li++) {
+      var ldx = z.x - lList[li].x, ldy = zyL - lList[li].y;
+      if (ldx * ldx + ldy * ldy <= lRad2) { protectedByLantern = true; break; }
+    }
     if (protectedByLantern) dmg = Math.max(1, Math.round(dmg * 0.70));
     if ((z.journalHp || 0) > 0) {
       z.journalHp = Math.max(0, z.journalHp - dmg);
@@ -1334,7 +1351,8 @@ export const Engine = {
   },
 
   spawnHealPlus: function(x, y, col, n) {
-    for (var i = 0; i < (n || 5); i++) {
+    var cap = Math.min(n || 5, Math.max(0, 120 - State.particles.length));
+    for (var i = 0; i < cap; i++) {
       State.particles.push({
         x: x + (Math.random() - 0.5) * 34, y: y + (Math.random() - 0.5) * 20,
         vx: (Math.random() - 0.5) * 16, vy: -38 - Math.random() * 28,
@@ -1344,14 +1362,16 @@ export const Engine = {
   },
 
   spawnBurst: function(x, y, col, n) {
-    for (var i = 0; i < (n || 6); i++) {
+    var cap = Math.min(n || 6, Math.max(0, 120 - State.particles.length));
+    for (var i = 0; i < cap; i++) {
       var a = Math.random() * 6.28, s = 50 + Math.random() * 130;
       State.particles.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, col: col, life: 0.35 + Math.random() * 0.3, r: 3 + Math.random() * 4 });
     }
   },
 
   _spawnDebris: function(x, y, col, n) {
-    for (var i = 0; i < (n || 5); i++) {
+    var cap = Math.min(n || 5, Math.max(0, 40 - State.debris.length));
+    for (var i = 0; i < cap; i++) {
       State.debris.push({
         x: x, y: y, vx: (Math.random() - 0.5) * 150, vy: -95 - Math.random() * 95,
         rot: Math.random() * 6.28, vrot: (Math.random() - 0.5) * 12,
@@ -1361,6 +1381,7 @@ export const Engine = {
   },
 
   addFloat: function(x, y, txt, col) {
+    if (State.floatTexts.length >= 30) State.floatTexts.shift();
     State.floatTexts.push({ x: x + (Math.random() - 0.5) * 14, y: y, text: txt, col: col, life: 1.0, vy: -44 });
   },
 

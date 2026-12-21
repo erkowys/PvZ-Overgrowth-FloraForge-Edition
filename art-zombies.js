@@ -417,10 +417,10 @@ export const ZombieArt = {
     ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
     ct.beginPath(); ct.ellipse(-2, -37, 13.5, 13.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
 
-    // YEUX VIOLETS BRILLANTS (lueur spectrale violette)
-    ct.save();
-    ct.shadowColor = '#d455ff'; ct.shadowBlur = 8;
+    // YEUX VIOLETS BRILLANTS (halo rapide sans shadowBlur pour 0 lag en grosse vague)
     [[-9, -38, 4.6], [0, -38, 5.1]].forEach(function(e) {
+      ct.fillStyle = 'rgba(212, 85, 255, 0.34)';
+      ct.beginPath(); ct.arc(e[0], e[1], e[2] * 1.55, 0, Math.PI * 2); ct.fill();
       ct.fillStyle = '#240838'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.5;
       ct.beginPath(); ct.arc(e[0], e[1], e[2], 0, Math.PI * 2); ct.fill(); ct.stroke();
       ct.fillStyle = '#d866ff';
@@ -428,7 +428,6 @@ export const ZombieArt = {
       ct.fillStyle = '#fae6ff';
       ct.beginPath(); ct.arc(e[0] - 1.4, e[1] - 0.8, 1.5, 0, Math.PI * 2); ct.fill();
     });
-    ct.restore();
 
     // Bouche baveuse de spores
     ct.fillStyle = '#260834';

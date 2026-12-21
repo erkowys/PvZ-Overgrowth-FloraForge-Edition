@@ -8,6 +8,8 @@ import { Engine } from './core-engine.js';
 
 export const Scene = {
   ctx: null,
+  _lawnCache: null,
+  _lawnCacheKey: '',
   setContext: function(ctx) { this.ctx = ctx; },
 
   plantScale: function(S) { return Math.min(S.cellH / 106, S.cellW / 84); },
@@ -56,30 +58,30 @@ export const Scene = {
     }
   },
 
-  _drawLawn: function(ctx, S, isNight) {
-    var now = Date.now() * 0.001;
+  _buildLawnCache: function(S, isNight) {
+    var key = S.W + 'x' + S.H + '|' + (isNight ? 1 : 0) + '|' + (S.landscapeMode ? 1 : 0) + '|' + Math.round(S.gridOffX) + '|' + Math.round(S.gridOffY);
+    if (this._lawnCache && this._lawnCacheKey === key) return;
+    if (!this._lawnCache) this._lawnCache = document.createElement('canvas');
+    this._lawnCache.width = Math.max(1, S.W);
+    this._lawnCache.height = Math.max(1, S.H);
+    this._lawnCacheKey = key;
+
+    var ctx = this._lawnCache.getContext('2d');
     var lawnW = S.COLS * S.cellW, lawnH = S.ROWS * S.cellH;
     var px = S.gridOffX - S.PORCH_W;
     var rx = S.gridOffX + lawnW;
     var rightW = S.landscapeMode ? Math.max(40, S.W - S.HUD_BOT - rx) : Math.max(40, S.W - rx);
 
-    // 1. Fond général confortable
     ctx.fillStyle = isNight ? '#070f0c' : '#264d1c';
     ctx.fillRect(0, 0, S.W, S.H);
 
-    // 2. Pelouse principale (tons doux et confortables pour les yeux, bordures subtiles)
     for (var r = 0; r < S.ROWS; r++) {
       for (var c = 0; c < S.COLS; c++) {
         var x = S.gridOffX + c * S.cellW, y = S.gridOffY + r * S.cellH;
         var even = (r + c) % 2 === 0;
-        if (isNight) {
-          ctx.fillStyle = even ? '#1a3624' : '#152c1d';
-        } else {
-          ctx.fillStyle = even ? '#63b43c' : '#56a332';
-        }
+        ctx.fillStyle = isNight ? (even ? '#1a3624' : '#152c1d') : (even ? '#63b43c' : '#56a332');
         ctx.fillRect(x, y, S.cellW, S.cellH);
 
-        // Légère texture d'herbe douce (sans surcharger)
         ctx.strokeStyle = isNight ? 'rgba(110, 210, 150, 0.13)' : 'rgba(210, 255, 165, 0.19)';
         ctx.lineWidth = 1.4;
         var gx = x + S.cellW * 0.24, gy = y + S.cellH * 0.78;
@@ -92,41 +94,28 @@ export const Scene = {
       }
     }
 
-    // Légère ombre douce entre le porche et la pelouse
     var pShad = ctx.createLinearGradient(S.gridOffX, 0, S.gridOffX + 18, 0);
     pShad.addColorStop(0, 'rgba(0,0,0,0.24)'); pShad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = pShad; ctx.fillRect(S.gridOffX, S.gridOffY, 18, lawnH);
 
-    // 3. Porche détaillé à gauche (dalles + paillasson + alerte de danger)
     var pg = ctx.createLinearGradient(px, 0, S.gridOffX, 0);
     if (isNight) { pg.addColorStop(0, '#1e252e'); pg.addColorStop(1, '#2a333f'); }
     else { pg.addColorStop(0, '#787268'); pg.addColorStop(1, '#948e82'); }
     ctx.fillStyle = pg; ctx.fillRect(px, S.gridOffY, S.PORCH_W, lawnH);
 
-    var nowP = now * 8;
     for (var pr = 0; pr < S.ROWS; pr++) {
       var py = S.gridOffY + pr * S.cellH;
       ctx.strokeStyle = isNight ? '#3a4654' : '#666056'; ctx.lineWidth = 1.8;
       ctx.strokeRect(px + 3, py + 3, S.PORCH_W - 6, S.cellH - 6);
-      // Petit paillasson sur la rangée du milieu
       if (pr === 2) {
         ctx.fillStyle = isNight ? '#3a2c24' : '#9c6834';
         ctx.fillRect(px + 8, py + S.cellH * 0.22, S.PORCH_W - 16, S.cellH * 0.56);
         ctx.strokeStyle = isNight ? '#5c4638' : '#c89254'; ctx.lineWidth = 1.4;
         ctx.strokeRect(px + 11, py + S.cellH * 0.27, S.PORCH_W - 22, S.cellH * 0.46);
       }
-      // QoL : Alerte de danger rouge si un zombie approche du porche
-      var danger = S.zombies.some(function(z) { return !z.dead && z.row === pr && z.x < S.gridOffX + S.cellW * 2.1; });
-      if (danger) {
-        var pulseD = 0.28 + 0.32 * Math.abs(Math.sin(nowP));
-        ctx.fillStyle = 'rgba(255, 45, 45, ' + pulseD.toFixed(2) + ')';
-        ctx.fillRect(px, py, S.PORCH_W + S.cellW * 0.35, S.cellH);
-      }
     }
 
-    // 4. ZONE DE SPAWN 10x MEILLEURE À DROITE (Acte 1 vs Acte 2)
     if (!isNight) {
-      // ACTE 1 : Bordure trottoir + route pavée chaleureuse + clôture bois + buissons fleuris + boîte aux lettres
       ctx.fillStyle = '#c4baa8'; ctx.fillRect(rx, S.gridOffY, 10, lawnH);
       ctx.strokeStyle = '#8a806e'; ctx.lineWidth = 1.5;
       for (var cy = S.gridOffY; cy < S.gridOffY + lawnH; cy += 26) {
@@ -135,67 +124,82 @@ export const Scene = {
       var roadG = ctx.createLinearGradient(rx + 10, 0, S.W, 0);
       roadG.addColorStop(0, '#786e62'); roadG.addColorStop(0.5, '#686058'); roadG.addColorStop(1, '#524c46');
       ctx.fillStyle = roadG; ctx.fillRect(rx + 10, S.gridOffY, rightW, lawnH);
-      // Ligne pointillée discrète de route
       ctx.strokeStyle = 'rgba(245, 225, 160, 0.35)'; ctx.lineWidth = 3; ctx.setLineDash([16, 18]);
       ctx.beginPath(); ctx.moveTo(rx + Math.min(34, rightW * 0.55), S.gridOffY); ctx.lineTo(rx + Math.min(34, rightW * 0.55), S.gridOffY + lawnH); ctx.stroke();
       ctx.setLineDash([]);
-      // Buissons fleuris & poteaux de clôture en haut et en bas du spawn
       [[rx + 18, S.gridOffY + 18], [rx + 22, S.gridOffY + lawnH - 22]].forEach(function(b) {
         ctx.fillStyle = '#2c7e22'; ctx.beginPath(); ctx.arc(b[0], b[1], 16, 0, Math.PI * 2); ctx.arc(b[0] + 12, b[1] + 5, 12, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffdf44'; ctx.beginPath(); ctx.arc(b[0] - 4, b[1] - 3, 3, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ff6688'; ctx.beginPath(); ctx.arc(b[0] + 8, b[1] + 2, 2.8, 0, Math.PI * 2); ctx.fill();
       });
-      // Petite boîte aux lettres sur la bordure en haut à droite
       var mbx = rx + 6, mby = S.gridOffY + 46;
       ctx.fillStyle = '#5c3a1e'; ctx.fillRect(mbx - 2, mby, 4, 18);
       ctx.fillStyle = '#2d5c9a'; ctx.strokeStyle = '#141812'; ctx.lineWidth = 1.4;
       ctx.fillRect(mbx - 8, mby - 10, 16, 11); ctx.strokeRect(mbx - 8, mby - 10, 16, 11);
       ctx.fillStyle = '#e83030'; ctx.fillRect(mbx + 4, mby - 14, 2.5, 7);
     } else {
-      // ACTE 2 : Lisière de forêt mystique + racines + pierres moussues + lanterne vacillante + brume animée
       var fG = ctx.createLinearGradient(rx, 0, S.W, 0);
       fG.addColorStop(0, '#12281c'); fG.addColorStop(0.55, '#0b1914'); fG.addColorStop(1, '#050c0a');
       ctx.fillStyle = fG; ctx.fillRect(rx, S.gridOffY, rightW, lawnH);
-
-      // Pierres moussues et racines en bordure
       for (var sr = 0; sr < S.ROWS; sr++) {
         var sy = S.gridOffY + sr * S.cellH + S.cellH * 0.5;
         ctx.fillStyle = '#283834'; ctx.strokeStyle = '#0d1512'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.ellipse(rx + 14, sy + 18, 12, 7, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#286442'; ctx.beginPath(); ctx.ellipse(rx + 12, sy + 15, 7, 3.2, 0, 0, Math.PI * 2); ctx.fill();
       }
-      // Vieille lanterne forestière vacillante sur la lisière
       var flx = rx + 18, fly = S.gridOffY + 52;
-      var flick = 0.85 + Math.sin(now * 5.2) * 0.15;
-      var lHalo = ctx.createRadialGradient(flx, fly, 3, flx, fly, 42 * flick);
-      lHalo.addColorStop(0, 'rgba(95, 255, 195, 0.42)'); lHalo.addColorStop(1, 'rgba(30, 160, 120, 0)');
-      ctx.fillStyle = lHalo; ctx.beginPath(); ctx.arc(flx, fly, 42 * flick, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#1b2622'; ctx.fillRect(flx - 2, fly + 6, 4, 22);
       ctx.fillStyle = '#7affcc'; ctx.strokeStyle = '#0c1814'; ctx.lineWidth = 1.5;
       ctx.fillRect(flx - 5, fly - 5, 10, 11); ctx.strokeRect(flx - 5, fly - 5, 10, 11);
+    }
+  },
 
-      // Nappe de brume douce animée sur la zone de spawn
-      var mistG = ctx.createLinearGradient(rx - 18, 0, S.W, 0);
-      mistG.addColorStop(0, 'rgba(40, 130, 105, 0)');
-      mistG.addColorStop(0.6, 'rgba(55, 155, 125, ' + (0.14 + Math.sin(now * 1.4) * 0.04).toFixed(2) + ')');
-      mistG.addColorStop(1, 'rgba(30, 95, 85, 0.28)');
-      ctx.fillStyle = mistG; ctx.fillRect(rx - 18, S.gridOffY, rightW + 18, lawnH);
+  _drawLawn: function(ctx, S, isNight) {
+    this._buildLawnCache(S, isNight);
+    ctx.drawImage(this._lawnCache, 0, 0);
+
+    var now = Date.now() * 0.001;
+    var lawnW = S.COLS * S.cellW, lawnH = S.ROWS * S.cellH;
+    var px = S.gridOffX - S.PORCH_W;
+    var rx = S.gridOffX + lawnW;
+    var rightW = S.landscapeMode ? Math.max(40, S.W - S.HUD_BOT - rx) : Math.max(40, S.W - rx);
+
+    // Dynamiques uniquement : danger porche, lanterne/brume Acte 2, flèches d'arrivée
+    var nowP = now * 8;
+    var dangerRows = [false, false, false, false, false];
+    var incomingRows = [false, false, false, false, false];
+    var dangerLim = S.gridOffX + S.cellW * 2.1;
+    for (var zi = 0; zi < S.zombies.length; zi++) {
+      var z = S.zombies[zi];
+      if (z.dead) continue;
+      if (z.x < dangerLim) dangerRows[z.row] = true;
+      if (z.x > rx - 6 && z.x < S.W + 35) incomingRows[z.row] = true;
     }
 
-    // 5. Marqueur discret d'arrivée imminente sur le bord droit d'une rangée
-    for (var ir = 0; ir < S.ROWS; ir++) {
-      var incoming = S.zombies.some(function(z) { return !z.dead && z.row === ir && z.x > rx - 6 && z.x < S.W + 35; });
-      if (incoming) {
-        var iy = Engine.cy(ir);
+    var pulseD = 0.28 + 0.32 * Math.abs(Math.sin(nowP));
+    for (var pr = 0; pr < S.ROWS; pr++) {
+      if (dangerRows[pr]) {
+        ctx.fillStyle = 'rgba(255, 45, 45, ' + pulseD.toFixed(2) + ')';
+        ctx.fillRect(px, S.gridOffY + pr * S.cellH, S.PORCH_W + S.cellW * 0.35, S.cellH);
+      }
+      if (incomingRows[pr]) {
+        var iy = Engine.cy(pr);
         var ia = 0.45 + 0.45 * Math.abs(Math.sin(now * 7));
-        ctx.save();
         ctx.strokeStyle = isNight ? ('rgba(130, 255, 210, ' + ia.toFixed(2) + ')') : ('rgba(255, 215, 75, ' + ia.toFixed(2) + ')');
         ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         ctx.beginPath();
         ctx.moveTo(rx + 12, iy - 10); ctx.lineTo(rx + 2, iy); ctx.lineTo(rx + 12, iy + 10);
         ctx.stroke();
-        ctx.restore();
       }
+    }
+
+    if (isNight) {
+      var flx = rx + 18, fly = S.gridOffY + 52;
+      var flick = 0.85 + Math.sin(now * 5.2) * 0.15;
+      ctx.fillStyle = 'rgba(95, 255, 195, 0.18)';
+      ctx.beginPath(); ctx.arc(flx, fly, 34 * flick, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(45, 145, 115, ' + (0.14 + Math.sin(now * 1.4) * 0.04).toFixed(2) + ')';
+      ctx.fillRect(rx - 10, S.gridOffY, rightW + 10, lawnH);
     }
   },
 
@@ -481,21 +485,17 @@ export const Scene = {
 
       if ((z.poisonTimer || 0) > 0 && !z.dead) {
         var pt = Date.now() * 0.006;
-        ctx.save();
-        var pg = ctx.createRadialGradient(z.x, baseY - sc * 30, 4, z.x, baseY - sc * 30, S.cellW * 0.42);
-        pg.addColorStop(0, 'rgba(135, 255, 70, 0.30)');
-        pg.addColorStop(0.55, 'rgba(175, 65, 245, 0.22)');
-        pg.addColorStop(1, 'rgba(120, 20, 190, 0)');
-        ctx.fillStyle = pg;
-        ctx.beginPath(); ctx.ellipse(z.x, baseY - sc * 30, S.cellW * 0.42, S.cellH * 0.44, 0, 0, Math.PI * 2); ctx.fill();
-        for (var pb = 0; pb < 4; pb++) {
-          var progP = (pt + pb * 0.65) % 1;
-          var bxP = z.x + Math.sin(pt * 2.5 + pb * 1.9) * 14;
-          var byP = baseY - sc * 10 - progP * sc * 48;
-          ctx.fillStyle = pb % 2 === 0 ? ('rgba(150, 255, 85, ' + ((1 - progP) * 0.88).toFixed(2) + ')') : ('rgba(205, 110, 255, ' + ((1 - progP) * 0.85).toFixed(2) + ')');
-          ctx.beginPath(); ctx.arc(bxP, byP, 2.8 + (1 - progP) * 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(155, 60, 225, 0.18)';
+        ctx.beginPath(); ctx.ellipse(z.x, baseY - sc * 30, S.cellW * 0.40, S.cellH * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(135, 255, 70, 0.16)';
+        ctx.beginPath(); ctx.ellipse(z.x, baseY - sc * 30, S.cellW * 0.26, S.cellH * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+        for (var pb = 0; pb < 3; pb++) {
+          var progP = (pt + pb * 0.33) % 1;
+          var bxP = z.x + Math.sin(pt * 2.5 + pb * 2.1) * 13;
+          var byP = baseY - sc * 10 - progP * sc * 46;
+          ctx.fillStyle = pb % 2 === 0 ? ('rgba(150, 255, 85, ' + ((1 - progP) * 0.86).toFixed(2) + ')') : ('rgba(205, 110, 255, ' + ((1 - progP) * 0.82).toFixed(2) + ')');
+          ctx.beginPath(); ctx.arc(bxP, byP, 2.6 + (1 - progP) * 2.0, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.restore();
       }
 
       ctx.save();
@@ -574,16 +574,21 @@ export const Scene = {
     S.projectiles.forEach(function(p) {
       ctx.save(); ctx.translate(p.x, p.y);
       if (p.type === 'grenade_proj') {
-        var grR = baseR * 1.18;
-        ctx.fillStyle = 'rgba(255, 110, 35, 0.36)';
-        ctx.beginPath(); ctx.ellipse(-grR * 1.2, 0, grR * 1.35, grR * 0.58, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.rotate((Date.now() * 0.012) % 6.28);
-        var gg = ctx.createRadialGradient(-grR * 0.25, -grR * 0.25, 1, 0, 0, grR);
-        gg.addColorStop(0, '#ff8866'); gg.addColorStop(0.5, '#c42428'); gg.addColorStop(1, '#3c1414');
-        ctx.fillStyle = gg; ctx.strokeStyle = '#141812'; ctx.lineWidth = 2;
+        var grR = baseR * 1.20;
+        ctx.fillStyle = 'rgba(255, 55, 85, 0.34)';
+        ctx.beginPath(); ctx.ellipse(-grR * 1.2, 0, grR * 1.35, grR * 0.56, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate((Date.now() * 0.011) % 6.28);
+        // Fruit grenade rubis avec petite couronne dentelée
+        ctx.fillStyle = '#b8142c'; ctx.strokeStyle = '#141812'; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-4, -grR + 1); ctx.lineTo(-5, -grR - 5); ctx.lineTo(0, -grR - 2); ctx.lineTo(5, -grR - 5); ctx.lineTo(4, -grR + 1);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#d41834';
         ctx.beginPath(); ctx.arc(0, 0, grR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#4e7a34'; ctx.fillRect(-3.5, -grR - 3, 7, 4.5);
-        ctx.fillStyle = '#ffe044'; ctx.beginPath(); ctx.arc(0, -grR - 5, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff7890';
+        ctx.beginPath(); ctx.arc(-grR * 0.32, -grR * 0.30, grR * 0.32, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffe678';
+        ctx.beginPath(); ctx.arc(grR * 0.28, grR * 0.22, 1.8, 0, Math.PI * 2); ctx.fill();
       } else if (p.type === 'healer_proj') {
         var hlR = baseR * 1.24;
         var hHal = ctx.createRadialGradient(0, 0, hlR * 0.3, 0, 0, hlR * 1.85);
@@ -608,22 +613,14 @@ export const Scene = {
         var tG = Date.now() * 0.008 + (p.seed || 0);
         ctx.globalAlpha = fade * 0.92;
 
-        // Nappes de vapeur décalées (effets de fumée/gaz pur)
-        var puffs = [
-          [-rGas * 0.65, Math.sin(tG) * 4, rGas * 1.05, 'rgba(135, 40, 205, 0.42)'],
-          [-rGas * 0.20, Math.cos(tG * 1.2) * 5, rGas * 1.20, 'rgba(180, 75, 245, 0.50)'],
-          [rGas * 0.22,  Math.sin(tG * 1.5) * 3.5, rGas * 0.92, 'rgba(218, 130, 255, 0.48)'],
-          [-rGas * 1.05, -Math.sin(tG * 0.9) * 5, rGas * 0.82, 'rgba(110, 30, 180, 0.28)']
-        ];
-        for (var vi = 0; vi < puffs.length; vi++) {
-          var pf = puffs[vi];
-          var pg = ctx.createRadialGradient(pf[0], pf[1], 1, pf[0], pf[1], pf[2]);
-          pg.addColorStop(0, pf[3]);
-          pg.addColorStop(0.55, 'rgba(145, 45, 215, 0.20)');
-          pg.addColorStop(1, 'rgba(80, 10, 140, 0)');
-          ctx.fillStyle = pg;
-          ctx.beginPath(); ctx.arc(pf[0], pf[1], pf[2], 0, Math.PI * 2); ctx.fill();
-        }
+        // Nappes de vapeur légères sans gradient par frame (fluide même avec 15 nuages)
+        var s1 = Math.sin(tG) * 4, c1 = Math.cos(tG * 1.2) * 4.5;
+        ctx.fillStyle = 'rgba(130, 35, 200, 0.22)';
+        ctx.beginPath(); ctx.arc(-rGas * 0.72, s1, rGas * 1.02, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(175, 70, 245, 0.28)';
+        ctx.beginPath(); ctx.arc(-rGas * 0.18, c1, rGas * 1.12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(218, 130, 255, 0.30)';
+        ctx.beginPath(); ctx.arc(rGas * 0.22, -s1 * 0.8, rGas * 0.76, 0, Math.PI * 2); ctx.fill();
         // Fines spores toxiques dans la brume
         ctx.fillStyle = 'rgba(235, 195, 255, 0.75)';
         for (var si2 = 0; si2 < 4; si2++) {

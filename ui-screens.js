@@ -210,6 +210,7 @@ export const UI = {
   launchBattle: function() { if (State.deck.length) { State.lastDeck = State.deck.slice(); State.save(); Engine.start(); } },
 
   buildHud: function() {
+    this._hudCache = { cards: {} };
     var sunCv = document.getElementById('hudSunIcon');
     PlantArt.sunOrb(sunCv.getContext('2d'), 19, 19, 12);
 
@@ -256,37 +257,59 @@ export const UI = {
     lbl.textContent = h === 'bucket' ? 'Bucket' : h === 'helmet' ? 'Helmet' : 'Pea Frag.';
   },
 
+  _hudCache: null,
+
   updateHudTick: function() {
     var S = State;
-    document.getElementById('hudSunVal').textContent = S.sun;
-    S.deck.forEach(function(pid) {
-      var card = document.getElementById('hcard-' + pid);
-      var ov = document.getElementById('hcd-' + pid);
-      if (!card || !ov) return;
+    if (!this._hudCache) this._hudCache = { cards: {} };
+    var hc = this._hudCache;
+
+    if (hc.sun !== S.sun) {
+      hc.sun = S.sun;
+      document.getElementById('hudSunVal').textContent = S.sun;
+    }
+    for (var i = 0; i < S.deck.length; i++) {
+      var pid = S.deck[i];
       var pd = Plants.DATA[pid];
       var cd = S.cooldowns[pid] || 0, max = pd.cooldown || 1;
-      card.classList.toggle('cooling', cd > 0);
+      var pct = cd > 0 ? Math.min(100, Math.round(cd / max * 100)) : 0;
       var unaff = S.sun < pd.cost;
-      card.classList.toggle('unaffordable', unaff);
-      var ms = document.getElementById('hmiss-' + pid);
-      if (ms) ms.textContent = unaff ? ('-' + (pd.cost - S.sun)) : '';
-      ov.style.height = cd > 0 ? Math.min(100, cd / max * 100) + '%' : '0%';
-    });
-    document.getElementById('hudWaveFill').style.width = Math.round(S.gaugeProgress * 100) + '%';
+      var missTxt = unaff ? ('-' + (pd.cost - S.sun)) : '';
+      var cc = hc.cards[pid];
+      if (!cc) cc = hc.cards[pid] = { pct: -1, unaff: null, miss: null, cool: null };
+      if (cc.cool !== (cd > 0) || cc.unaff !== unaff || cc.pct !== pct || cc.miss !== missTxt) {
+        var card = document.getElementById('hcard-' + pid);
+        var ov = document.getElementById('hcd-' + pid);
+        if (!card || !ov) continue;
+        if (cc.cool !== (cd > 0)) { cc.cool = cd > 0; card.classList.toggle('cooling', cc.cool); }
+        if (cc.unaff !== unaff) { cc.unaff = unaff; card.classList.toggle('unaffordable', unaff); }
+        if (cc.miss !== missTxt) { cc.miss = missTxt; var ms = document.getElementById('hmiss-' + pid); if (ms) ms.textContent = missTxt; }
+        if (cc.pct !== pct) { cc.pct = pct; ov.style.height = pct + '%'; }
+      }
+    }
+    var wf = Math.round(S.gaugeProgress * 100);
+    if (hc.wf !== wf) { hc.wf = wf; document.getElementById('hudWaveFill').style.width = wf + '%'; }
     var wt = S.waveState === 'frozen' ? 'Préparation...'
       : S.waveState === 'boss' ? 'BOSS : GARGANTUAR !'
       : S.endlessMode ? ('ENDLESS — Wave ' + S.wave)
       : (S.wave >= S.totalWaves ? 'Vague FINALE !' : 'Vague ' + S.wave + '/' + S.totalWaves);
-    document.getElementById('hudWaveText').textContent = wt;
-    document.getElementById('hudZCount').textContent = S.zombies.filter(function(z) { return !z.dead; }).length;
-    var cw = document.getElementById('btnCallWave');
-    if (cw) cw.style.display = (S.waveState === 'frozen' || S.waveState === 'cooldown') ? 'inline-flex' : 'none';
+    if (hc.wt !== wt) { hc.wt = wt; document.getElementById('hudWaveText').textContent = wt; }
+    var alive = 0;
+    for (var zi = 0; zi < S.zombies.length; zi++) if (!S.zombies[zi].dead) alive++;
+    if (hc.alive !== alive) { hc.alive = alive; document.getElementById('hudZCount').textContent = alive; }
+    var showCW = (S.waveState === 'frozen' || S.waveState === 'cooldown');
+    if (hc.showCW !== showCW) {
+      hc.showCW = showCW;
+      var cw = document.getElementById('btnCallWave');
+      if (cw) cw.style.display = showCW ? 'inline-flex' : 'none';
+    }
     var sr = document.getElementById('hudSunRate');
     if (sr) {
-      sr.style.display = S.showSunRate ? 'inline-block' : 'none';
+      if (hc.showSR !== S.showSunRate) { hc.showSR = S.showSunRate; sr.style.display = S.showSunRate ? 'inline-block' : 'none'; }
       if (S.showSunRate) {
         var mins = Math.max(0.15, (S.matchStats.timeSec || 1) / 60);
-        sr.textContent = Math.round((S.matchStats.sunEarned || 0) / mins) + '/m';
+        var rateTxt = Math.round((S.matchStats.sunEarned || 0) / mins) + '/m';
+        if (hc.rateTxt !== rateTxt) { hc.rateTxt = rateTxt; sr.textContent = rateTxt; }
       }
     }
   },
