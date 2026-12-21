@@ -336,7 +336,18 @@ export const Scene = {
         ctx.strokeRect(gcx, y + 6, rw, S.cellH - 12);
         ctx.setLineDash([]);
       }
-    } else if (previewId === 'chomper' || previewId === 'iron_chomper') {
+    } else if (previewId === 'chomper' || previewId === 'iron_chomper' || previewId === 'carnivore_shooter') {
+      if (previewId === 'carnivore_shooter') {
+        var fwC = lawnEnd - gcx;
+        if (fwC > 0) {
+          ctx.fillStyle = 'rgba(120, 245, 85, 0.11)';
+          ctx.strokeStyle = 'rgba(140, 255, 105, 0.58)'; ctx.lineWidth = 1.8;
+          ctx.setLineDash([9, 7]);
+          ctx.fillRect(gcx, y + 12, fwC, S.cellH - 24);
+          ctx.strokeRect(gcx, y + 12, fwC, S.cellH - 24);
+          ctx.setLineDash([]);
+        }
+      }
       var mw = Math.min(lawnEnd - gcx, S.cellW * (previewId === 'iron_chomper' ? 1.38 : 1.28));
       if (mw > 0) {
         ctx.fillStyle = 'rgba(255, 95, 175, 0.19)';
@@ -346,13 +357,14 @@ export const Scene = {
         ctx.strokeRect(gcx, y + 6, mw, S.cellH - 12);
         ctx.setLineDash([]);
       }
-    } else if (previewId === 'peashooter' || previewId === 'repeater' || previewId === 'metal_shooter' || previewId === 'strawberry' || previewId === 'sun_shooter') {
+    } else if (previewId === 'peashooter' || previewId === 'repeater' || previewId === 'metal_shooter' || previewId === 'strawberry' || previewId === 'sun_shooter' || previewId === 'grenade_shooter' || previewId === 'healer_shooter') {
       var fw = lawnEnd - gcx;
       if (fw > 0) {
-        var isRed = previewId === 'strawberry';
+        var isRed = previewId === 'strawberry' || previewId === 'grenade_shooter';
         var isGold = previewId === 'sun_shooter';
-        ctx.fillStyle = isRed ? 'rgba(255, 85, 105, 0.13)' : isGold ? 'rgba(255, 220, 75, 0.14)' : 'rgba(120, 245, 85, 0.13)';
-        ctx.strokeStyle = isRed ? 'rgba(255, 115, 135, 0.65)' : isGold ? 'rgba(255, 225, 95, 0.68)' : 'rgba(140, 255, 105, 0.65)';
+        var isHealS = previewId === 'healer_shooter';
+        ctx.fillStyle = isHealS ? 'rgba(75, 255, 165, 0.14)' : isRed ? 'rgba(255, 85, 65, 0.14)' : isGold ? 'rgba(255, 220, 75, 0.14)' : 'rgba(120, 245, 85, 0.13)';
+        ctx.strokeStyle = isHealS ? 'rgba(105, 255, 185, 0.70)' : isRed ? 'rgba(255, 115, 85, 0.68)' : isGold ? 'rgba(255, 225, 95, 0.68)' : 'rgba(140, 255, 105, 0.65)';
         ctx.lineWidth = 2;
         ctx.setLineDash([9, 7]);
         ctx.fillRect(gcx, y + 10, fw, S.cellH - 20);
@@ -422,7 +434,7 @@ export const Scene = {
         if (pl.type === 'rugby_nut' && (pl.helmetHpT || 0) > 0) {
           this._bar(ctx, cx, Math.max(S.gridOffY + 2, topY - 15), bw, pl.helmetHpT, pl.helmetHpT, pl.helmetMaxHpT, '#3282ff', 'HPT', S.showHPText);
           this._hpBar(ctx, cx, topY, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
-        } else if (pl.type === 'chomper' || pl.type === 'iron_chomper') {
+        } else if (pl.type === 'chomper' || pl.type === 'iron_chomper' || pl.type === 'carnivore_shooter') {
           this._hpBar(ctx, cx, topY - 6, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
           var gY = topY + 10;
           var gPct = pl.digesting
@@ -561,7 +573,29 @@ export const Scene = {
     var self = this;
     S.projectiles.forEach(function(p) {
       ctx.save(); ctx.translate(p.x, p.y);
-      if (p.type === 'sun_shooter_proj') {
+      if (p.type === 'grenade_proj') {
+        var grR = baseR * 1.18;
+        ctx.fillStyle = 'rgba(255, 110, 35, 0.36)';
+        ctx.beginPath(); ctx.ellipse(-grR * 1.2, 0, grR * 1.35, grR * 0.58, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate((Date.now() * 0.012) % 6.28);
+        var gg = ctx.createRadialGradient(-grR * 0.25, -grR * 0.25, 1, 0, 0, grR);
+        gg.addColorStop(0, '#ff8866'); gg.addColorStop(0.5, '#c42428'); gg.addColorStop(1, '#3c1414');
+        ctx.fillStyle = gg; ctx.strokeStyle = '#141812'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, grR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#4e7a34'; ctx.fillRect(-3.5, -grR - 3, 7, 4.5);
+        ctx.fillStyle = '#ffe044'; ctx.beginPath(); ctx.arc(0, -grR - 5, 3.2, 0, Math.PI * 2); ctx.fill();
+      } else if (p.type === 'healer_proj') {
+        var hlR = baseR * 1.24;
+        var hHal = ctx.createRadialGradient(0, 0, hlR * 0.3, 0, 0, hlR * 1.85);
+        hHal.addColorStop(0, 'rgba(80, 255, 165, 0.55)'); hHal.addColorStop(1, 'rgba(30, 210, 110, 0)');
+        ctx.fillStyle = hHal; ctx.beginPath(); ctx.arc(0, 0, hlR * 1.85, 0, Math.PI * 2); ctx.fill();
+        var hgP = ctx.createRadialGradient(-hlR * 0.25, -hlR * 0.25, 1, 0, 0, hlR);
+        hgP.addColorStop(0, '#e6fff0'); hgP.addColorStop(0.55, '#38ec88'); hgP.addColorStop(1, '#108844');
+        ctx.fillStyle = hgP; ctx.strokeStyle = '#b4ffd8'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(0, 0, hlR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, -hlR * 0.5); ctx.lineTo(0, hlR * 0.5); ctx.moveTo(-hlR * 0.5, 0); ctx.lineTo(hlR * 0.5, 0); ctx.stroke();
+      } else if (p.type === 'sun_shooter_proj') {
         ctx.fillStyle = 'rgba(255, 220, 60, 0.35)';
         ctx.beginPath(); ctx.ellipse(-baseR * 1.2, 0, baseR * 1.3, baseR * 0.55, 0, 0, Math.PI * 2); ctx.fill();
         PlantArt.sunOrb(ctx, 0, 0, baseR * 1.05);

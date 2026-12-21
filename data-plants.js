@@ -24,7 +24,7 @@ export const Plants = {
       cost: 25, hp: 45, dmg: 7, rate: '0.85s', cooldown: 5000,
       shootInterval: 850, projSpeed: 360, topPx: 62,
       ability: { name: 'Rafale', desc: 'Cadence rapide (0.85s) à faible coût. Fusionne avec Puff-Shroom pour créer Toxic Berry.' },
-      desc: 'Cadence rapide à très faible coût. Idéale pour grignoter les armures ou fusionner.'
+      desc: 'Cadence rapide à très faible coût. Fusionne avec Puff-Shroom (Toxic Berry) ou Fragment de Pois (Grenade Shooter).'
     },
     wallnut: {
       id: 'wallnut', name: 'Wall-Nut', role: 'Tank',
@@ -44,14 +44,14 @@ export const Plants = {
       cost: 150, hp: 160, dmg: 50, rate: '2.4s', cooldown: 10000,
       shootInterval: 2400, digestMs: 15000, topPx: 86,
       ability: { name: 'Avaler', desc: 'Jauge pleine (100%) = dévore instantanément le zombie le plus proche (digestion 15s). Peut équiper un Seau !' },
-      desc: 'Mord au corps à corps (50 dmg) et charge sa jauge. Évolue en Iron Chomper avec un Seau.'
+      desc: 'Mord au corps à corps (50 dmg) et charge sa jauge. Évolue avec un Seau (Iron Chomper) ou un Fragment de Pois (Carnivore Shooter).'
     },
     eggplant: {
       id: 'eggplant', name: 'Eggplant', role: 'Soigneur',
       cost: 125, hp: 85, dmg: 0, rate: '2.2s', cooldown: 8000,
       healInterval: 2200, healAmount: 25, topPx: 66,
       ability: { name: 'Soin à distance', desc: 'Lance un gros orbe curatif (+25 HP à l\'impact) vers l\'allié le plus blessé. Fusionne avec Tournesol.' },
-      desc: 'Lance un gros orbe curatif à la vitesse d\'un pois. Fusionne avec Tournesol en Solar Lotus.'
+      desc: 'Lance un gros orbe curatif. Fusionne avec Tournesol (Solar Lotus) ou Fragment de Pois (Healer Shooter).'
     },
     puf_shroom: {
       id: 'puf_shroom', name: 'Puff-Shroom', role: 'Gratuit',
@@ -132,6 +132,28 @@ export const Plants = {
       sunInterval: 9200, healInterval: 3000, healAmount: 18, transformed: true, topPx: 70,
       ability: { name: 'Aura Solaire', desc: 'Produit +25 soleils / 9.2s ET soigne toutes les plantes alliées par ondes de soin (+18 HP / 3.0s).' },
       desc: 'Hybride Aubergine + Tournesol : source d\'énergie et sanctuaire de régénération de zone.'
+    },
+    // 3 NOUVELLES FUSIONS FRAGMENT DE POIS (v3.0 — The Fragment Update)
+    grenade_shooter: {
+      id: 'grenade_shooter', name: 'Grenade Shooter', role: 'Fusion Fragment v3.0',
+      cost: 125, hp: 120, dmg: 28, splashDmg: 18, splashCells: 1.4, rate: '1.9s (Zone)', cooldown: 8000,
+      shootInterval: 1900, projSpeed: 295, transformed: true, topPx: 72,
+      ability: { name: 'Grenade Explosive', desc: 'Lance des grenades fusionnées : 28 dmg à l\'impact + 18 dmg de zone dans un rayon de 1.4 case.' },
+      desc: 'Fusion rare (Strawberry + Fragment de Pois) : lance des projectiles explosifs à effet de zone.'
+    },
+    healer_shooter: {
+      id: 'healer_shooter', name: 'Healer Shooter', role: 'Fusion Fragment v3.0',
+      cost: 175, hp: 130, dmg: 18, healSplash: 22, healCells: 1.6, rate: '2.2s + Soin Zone', cooldown: 8000,
+      shootInterval: 2200, projSpeed: 300, transformed: true, topPx: 74,
+      ability: { name: 'Tir Curatif de Zone', desc: 'Chaque tir inflige 18 dmg au zombie touché et crée une zone de soin (1.6 case) qui rend +22 HP aux plantes alliées autour de l\'impact.' },
+      desc: 'Fusion rare (Eggplant + Fragment de Pois) : chaque boule de soin qui touche un ennemi soigne les plantes alliées proches !'
+    },
+    carnivore_shooter: {
+      id: 'carnivore_shooter', name: 'Carnivore Shooter', role: 'Fusion Fragment v3.0',
+      cost: 200, hp: 200, dmg: 50, peaDmg: 20, rate: 'Pois 3.2s + Mêlée 2.4s', cooldown: 10000,
+      shootInterval: 2400, peaInterval: 3200, projSpeed: 305, digestMs: 15000, transformed: true, topPx: 88,
+      ability: { name: 'Tir & Mâchoire', desc: 'Tire des petits pois normaux (20 dmg / 3.2s) à distance tout en conservant la morsure (50 dmg), la jauge d\'avalement et la digestion (15s) du Chomper.' },
+      desc: 'Fusion rare (Chomper + Fragment de Pois) : hybride distance et mêlée qui tire des pois et avale les zombies.'
     }
   },
 
@@ -153,7 +175,13 @@ export const Plants = {
     { kind: 'evo', base: 'wallnut', withItem: 'helmet', result: 'rugby_nut', chance: 0.40,
       note: 'Casque Rugby (40% de réussite)' },
     { kind: 'evo', base: 'sunflower', withItem: 'pea_fragment', result: 'sun_shooter', chance: 1.0,
-      note: 'Fragment Pois (craft Repeater)' }
+      note: 'Fragment Pois (craft Repeater)' },
+    { kind: 'evo', base: 'strawberry', withItem: 'pea_fragment', result: 'grenade_shooter', chance: 1.0,
+      note: 'NOUVEAU v3.0 : Grenades explosives (28 dmg + 18 zone)' },
+    { kind: 'evo', base: 'eggplant', withItem: 'pea_fragment', result: 'healer_shooter', chance: 1.0,
+      note: 'NOUVEAU v3.0 : Zone de soin (+22 HP) autour de l\'impact' },
+    { kind: 'evo', base: 'chomper', withItem: 'pea_fragment', result: 'carnivore_shooter', chance: 1.0,
+      note: 'NOUVEAU v3.0 : Tire des pois (3.2s) + Morsure & Digestion' }
   ],
 
   findPlantRecipe: function(existingType, selectedType) {

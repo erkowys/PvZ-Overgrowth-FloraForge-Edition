@@ -48,7 +48,10 @@ export const UI = {
       { id: 'toxic_berry',  html: '<b>Toxic Berry :</b> Fusionne Strawberry + Puff-Shroom : 18 dmg perforants sur 5.5 cases + Poison qui draine 10 HP/s !' },
       { id: 'iron_chomper', html: '<b>Iron Chomper :</b> Pose un Seau sur un Chomper : morsure rouge de ZONE sur tous les zombies devant lui (80 dmg) + digestion 10s !' },
       { id: 'sun_shooter',  html: '<b>Sun Shooter :</b> Craft un Repeater (45% de drop de Pea Fragment en pierre), puis pose-le sur un Sunflower !' },
-      { id: 'rugby_nut',    html: '<b>Rugby Nut :</b> Pose un Casque Rugby sur un Wall-Nut (40%) : 1000 HPT + projection du casque sur toute la rangée !' }
+      { id: 'rugby_nut',    html: '<b>Rugby Nut :</b> Pose un Casque Rugby sur un Wall-Nut (40%) : 1000 HPT + projection du casque sur toute la rangée !' },
+      { id: 'grenade_shooter',   html: '<b>Grenade Shooter (v3.0) :</b> Pose un Fragment de Pois sur Strawberry : grenades explosives de zone (28 dmg + 18 zone) !' },
+      { id: 'healer_shooter',    html: '<b>Healer Shooter (v3.0) :</b> Pose un Fragment de Pois sur Eggplant : chaque tir crée une zone qui soigne tes plantes autour de l\'impact !' },
+      { id: 'carnivore_shooter', html: '<b>Carnivore Shooter (v3.0) :</b> Pose un Fragment de Pois sur Chomper : tire des pois (3.2s) ET conserve la morsure + digestion !' }
     ];
     var pick = tips[Math.floor(Math.random() * tips.length)];
     box.innerHTML = pick.html;

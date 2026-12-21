@@ -1,4 +1,4 @@
-# PvZ: Overgrowth — FloraForge Edition (v2.5)
+# PvZ: Overgrowth — FloraForge Edition (v3.0 — The Fragment Update)
 
 ## Architecture technique
 - **ES Modules natifs (`import` / `export`)** : 16 modules JS chargés depuis `index.html` via `<script type="module" src="./main.js"></script>`.
@@ -6,8 +6,9 @@
 - **Audio synthétisé (`core-audio.js`)** : effets sonores générés dynamiquement en Web Audio API.
 
 ## Changelog
-### v2.5 — "Chomper Cleave, Toxic Berry Poison & Legendary World Maps"
-- **Chomper (base)** : sprites de morsure et d'avalement 100% blancs, agrandis (encore plus grand à l'avalement), mono-cible.
-- **Iron Chomper (métal)** : sprites de morsure et d'avalement rouges géants + **Morsure de Zone (Cleave)** qui frappe tous les zombies devant lui simultanément (avalement limité à 1 cible).
-- **Toxic Berry (rework & buff)** : 115 HP, 18 dmg directs, 0.75s, portée 5.5 cases + **Poison Toxique** (drain de 10 HP/s pendant 4s avec bulles vert-violet sur les ennemis).
-- **World Maps Acte 1 & Acte 2 (Refonte Légendaire)** : 3 plans de montagnes + château lointain, arc-en-ciel de cascade, village enrichi (potager, puits, charrette), pétales volants, arène Boss avec bannières ; Acte 2 avec aurores 3 couches, cristaux arcaniques flottants, bosquet géant de champignons et étincelles en orbite sur le niveau actuel.
+### v3.0 — "The Fragment Update"
+- **Difficulté revue à la hausse** : PV zombies +20 à +25% (Basic 330 HP, Cône 350 HPT, Seau 800 HPT, Fat 620 HP, Gargantuar 3600 HP), vitesse +15%, spawns accélérés (-15% dès le niveau 3) et +1 à +2 vagues supplémentaires dans les niveaux 5–10 et 12–15.
+- **3 nouvelles fusions rares au Fragment de Pois** :
+  - **Grenade Shooter** (Strawberry + Fragment de Pois) : 120 HP, 28 dmg impact + 18 dmg de zone (1.4 case) toutes les 1.9s.
+  - **Healer Shooter** (Eggplant + Fragment de Pois) : 130 HP, 18 dmg + zone de soin de 1.6 case autour de l'impact (+22 HP aux plantes alliées).
+  - **Carnivore Shooter** (Chomper + Fragment de Pois) : 200 HP, tire des pois (20 dmg / 3.2s) + conserve la morsure (50 dmg), la jauge et la digestion (15s) du Chomper.

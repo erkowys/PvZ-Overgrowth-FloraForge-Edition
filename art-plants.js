@@ -44,8 +44,11 @@ export const PlantArt = {
       case 'sun_shroom':       this._sunShroom(ct, frame, fx.phase || 1); break;
       case 'iron_chomper':     this._ironChomper(ct, frame, !!fx.digesting, fx.biteAnim || 0, fx.swallowAnim || 0, fx.digestRatio || 0); break;
       case 'toxic_berry':      this._toxicBerry(ct, frame); break;
-      case 'solar_lotus':      this._solarLotus(ct, frame); break;
-      default:                 this._pea(ct, frame, '#92f440', '#40ac18', '#1d620a'); break;
+      case 'solar_lotus':       this._solarLotus(ct, frame); break;
+      case 'grenade_shooter':   this._grenadeShooter(ct, frame); break;
+      case 'healer_shooter':    this._healerShooter(ct, frame); break;
+      case 'carnivore_shooter': this._carnivoreShooter(ct, frame, !!fx.digesting, fx.biteAnim || 0, fx.swallowAnim || 0, fx.digestRatio || 0); break;
+      default:                  this._pea(ct, frame, '#92f440', '#40ac18', '#1d620a'); break;
     }
     ct.restore();
   },
@@ -53,7 +56,7 @@ export const PlantArt = {
   drawPreview: function(ct, id, w, h, frame) {
     ct.clearRect(0, 0, w, h);
     var sc = Math.min(w / 70, h / 86);
-    if (id === 'chomper' || id === 'iron_chomper') sc *= 0.78;
+    if (id === 'chomper' || id === 'iron_chomper' || id === 'carnivore_shooter') sc *= 0.78;
     else if (id === 'sun_shooter' || id === 'double_sunflower') sc *= 0.82;
     this.draw(ct, id, w / 2, h * 0.88, sc, frame || 0, { hpRatio: 1, helmetRatio: 1, fuseTimer: 3000, phase: 1 });
   },
@@ -569,6 +572,68 @@ export const PlantArt = {
     // Petit emblème '+' vert au sommet du front
     ct.strokeStyle = '#66ff99'; ct.lineWidth = 2.2; ct.lineCap = 'round';
     ct.beginPath(); ct.moveTo(0, -10.5); ct.lineTo(0, -6.5); ct.moveTo(-2, -8.5); ct.lineTo(2, -8.5); ct.stroke();
+    ct.restore();
+  },
+
+  _grenadeShooter: function(ct, f) {
+    var bob = Math.sin((f || 0) * 0.11) * 2.4;
+    var spark = Math.sin((f || 0) * 0.45) * 1.8;
+    this._baseLeaves(ct, '#468a28', '#1f4412');
+    this._stem(ct, 0, -32 + bob, '#346620');
+    // Tête hybride Fraise-Grenade (olive-écarlate + motif quadrillé tactique)
+    this._shooterHead(ct, 0, -44 + bob, 17, '#ff7866', '#b82434', '#4d0a18', ((f || 0) % 210) < 6);
+    // Bande tactique verte sur la tête + graines dorées
+    ct.strokeStyle = '#2d4e20'; ct.lineWidth = 2.6;
+    ct.beginPath(); ct.arc(0, -44 + bob, 15.5, Math.PI * 0.75, Math.PI * 1.55); ct.stroke();
+    ct.fillStyle = '#ffe878';
+    [[-6, -48], [-1, -51], [-8, -38], [1, -36]].forEach(function(p) {
+      ct.beginPath(); ct.arc(p[0], p[1] + bob, 1.5, 0, Math.PI * 2); ct.fill();
+    });
+    // Goupille métallique & anneau de grenade au sommet
+    ct.fillStyle = '#7e8c98'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+    ct.fillRect(-5, -66 + bob, 10, 6); ct.strokeRect(-5, -66 + bob, 10, 6);
+    ct.strokeStyle = '#ffd449'; ct.lineWidth = 2.2;
+    ct.beginPath(); ct.arc(-10, -64 + bob, 5, 0, Math.PI * 2); ct.stroke();
+    // Étincelle de mèche au bout du canon
+    ct.fillStyle = '#ffcc22'; ct.beginPath(); ct.arc(28, -51 + bob + spark * 0.4, 3.6, 0, Math.PI * 2); ct.fill();
+    ct.fillStyle = '#ff3814'; ct.beginPath(); ct.arc(28, -51 + bob + spark * 0.4, 1.8, 0, Math.PI * 2); ct.fill();
+  },
+
+  _healerShooter: function(ct, f) {
+    var bob = Math.sin((f || 0) * 0.10) * 2.3;
+    // Halo curatif doux
+    var halo = ct.createRadialGradient(0, -45 + bob, 6, 0, -45 + bob, 32);
+    halo.addColorStop(0, 'rgba(70, 255, 155, 0.36)');
+    halo.addColorStop(1, 'rgba(70, 255, 155, 0)');
+    ct.fillStyle = halo; ct.beginPath(); ct.arc(0, -45 + bob, 32, 0, Math.PI * 2); ct.fill();
+
+    this._baseLeaves(ct, '#44e07a', '#197c3a');
+    this._stem(ct, 0, -33 + bob, '#34a852');
+    // Tête Aubergine-Peashooter violet-émeraude
+    this._shooterHead(ct, 0, -45 + bob, 17, '#e29eff', '#8834d2', '#3a0c6a', ((f || 0) % 230) < 6);
+    // Calice vert d'aubergine + croix curative lumineuse
+    ct.fillStyle = '#38c848'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+    ct.beginPath(); ct.ellipse(-2, -61 + bob, 12, 4.5, -0.1, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.strokeStyle = '#7affb2'; ct.lineWidth = 2.8; ct.lineCap = 'round';
+    ct.beginPath();
+    ct.moveTo(-4, -52 + bob); ct.lineTo(-4, -44 + bob);
+    ct.moveTo(-8, -48 + bob); ct.lineTo(0, -48 + bob);
+    ct.stroke();
+    // Orbe vert lumineux prêt dans le canon
+    ct.fillStyle = 'rgba(110, 255, 170, 0.85)';
+    ct.beginPath(); ct.arc(27, -45 + bob, 4.2, 0, Math.PI * 2); ct.fill();
+  },
+
+  _carnivoreShooter: function(ct, f, digesting, biteAnim, swallowAnim, digestRatio) {
+    // Hybride Chomper + Fragment de Pois : corps & mâchoire de Chomper + canon Peashooter vert intégré sur le côté !
+    var bob = Math.sin((f || 0) * 0.1) * 2.5;
+    this._chomper(ct, f, digesting, biteAnim, swallowAnim, digestRatio);
+    // Petite tourelle Peashooter verte fusionnée sur la tige (tire des pois normaux quand il ne digère pas)
+    ct.save();
+    var scP = digesting ? 0.82 : 1.0;
+    ct.translate(18, -28 + bob);
+    ct.scale(scP, scP);
+    this._shooterHead(ct, 0, 0, 10.5, '#9eff4e', '#44b81a', '#1b640a', ((f || 0) % 240) < 7);
     ct.restore();
   },
 

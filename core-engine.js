@@ -363,7 +363,7 @@ export const Engine = {
           continue;
         }
 
-        if (pl.type === 'chomper' || pl.type === 'iron_chomper') {
+        if (pl.type === 'chomper' || pl.type === 'iron_chomper' || pl.type === 'carnivore_shooter') {
           var cDef = Plants.DATA[pl.type];
           var isIron = pl.type === 'iron_chomper';
           if (pl.biteAnim > 0) pl.biteAnim = Math.max(0, pl.biteAnim - dtMs / 350);
@@ -416,6 +416,21 @@ export const Engine = {
                 if (swallowTarget) this._triggerChomperSwallow(pl, swallowTarget, r, c);
               }
             }
+            // Carnivore Shooter : tire aussi des petits pois normaux (3.2s) quand il ne digère pas !
+            if (pl.type === 'carnivore_shooter' && !pl.digesting) {
+              pl.peaTimer = (pl.peaTimer !== undefined ? pl.peaTimer : 3200) - pDtMs;
+              if (pl.peaTimer <= 0) {
+                var hasZC = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > self.cx(c) - 10 && z.x <= S.gridOffX + S.COLS * S.cellW + 16; });
+                if (hasZC) {
+                  var cSc = Scene.plantScale(S);
+                  S.projectiles.push({ x: this.cx(c) + cSc * 34, y: Scene.groundY(S, r) - cSc * 28, row: r, dmg: cDef.peaDmg || 20, speed: cDef.projSpeed || 305, type: 'peashooter' });
+                  Audio.shoot();
+                  pl.peaTimer = cDef.peaInterval || 3200;
+                } else {
+                  pl.peaTimer = 180;
+                }
+              }
+            }
           }
           continue;
         }
@@ -463,7 +478,7 @@ export const Engine = {
           }
         }
 
-        if (pl.type === 'peashooter' || pl.type === 'strawberry' || pl.type === 'metal_shooter' || pl.type === 'repeater' || pl.type === 'sun_shooter') {
+        if (pl.type === 'peashooter' || pl.type === 'strawberry' || pl.type === 'metal_shooter' || pl.type === 'repeater' || pl.type === 'sun_shooter' || pl.type === 'grenade_shooter' || pl.type === 'healer_shooter') {
           pl.shootTimer -= pDtMs;
           if (pl.shootTimer <= 0) {
             var hasZ = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > self.cx(c) - 10 && z.x <= S.gridOffX + S.COLS * S.cellW + 16; });
@@ -478,6 +493,12 @@ export const Engine = {
                 Audio.shoot();
               } else if (pl.type === 'sun_shooter') {
                 S.projectiles.push({ x: px, y: py - 10, row: r, dmg: 25, speed: 310, type: 'sun_shooter_proj' });
+                Audio.shoot();
+              } else if (pl.type === 'grenade_shooter') {
+                S.projectiles.push({ x: px, y: py, row: r, dmg: pDef.dmg || 28, splashDmg: pDef.splashDmg || 18, splashCells: pDef.splashCells || 1.4, speed: pDef.projSpeed || 295, type: 'grenade_proj' });
+                Audio.shoot();
+              } else if (pl.type === 'healer_shooter') {
+                S.projectiles.push({ x: px, y: py, row: r, dmg: pDef.dmg || 18, healSplash: pDef.healSplash || 22, healCells: pDef.healCells || 1.6, speed: pDef.projSpeed || 300, type: 'healer_proj' });
                 Audio.shoot();
               } else {
                 S.projectiles.push({ x: px, y: py, row: r, dmg: pDef.dmg, speed: pDef.projSpeed || 310, type: pl.type });
@@ -669,7 +690,41 @@ export const Engine = {
         if (Math.abs(p.x - zb.x) < Math.max(24, S.cellW * 0.28)) {
           this.damageZombie(zb, p.dmg);
           if (p.isHelmetProj) { p.hitSet.push(zb); continue; }
-          this.spawnBurst(p.x, p.y, p.type === 'strawberry' ? '#ff4466' : '#a8f078', 5);
+          if (p.type === 'grenade_proj') {
+            var gRad = S.cellW * (p.splashCells || 1.4);
+            var gY = this.cy(p.row);
+            for (var gz = 0; gz < S.zombies.length; gz++) {
+              var oz = S.zombies[gz];
+              if (!oz.dead && oz !== zb && Math.hypot(oz.x - p.x, this.cy(oz.row) - gY) <= gRad) {
+                this.damageZombie(oz, p.splashDmg || 18);
+              }
+            }
+            this.spawnShockwave(p.x, gY, gRad, '#ff5822', 0.34);
+            this.spawnBurst(p.x, gY, '#ff7733', 14);
+            this.spawnBurst(p.x, gY, '#ffd449', 8);
+            this.triggerShake(4, 0.14);
+            Audio.boom();
+          } else if (p.type === 'healer_proj') {
+            var hRad = S.cellW * (p.healCells || 1.6);
+            var hY = this.cy(p.row);
+            var hAmt = p.healSplash || 22;
+            this.spawnShockwave(p.x, hY, hRad, '#44ff99', 0.38);
+            this.spawnHealPlus(p.x, hY, '#55ff99', 6);
+            for (var hr2 = 0; hr2 < S.ROWS; hr2++) {
+              for (var hc2 = 0; hc2 < S.COLS; hc2++) {
+                var ally = S.grid[hr2][hc2];
+                if (!ally || ally.hp >= ally.maxHp) continue;
+                if (Math.hypot(this.cx(hc2) - p.x, this.cy(hr2) - hY) <= hRad) {
+                  ally.hp = Math.min(ally.maxHp, ally.hp + hAmt);
+                  ally.healFlash = 1.0;
+                  this.spawnHealPlus(this.cx(hc2), this.cy(hr2), '#44ff88', 4);
+                  if (S.modsActive.dmg_teller) this.addFloat(this.cx(hc2), this.cy(hr2) - 22, '+' + hAmt, '#44ff88');
+                }
+              }
+            }
+          } else {
+            this.spawnBurst(p.x, p.y, p.type === 'strawberry' ? '#ff4466' : '#a8f078', 5);
+          }
           p.gone = true; break;
         }
       }
@@ -805,11 +860,11 @@ export const Engine = {
             this.triggerShake(13, 0.38);
             for (var r2 = 0; r2 < S.ROWS; r2++) for (var c2 = 0; c2 < S.COLS; c2++) {
               if (S.grid[r2][c2] && Math.hypot(this.cx(c2) - hitX, this.cy(r2) - zy) < rad) {
-                S.grid[r2][c2].hp -= 450; this.spawnBurst(this.cx(c2), this.cy(r2), '#ff4400', 10);
+                S.grid[r2][c2].hp -= 480; this.spawnBurst(this.cx(c2), this.cy(r2), '#ff4400', 10);
                 if (S.grid[r2][c2].hp <= 0) S.grid[r2][c2] = null;
               }
             }
-            Audio.boom(); UI.toast('SMASH ! 450 dégâts !');
+            Audio.boom(); UI.toast('SMASH ! 480 dégâts !');
           }
           if (z.gargSmashAnim >= 1) {
             z.gargSmashAnim = 0;
@@ -897,7 +952,7 @@ export const Engine = {
         this.spawnBurst(this.cx(c), this.cy(r), '#b848ff', 6);
       }
       if (S.modsActive.dmg_teller) this.addFloat(this.cx(c), this.cy(r) - 20, '-' + Math.ceil(z.eatDmg), '#ff44ff');
-      if ((pl.type === 'chomper' || pl.type === 'iron_chomper') && !pl.digesting && (pl.swallowAnim || 0) <= 0) {
+      if ((pl.type === 'chomper' || pl.type === 'iron_chomper' || pl.type === 'carnivore_shooter') && !pl.digesting && (pl.swallowAnim || 0) <= 0) {
         pl.chomperGauge = Math.min(1, (pl.chomperGauge || 0) + 0.2);
         pl.biteAnim = 0.6;
         if (pl.chomperGauge >= 1) {
@@ -1072,7 +1127,7 @@ export const Engine = {
       type: type, hp: d.hp, displayHp: d.hp, maxHp: d.hp,
       helmetHpT: d.helmetHpT || 0, helmetMaxHpT: d.helmetHpT || 0, helmetLaunched: false,
       frame: 0, recoil: 0, pop: 1, healFlash: 0, sporeSlowTimer: 0,
-      shootTimer: d.shootInterval ? Math.min(700, d.shootInterval) : 1500,
+      shootTimer: d.shootInterval ? Math.min(700, d.shootInterval) : 1500, peaTimer: d.peaInterval ? Math.min(1200, d.peaInterval) : 3200,
       sunTimer: d.sunInterval || 9200, growTimer: d.growMs || 30000, sunShroomPhase: 1,
       fuseTimer: d.fuseMs || 3000, healTimer: d.healInterval || 2200,
       chomperGauge: 0, digesting: false, digestTimer: 0, digestMax: d.digestMs || 15000, swallowAnim: 0, biteAnim: 0, headbuttUsed: false, headbuttAnim: 0
