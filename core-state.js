@@ -15,6 +15,15 @@ export const State = {
   endlessBestWave: 0,
   endlessMode: false,
   unlockedPlants: ['sunflower', 'peashooter'],
+  // v4.0 Event Prison & Campagne Police
+  prisonCoins: 0,
+  policeCoins: 0,
+  prisonUnlockedLevel: 1,
+  policeUnlockedLevel: 1,
+  prisonCompleted: false,
+  ownedEventPlants: [],
+  eventMode: null, // null | 'prison' | 'police'
+  eventLevelId: 1,
   difficulty: 'normal',
   showHPText: false,
   landscapeMode: false,
@@ -40,7 +49,7 @@ export const State = {
   ROWS: 5, COLS: 9,
   grid: [], zombies: [], projectiles: [], particles: [],
   sunDrops: [], flyingSuns: [], itemDrops: [], floatTexts: [],
-  debris: [], shockwaves: [], biteFx: [],
+  debris: [], shockwaves: [], biteFx: [], plantDeaths: [], electricArcs: [],
 
   sun: 150,
   selectedPlant: null,
@@ -76,6 +85,12 @@ export const State = {
         }
         if (typeof s.endlessBestWave === 'number') this.endlessBestWave = Math.max(0, s.endlessBestWave);
         if (Array.isArray(s.unlockedPlants)) this.unlockedPlants = s.unlockedPlants;
+        if (typeof s.prisonCoins === 'number') this.prisonCoins = Math.max(0, s.prisonCoins);
+        if (typeof s.policeCoins === 'number') this.policeCoins = Math.max(0, s.policeCoins);
+        if (typeof s.prisonUnlockedLevel === 'number') this.prisonUnlockedLevel = Math.max(1, Math.min(5, s.prisonUnlockedLevel));
+        if (typeof s.policeUnlockedLevel === 'number') this.policeUnlockedLevel = Math.max(1, Math.min(5, s.policeUnlockedLevel));
+        if (typeof s.prisonCompleted === 'boolean') this.prisonCompleted = s.prisonCompleted;
+        if (Array.isArray(s.ownedEventPlants)) this.ownedEventPlants = s.ownedEventPlants;
         if (s.difficulty && this.DIFF[s.difficulty]) this.difficulty = s.difficulty;
         this.showHPText = !!s.showHPText;
         this.landscapeMode = !!s.landscapeMode;
@@ -99,6 +114,12 @@ export const State = {
       unlockedLevels: this.unlockedLevels,
       endlessBestWave: this.endlessBestWave,
       unlockedPlants: this.unlockedPlants,
+      prisonCoins: this.prisonCoins,
+      policeCoins: this.policeCoins,
+      prisonUnlockedLevel: this.prisonUnlockedLevel,
+      policeUnlockedLevel: this.policeUnlockedLevel,
+      prisonCompleted: this.prisonCompleted,
+      ownedEventPlants: this.ownedEventPlants,
       difficulty: this.difficulty,
       showHPText: this.showHPText,
       landscapeMode: this.landscapeMode,
@@ -121,6 +142,13 @@ export const State = {
     this.unlockedLevels = 1;
     this.endlessBestWave = 0;
     this.unlockedPlants = ['sunflower', 'peashooter'];
+    this.prisonCoins = 0;
+    this.policeCoins = 0;
+    this.prisonUnlockedLevel = 1;
+    this.policeUnlockedLevel = 1;
+    this.prisonCompleted = false;
+    this.ownedEventPlants = [];
+    this.eventMode = null;
     this.lastDeck = [];
     this.loadError = null;
     Levels.CHAPTERS[0].acts[1].locked = true;

@@ -62,6 +62,14 @@ export const Audio = {
     var s = this;
     [330, 440, 554, 659].forEach(function(f, i) { setTimeout(function() { s.tone(f, 'square', 0.09, 0.14); }, i * 80); });
   },
+  gunshot: function() { this.noise(0.11, 0.06); this.tone(190, 'sawtooth', 0.09, 0.06, 70); },
+  reload: function() {
+    var s = this;
+    this.tone(420, 'square', 0.05, 0.04, 520);
+    setTimeout(function() { s.tone(620, 'triangle', 0.06, 0.05, 760); }, 120);
+  },
+  taser: function() { this.tone(880, 'sawtooth', 0.08, 0.14, 1320); this.noise(0.05, 0.12); },
+  bonk: function() { this.tone(240, 'triangle', 0.12, 0.08, 95); this.noise(0.04, 0.05); },
   victory: function() {
     var s = this;
     [523, 659, 784, 1047, 1318].forEach(function(f, i) { setTimeout(function() { s.tone(f, 'sine', 0.16, 0.22); }, i * 100); });

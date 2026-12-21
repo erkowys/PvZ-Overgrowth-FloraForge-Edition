@@ -40,7 +40,7 @@ export const Grimoire = {
 
     var grid = document.getElementById('grimGrid');
     grid.innerHTML = '';
-    var list = tab === 'plants' ? Plants.BASE_LIST : Zombies.LIST;
+    var list = tab === 'plants' ? Plants.BASE_LIST.concat(Plants.EVENT_LIST || []) : Zombies.LIST;
     var self = this;
 
     list.forEach(function(id) {

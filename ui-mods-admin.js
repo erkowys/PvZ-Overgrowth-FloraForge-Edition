@@ -130,15 +130,19 @@ export const ModsAdmin = {
 
   unlockAllPlants() {
     State.unlockedPlants = Plants.BASE_LIST.slice();
+    State.ownedEventPlants = (Plants.EVENT_LIST || []).slice();
     State.save(); Audio.fusion();
-    UI.toast('Toutes les plantes débloquées !'); this.closeAdminPanel();
+    UI.toast('Toutes les plantes (base + Event) débloquées !'); this.closeAdminPanel();
   },
 
   unlockAllLevels() {
     State.unlockedLevels = Levels.getMaxLevel();
+    State.prisonUnlockedLevel = 5;
+    State.prisonCompleted = true;
+    State.policeUnlockedLevel = 5;
     State.unlockedPlants = Plants.BASE_LIST.slice();
     State.syncUnlocks(); State.save(); Audio.fusion();
-    UI.toast('Tous les niveaux + Acte 2 débloqués !'); this.closeAdminPanel();
+    UI.toast('Tous les niveaux + Events Prison & Police débloqués !'); this.closeAdminPanel();
   },
 
   enableModMenu() {
@@ -149,12 +153,18 @@ export const ModsAdmin = {
   unlockEverything() {
     State.unlockedLevels = Levels.getMaxLevel();
     State.unlockedPlants = Plants.BASE_LIST.slice();
+    State.ownedEventPlants = (Plants.EVENT_LIST || []).slice();
+    State.prisonUnlockedLevel = 5;
+    State.prisonCompleted = true;
+    State.policeUnlockedLevel = 5;
+    State.prisonCoins = Math.max(State.prisonCoins, 5000);
+    State.policeCoins = Math.max(State.policeCoins, 5000);
     State.modMenuEnabled = true;
     State.syncUnlocks();
     State.save();
     Audio.fusion();
     UI.openMenu();
-    UI.toast('TOUT débloqué (Niveaux + Plantes + Mod Menu) !');
+    UI.toast('TOUT débloqué (Niveaux + Events + Plantes Event + Mod Menu) !');
     this.closeAdminPanel();
   },
 

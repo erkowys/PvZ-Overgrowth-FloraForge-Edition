@@ -140,12 +140,48 @@ export const Engine = {
   cx: function(c) { return State.gridOffX + c * State.cellW + State.cellW / 2; },
   cy: function(r) { return State.gridOffY + r * State.cellH + State.cellH / 2; },
 
+  _activeCfg: function() {
+    return State.eventMode ? Levels.getEventConfig(State.eventMode, State.eventLevelId) : Levels.get(State.levelId);
+  },
+
+  _awardEventCoins: function(amount, label) {
+    var S = State;
+    if (S.eventMode === 'police') {
+      S.policeCoins += amount; S.save();
+      if (label) UI.toast('+' + amount + ' Police Coins (' + label + ')');
+    } else if (S.eventMode === 'prison' || S.endlessMode) {
+      S.prisonCoins += amount; S.save();
+      if (label) UI.toast('+' + amount + ' PC (' + label + ')');
+    }
+  },
+
+  _killPlant: function(r, c) {
+    var S = State, pl = S.grid[r] && S.grid[r][c];
+    if (!pl) return;
+    S.plantDeaths.push({ type: pl.type, x: this.cx(c), y: Scene.groundY(S, r), sc: Scene.plantScale(S), life: 0.45, maxLife: 0.45 });
+    S.grid[r][c] = null;
+  },
+
+  _damagePlant: function(pl, r, c, dmg, dmgCol) {
+    if (!pl) return;
+    if (pl.type === 'cappuccino' && (pl.shieldHp || 0) > 0) {
+      var ov = Math.max(0, dmg - pl.shieldHp);
+      pl.shieldHp = Math.max(0, pl.shieldHp - dmg);
+      if (ov > 0) pl.hp -= ov;
+      if (pl.shieldHp <= 0) this._spawnDebris(this.cx(c), this.cy(r) - 10, '#a8682c', 6);
+    } else {
+      pl.hp -= dmg;
+    }
+    if (State.modsActive.dmg_teller && dmg > 0) this.addFloat(this.cx(c), this.cy(r) - 20, '-' + Math.ceil(dmg), dmgCol || '#ff44ff');
+    if (pl.hp <= 0) this._killPlant(r, c);
+  },
+
   _resetBattle: function() {
-    var S = State, cfg = Levels.get(S.levelId), diff = S.DIFF[S.difficulty];
+    var S = State, cfg = this._activeCfg(), diff = S.DIFF[S.difficulty];
     S.grid = [];
     for (var r = 0; r < S.ROWS; r++) S.grid.push(new Array(S.COLS).fill(null));
     S.zombies = []; S.projectiles = []; S.particles = []; S.sunDrops = [];
-    S.flyingSuns = []; S.itemDrops = []; S.floatTexts = []; S.debris = []; S.shockwaves = []; S.biteFx = [];
+    S.flyingSuns = []; S.itemDrops = []; S.floatTexts = []; S.debris = []; S.shockwaves = []; S.biteFx = []; S.plantDeaths = []; S.electricArcs = [];
 
     S.sun = Math.round((cfg.sun || 150) * diff.sunMult);
     S.selectedPlant = null; S.shovelMode = false; S.heldItem = null;
@@ -174,6 +210,13 @@ export const Engine = {
       var total = 5 + w * 3;
       for (var ei = 0; ei < total; ei++) q.push(pool[Math.floor(Math.random() * pool.length)]);
       if (w % 5 === 0) q.push('gargantuar');
+    } else if (S.eventMode) {
+      var evPlan = Levels.getEventWaves(S.eventMode, S.eventLevelId);
+      if (evPlan && evPlan[w - 1]) {
+        evPlan[w - 1].forEach(function(e) { for (var i = 0; i < e.n; i++) q.push(e.type); });
+      } else {
+        for (var ek = 0; ek < 5 + w * 2; ek++) q.push('prisoner_zombie');
+      }
     } else {
       var plan = Levels.WAVES[S.levelId];
       if (plan && plan[w - 1]) {
@@ -251,7 +294,7 @@ export const Engine = {
   },
 
   _tickWaves: function(dtMs) {
-    var S = State, cfg = Levels.get(S.levelId);
+    var S = State, cfg = this._activeCfg();
     var alive = S.zombies.filter(function(z) { return !z.dead; }).length;
 
     if (S.waveState === 'frozen') {
@@ -281,18 +324,22 @@ export const Engine = {
       if (S.spawnQueue.length === 0 && alive === 0) {
         if (S.endlessMode) {
           if (S.wave > S.endlessBestWave) { S.endlessBestWave = S.wave; S.save(); }
+          this._awardEventCoins(5, 'Vague Endless');
           S.waveState = 'cooldown'; S.waveTimer = 3800;
-          UI.toast('Survie : Vague ' + S.wave + ' terminée !');
-        } else if (cfg.hasBoss && S.wave >= S.totalWaves && !S.bossSpawned) {
+        } else if ((cfg.hasBoss || cfg.hasGuardian) && S.wave >= S.totalWaves && !S.bossSpawned) {
+          if (S.eventMode) this._awardEventCoins(5, 'Vague ' + S.wave);
           S.bossSpawned = true; S.waveState = 'boss'; S.gaugeProgress = 1;
-          Audio.boom(); UI.toast('BOSS : GARGANTUAR EN APPROCHE !');
+          var bossType = cfg.hasGuardian ? 'guardian' : 'gargantuar';
+          Audio.boom(); UI.toast(cfg.hasGuardian ? 'BOSS : GUARDIAN EN APPROCHE !' : 'BOSS : GARGANTUAR EN APPROCHE !');
           var self = this;
-          setTimeout(function() { if (S.running && !S.gameOver && !S.gameWon) self.spawnZombie('gargantuar', 2); }, 1800);
+          setTimeout(function() { if (S.running && !S.gameOver && !S.gameWon) self.spawnZombie(bossType, 2); }, 1800);
         } else if (S.wave >= S.totalWaves) {
+          if (S.eventMode) this._awardEventCoins(5);
           S.gaugeProgress = 1; this.win();
         } else {
+          if (S.eventMode) this._awardEventCoins(5, 'Vague ' + S.wave);
+          else UI.toast('Vague ' + S.wave + ' repoussée !');
           S.waveState = 'cooldown'; S.waveTimer = 4200;
-          UI.toast('Vague ' + S.wave + ' repoussée !');
         }
       }
     } else if (S.waveState === 'cooldown') {
@@ -311,7 +358,7 @@ export const Engine = {
   },
 
   _tickDrops: function(dtMs) {
-    var S = State, cfg = Levels.get(S.levelId);
+    var S = State, cfg = this._activeCfg();
     S.sunTimer -= dtMs;
     if (S.sunTimer <= 0) {
       S.sunTimer = (cfg.isNight ? 22000 : 14000) * (0.85 + Math.random() * 0.3);
@@ -356,6 +403,78 @@ export const Engine = {
         if (pl.healFlash > 0) pl.healFlash = Math.max(0, pl.healFlash - dtMs / 450);
         if (pl.displayHp > pl.hp) pl.displayHp = Math.max(pl.hp, pl.displayHp - pl.maxHp * 0.9 * dt);
         else pl.displayHp = pl.hp;
+
+        // Électrisation (Taser Zombie) : 10s sans attaquer + 5 HP/s
+        if ((pl.electrifiedTimer || 0) > 0) {
+          pl.electrifiedTimer = Math.max(0, pl.electrifiedTimer - dtMs);
+          pl.electrifiedTick = (pl.electrifiedTick || 1000) - dtMs;
+          if (pl.electrifiedTick <= 0) {
+            pl.electrifiedTick = 1000;
+            this._damagePlant(pl, r, c, 5, '#6cf4ff');
+            if (!S.grid[r][c]) continue;
+          }
+          continue; // Ne peut plus attaquer pendant l'électrisation !
+        }
+
+        // Cappuccino : combattant mêlée avec matraque qui repousse à chaque coup
+        if (pl.type === 'cappuccino') {
+          if (pl.biteAnim > 0) pl.biteAnim = Math.max(0, pl.biteAnim - dtMs / 320);
+          pl.shootTimer -= pDtMs;
+          if (pl.shootTimer <= 0) {
+            var capReach = S.cellW * 1.35, capHit = false;
+            var pcxC = this.cx(c);
+            for (var czi = 0; czi < S.zombies.length; czi++) {
+              var cz = S.zombies[czi];
+              if (!cz.dead && cz.row === r && cz.x > pcxC - S.cellW * 0.25 && cz.x < pcxC + capReach) {
+                this.damageZombie(cz, Plants.DATA.cappuccino.dmg || 28);
+                cz.x = Math.min(S.W + 10, cz.x + S.cellW * 0.45);
+                this.spawnBurst(cz.x, this.cy(r) - 10, '#ffe078', 5);
+                capHit = true;
+              }
+            }
+            if (capHit) {
+              pl.shootTimer = Plants.DATA.cappuccino.shootInterval || 1350;
+              pl.biteAnim = 1; pl.recoil = 0.7;
+              Audio.bonk();
+            } else {
+              pl.shootTimer = 140;
+            }
+          }
+          continue;
+        }
+
+        // Sheriff Shooter : revolver 6 balles (60 dmg, portée étendue) + 2s rechargement visible
+        if (pl.type === 'sheriff_shooter') {
+          var sDef = Plants.DATA.sheriff_shooter;
+          if ((pl.reloadTimer || 0) > 0) {
+            pl.reloadTimer = Math.max(0, pl.reloadTimer - dtMs);
+            if (pl.reloadTimer <= 0) pl.ammo = sDef.magSize || 6;
+            continue;
+          }
+          pl.shootTimer -= pDtMs;
+          if (pl.shootTimer <= 0) {
+            // Portée plus longue que le Peashooter : détecte dès l'entrée dans la zone de spawn !
+            var hasZSh = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > self.cx(c) - 10 && z.x <= S.W + 35; });
+            if (hasZSh) {
+              var shSc = Scene.plantScale(S);
+              pl.recoil = 1;
+              S.projectiles.push({
+                x: this.cx(c) + shSc * 42, y: Scene.groundY(S, r) - shSc * 46,
+                row: r, dmg: sDef.dmg || 60, speed: sDef.projSpeed || 470, type: 'sheriff_bullet'
+              });
+              Audio.gunshot();
+              pl.ammo = (pl.ammo !== undefined ? pl.ammo : 6) - 1;
+              if (pl.ammo <= 0) {
+                pl.reloadTimer = sDef.reloadMs || 2000;
+                Audio.reload();
+              }
+              pl.shootTimer = sDef.shootInterval || 550;
+            } else {
+              pl.shootTimer = 140;
+            }
+          }
+          continue;
+        }
 
         if (pl.type === 'cherry_bomb') {
           pl.fuseTimer -= dtMs;
@@ -479,7 +598,7 @@ export const Engine = {
           }
         }
 
-        if (pl.type === 'peashooter' || pl.type === 'strawberry' || pl.type === 'metal_shooter' || pl.type === 'repeater' || pl.type === 'sun_shooter' || pl.type === 'grenade_shooter' || pl.type === 'healer_shooter') {
+        if (pl.type === 'peashooter' || pl.type === 'strawberry' || pl.type === 'metal_shooter' || pl.type === 'repeater' || pl.type === 'sun_shooter' || pl.type === 'grenade_shooter' || pl.type === 'healer_shooter' || pl.type === 'prisoner_shooter') {
           pl.shootTimer -= pDtMs;
           if (pl.shootTimer <= 0) {
             var hasZ = S.zombies.some(function(z) { return !z.dead && z.row === r && z.x > self.cx(c) - 10 && z.x <= S.gridOffX + S.COLS * S.cellW + 16; });
@@ -501,6 +620,16 @@ export const Engine = {
               } else if (pl.type === 'healer_shooter') {
                 S.projectiles.push({ x: px, y: py, row: r, dmg: pDef.dmg || 18, healSplash: pDef.healSplash || 22, healCells: pDef.healCells || 1.6, speed: pDef.projSpeed || 300, type: 'healer_proj' });
                 Audio.shoot();
+              } else if (pl.type === 'prisoner_shooter') {
+                pl.shotCount = (pl.shotCount || 0) + 1;
+                if (pl.shotCount >= 3) {
+                  pl.shotCount = 0;
+                  S.projectiles.push({ x: px, y: py, row: r, dmg: pDef.chargedDmg || 60, speed: (pDef.projSpeed || 315) * 0.92, type: 'iron_ball' });
+                  Audio.boom();
+                } else {
+                  S.projectiles.push({ x: px, y: py, row: r, dmg: pDef.dmg || 20, speed: pDef.projSpeed || 315, type: 'prisoner_pea' });
+                  Audio.shoot();
+                }
               } else {
                 S.projectiles.push({ x: px, y: py, row: r, dmg: pDef.dmg, speed: pDef.projSpeed || 310, type: pl.type });
                 pl.type === 'strawberry' ? Audio.shootFast() : Audio.shoot();
@@ -672,10 +801,9 @@ export const Engine = {
         if (p.x < S.gridOffX - S.cellW) { p.gone = true; continue; }
         var col = Math.floor((p.x - S.gridOffX) / S.cellW);
         if (col >= 0 && col < S.COLS && S.grid[p.row][col]) {
-          var pl = S.grid[p.row][col]; pl.hp -= p.dmg;
+          var pl = S.grid[p.row][col];
           this.spawnBurst(this.cx(col), this.cy(p.row), p.col || '#cc55ff', 6);
-          if (S.modsActive.dmg_teller) this.addFloat(this.cx(col), this.cy(p.row) - 20, '-' + p.dmg, '#ff44ff');
-          if (pl.hp <= 0) S.grid[p.row][col] = null;
+          this._damagePlant(pl, p.row, col, p.dmg, '#ff44ff');
           p.gone = true;
         }
         continue;
@@ -892,6 +1020,67 @@ export const Engine = {
         }
       }
 
+      if ((z.shootAnim || 0) > 0) z.shootAnim = Math.max(0, z.shootAnim - dt);
+      if ((z.summonAnim || 0) > 0) z.summonAnim = Math.max(0, z.summonAnim - dt);
+      z.rangedHold = false;
+
+      // Police Zombie : portée 5 cases, 1 balle / 1.5s, 6 balles puis 2s rechargement visible
+      if (z.type === 'police_zombie') {
+        var pCol = this._rightmostColInRange(z.row, z.x, S.cellW * 5.1);
+        if ((z.reloadTimer || 0) > 0) {
+          z.rangedHold = true;
+          z.reloadTimer = Math.max(0, z.reloadTimer - dtMs);
+          if (z.reloadTimer <= 0) z.ammo = 6;
+        } else if (pCol >= 0) {
+          z.rangedHold = true;
+          z.shootTimer -= dtMs;
+          if (z.shootTimer <= 0) {
+            z.shootTimer = 1500;
+            z.shootAnim = 0.25;
+            S.projectiles.push({ x: z.x - 24, y: zy - 12, row: z.row, dmg: 18, speed: -340, isMagic: true, type: 'police_bullet', col: '#ff9944' });
+            Audio.gunshot();
+            z.ammo = (z.ammo !== undefined ? z.ammo : 6) - 1;
+            if (z.ammo <= 0) { z.reloadTimer = 2000; Audio.reload(); }
+          }
+        }
+      }
+
+      // Taser Zombie : portée 5 cases, électrise 10s (non cumulable, 5 HP/s, bloque attaque), recharge 6s
+      if (z.type === 'taser_zombie') {
+        if ((z.taserTimer || 0) > 0) z.taserTimer = Math.max(0, z.taserTimer - dtMs);
+        var tCol = this._rightmostUnElectrifiedCol(z.row, z.x, S.cellW * 5.1);
+        if (tCol >= 0 && (z.taserTimer || 0) <= 0) {
+          var tPl = S.grid[z.row][tCol];
+          if (tPl && (tPl.electrifiedTimer || 0) <= 0) {
+            tPl.electrifiedTimer = 10000;
+            tPl.electrifiedTick = 1000;
+            z.taserTimer = 6000;
+            z.shootAnim = 0.35;
+            S.electricArcs.push({ x1: z.x - 24, y1: zy - 12, x2: this.cx(tCol), y2: this.cy(z.row) - 12, life: 0.32, maxLife: 0.32 });
+            this.spawnBurst(this.cx(tCol), this.cy(z.row) - 10, '#6cf4ff', 10);
+            Audio.taser();
+          }
+        }
+      }
+
+      // Boss Guardian : invoque un policier (Police/SWAT/Taser) au max 1 fois toutes les 15s
+      if (z.type === 'guardian') {
+        z.summonTimer = (z.summonTimer !== undefined ? z.summonTimer : 15000) - dtMs;
+        if (z.summonTimer <= 0) {
+          z.summonTimer = 15000;
+          z.summonAnim = 0.95;
+          var polPool = ['police_zombie', 'swat_zombie', 'taser_zombie'];
+          var pickPol = polPool[Math.floor(Math.random() * polPool.length)];
+          var sRow = Math.max(0, Math.min(S.ROWS - 1, z.row + (Math.random() < 0.33 ? -1 : Math.random() < 0.5 ? 1 : 0)));
+          var spawnedPol = this.spawnZombie(pickPol, sRow);
+          spawnedPol.x = Math.min(S.W - 10, z.x + 28);
+          this.spawnShockwave(z.x, zy, S.cellW * 1.4, '#4ca6ff', 0.45);
+          this.spawnBurst(spawnedPol.x, this.cy(sRow), '#70c4ff', 12);
+          Audio.wave();
+          UI.toast('Guardian appelle un ' + Zombies.DATA[pickPol].name + ' !');
+        }
+      }
+
       if (z.type === 'fat_zombie') {
         var cn = Math.floor((z.x - S.gridOffX) / S.cellW);
         if (z.lastCol === undefined) z.lastCol = cn;
@@ -930,7 +1119,7 @@ export const Engine = {
           this.spawnBurst(this.cx(colAt), this.cy(z.row), '#ff3300', 12); Audio.boom();
         } else {
           z.eating = true; z.eatTimer += dtMs;
-          if (z.eatTimer >= 600) { z.eatTimer = 0; this._bite(z, plAt, z.row, colAt); }
+          if (z.eatTimer >= (z.eatInterval || 600)) { z.eatTimer = 0; this._bite(z, plAt, z.row, colAt); }
         }
       }
 
@@ -938,7 +1127,7 @@ export const Engine = {
         var pdt = Math.min(z.pushTimer, dtMs);
         z.x += (z.pushTarget - z.x) * Math.cos((1 - z.pushTimer / z.pushTotal) * Math.PI * 0.5) * 8 * dt;
         z.pushTimer -= pdt; if (z.pushTimer <= 0) z.x = z.pushTarget;
-      } else if (!z.eating && !(z.type === 'gargantuar' && (z.gargSmashAnim || 0) > 0)) {
+      } else if (!z.eating && !z.rangedHold && !(z.type === 'gargantuar' && (z.gargSmashAnim || 0) > 0)) {
         var ranged = (z.type === 'sorcier_zombie' || z.type === 'healer_zombie');
         if (!ranged || ((z.shootingPause || 0) <= 0 && (z.stopX === undefined || z.x > z.stopX))) z.x -= spd * dt;
       }
@@ -960,12 +1149,11 @@ export const Engine = {
         UI.toast('Casque projeté sur la rangée !');
       }
     } else {
-      pl.hp -= z.eatDmg;
       if (z.type === 'spore_zombie') {
         pl.sporeSlowTimer = 4000;
         this.spawnBurst(this.cx(c), this.cy(r), '#b848ff', 6);
       }
-      if (S.modsActive.dmg_teller) this.addFloat(this.cx(c), this.cy(r) - 20, '-' + Math.ceil(z.eatDmg), '#ff44ff');
+      this._damagePlant(pl, r, c, z.eatDmg, '#ff44ff');
       if ((pl.type === 'chomper' || pl.type === 'iron_chomper' || pl.type === 'carnivore_shooter') && !pl.digesting && (pl.swallowAnim || 0) <= 0) {
         pl.chomperGauge = Math.min(1, (pl.chomperGauge || 0) + 0.2);
         pl.biteAnim = 0.6;
@@ -976,7 +1164,7 @@ export const Engine = {
     }
     Audio.eat();
     this.spawnBurst(this.cx(c), this.cy(r), '#ff8833', 4);
-    if (pl.hp <= 0) S.grid[r][c] = null;
+    if (pl.hp <= 0) this._killPlant(r, c);
   },
 
   _triggerChomperSwallow: function(pl, z, r, c) {
@@ -1047,6 +1235,9 @@ export const Engine = {
         this.spawnItem('bucket', z.x, this.cy(z.row) + 12);
         UI.toast('Seau tombé ! Ramasse-le pour évoluer !');
       }
+    } else if ((z.shieldHp || 0) > 0) {
+      var osw = Math.max(0, dmg - z.shieldHp); z.shieldHp = Math.max(0, z.shieldHp - dmg); if (osw > 0) z.hp -= osw;
+      if (z.shieldHp <= 0) this._spawnDebris(z.x, this.cy(z.row) - 18, '#283644', 7);
     } else if ((z.coneHp || 0) > 0) {
       var oc = Math.max(0, dmg - z.coneHp); z.coneHp = Math.max(0, z.coneHp - dmg); if (oc > 0) z.hp -= oc;
       if (z.coneHp <= 0) this._spawnDebris(z.x, this.cy(z.row) - 24, '#ff7e14', 6);
@@ -1064,6 +1255,10 @@ export const Engine = {
     if (z.hp <= 0 && !z.dead) {
       z.dead = true; z.deathProgress = 0; S.matchStats.kills++; Audio.die();
       this.spawnBurst(z.x, this.cy(z.row), '#8cb070', 8);
+      if (z.type === 'guardian') {
+        this._awardEventCoins(30, 'Guardian vaincu !');
+        this.triggerShake(10, 0.35);
+      }
       if (z.type === 'lantern_zombie') {
         var lzY = this.cy(z.row);
         this.spawnShockwave(z.x, lzY, S.cellW * 1.6, '#55ffaa', 0.42);
@@ -1088,13 +1283,21 @@ export const Engine = {
 
   spawnZombie: function(type, forceRow) {
     var S = State, def = Zombies.DATA[type] || Zombies.DATA.basic;
-    var cfg = Levels.get(S.levelId), diff = S.DIFF[S.difficulty];
+    var cfg = this._activeCfg(), diff = S.DIFF[S.difficulty];
     var eDiffMult = S.endlessMode ? (0.72 + (S.wave - 1) * 0.14) : cfg.diffMult;
-    var base = def.speed * eDiffMult * diff.speedMult;
-    var haste = !def.isFat && !def.isGargantuar && Math.random() < diff.hastChance;
+    var hpMult = cfg.policeHpMult || 1;
+    var spMult = cfg.policeSpeedMult || 1;
+    var maxHp = Math.round(def.hp * hpMult);
+    var maxSh = def.shieldHp ? Math.round(def.shieldHp * hpMult) : 0;
+    var base = def.speed * eDiffMult * diff.speedMult * spMult;
+    var haste = !def.isFat && !def.isGargantuar && !def.isGuardian && Math.random() < diff.hastChance;
     var z = {
       type: type, row: forceRow !== undefined ? forceRow : Math.floor(Math.random() * S.ROWS),
-      x: S.W + 30, hp: def.hp, displayHp: def.hp, maxHp: def.hp,
+      x: S.W + 30, hp: maxHp, displayHp: maxHp, maxHp: maxHp,
+      shieldHp: maxSh, shieldMaxHp: maxSh,
+      eatInterval: def.eatInterval || 600,
+      ammo: def.magSize || 6, reloadTimer: 0, shootAnim: 0, taserTimer: 1200,
+      summonTimer: def.summonCooldown || 15000, summonAnim: 0, rangedHold: false,
       coneHp: def.hptType === 'cone' ? def.hpt : 0, coneMaxHp: def.hpt || 0,
       bucketHp: def.hptType === 'bucket' ? def.hpt : 0, bucketMaxHp: def.hpt || 0,
       helmetHp: def.hptType === 'helmet' ? def.hpt : 0, helmetMaxHp: def.hpt || 0,
@@ -1138,11 +1341,33 @@ export const Engine = {
     return -1;
   },
 
+  _rightmostColInRange: function(r, zx, maxDist) {
+    for (var c = State.COLS - 1; c >= 0; c--) {
+      if (State.grid[r][c]) {
+        var dx = zx - this.cx(c);
+        if (dx > 0 && dx <= maxDist) return c;
+      }
+    }
+    return -1;
+  },
+
+  _rightmostUnElectrifiedCol: function(r, zx, maxDist) {
+    for (var c = State.COLS - 1; c >= 0; c--) {
+      var pl = State.grid[r][c];
+      if (pl && (pl.electrifiedTimer || 0) <= 0) {
+        var dx = zx - this.cx(c);
+        if (dx > 0 && dx <= maxDist) return c;
+      }
+    }
+    return -1;
+  },
+
   _makePlant: function(type) {
     var d = Plants.DATA[type];
     return {
       type: type, hp: d.hp, displayHp: d.hp, maxHp: d.hp,
       helmetHpT: d.helmetHpT || 0, helmetMaxHpT: d.helmetHpT || 0, helmetLaunched: false,
+      shieldHp: d.shieldHp || 0, shieldMaxHp: d.shieldHp || 0, shotCount: 0, ammo: d.magSize || 6, reloadTimer: 0, electrifiedTimer: 0, electrifiedTick: 1000,
       frame: 0, recoil: 0, pop: 1, healFlash: 0, sporeSlowTimer: 0,
       shootTimer: d.shootInterval ? Math.min(700, d.shootInterval) : 1500, peaTimer: d.peaInterval ? Math.min(1200, d.peaInterval) : 3200,
       sunTimer: d.sunInterval || 9200, growTimer: d.growMs || 30000, sunShroomPhase: 1,
@@ -1393,6 +1618,10 @@ export const Engine = {
     S.debris = S.debris.filter(function(d) { return d.life > 0; });
     S.biteFx.forEach(function(b) { b.life -= dt; });
     S.biteFx = S.biteFx.filter(function(b) { return b.life > 0; });
+    S.plantDeaths.forEach(function(pd) { pd.life -= dt; });
+    S.plantDeaths = S.plantDeaths.filter(function(pd) { return pd.life > 0; });
+    S.electricArcs.forEach(function(a) { a.life -= dt; });
+    S.electricArcs = S.electricArcs.filter(function(a) { return a.life > 0; });
     S.shockwaves.forEach(function(sw) { sw.life -= dt; });
     S.shockwaves = S.shockwaves.filter(function(sw) { return sw.life > 0; });
     S.floatTexts.forEach(function(t) { t.y += t.vy * dt; t.vy *= 0.9; t.life -= dt; });
@@ -1402,26 +1631,59 @@ export const Engine = {
   win: function() {
     var S = State; if (S.gameWon || S.gameOver) return;
     S.gameWon = true; this.stop(); UI.showWavePreview(false); Audio.victory();
-    var cfg = Levels.get(S.levelId);
-    if (S.levelId >= S.unlockedLevels) S.unlockedLevels = Math.min(Levels.getMaxLevel(), S.levelId + 1);
-    if (cfg.unlocks && S.unlockedPlants.indexOf(cfg.unlocks) < 0) S.unlockedPlants.push(cfg.unlocks);
-    S.syncUnlocks(); S.save();
+    var cfg = this._activeCfg();
+    var subTxt = 'Ton jardin a tenu bon !';
+
+    if (S.eventMode === 'prison') {
+      this._awardEventCoins(15);
+      if (S.eventLevelId >= S.prisonUnlockedLevel) S.prisonUnlockedLevel = Math.min(5, S.eventLevelId + 1);
+      if (S.eventLevelId === 5) {
+        S.prisonCompleted = true;
+        subTxt = '+15 PC ! Campagne Police débloquée !';
+      } else if (S.eventLevelId === 2) {
+        subTxt = '+15 PC ! Guard Nut disponible dès le Niveau 3 !';
+      } else {
+        subTxt = '+15 Prison Coins gagnés !';
+      }
+      S.save();
+    } else if (S.eventMode === 'police') {
+      this._awardEventCoins(15);
+      if (S.eventLevelId >= S.policeUnlockedLevel) S.policeUnlockedLevel = Math.min(5, S.eventLevelId + 1);
+      subTxt = '+15 Police Coins gagnés !';
+      S.save();
+    } else {
+      if (S.levelId >= S.unlockedLevels) S.unlockedLevels = Math.min(Levels.getMaxLevel(), S.levelId + 1);
+      if (cfg.unlocks && S.unlockedPlants.indexOf(cfg.unlocks) < 0) S.unlockedPlants.push(cfg.unlocks);
+      S.syncUnlocks(); S.save();
+      if (cfg.unlocks) subTxt = 'Nouvelle plante débloquée : ' + Plants.DATA[cfg.unlocks].name + ' !';
+    }
 
     var ov = document.getElementById('battleOverlay');
     document.getElementById('resKicker').textContent = cfg.name.toUpperCase();
-    var t = document.getElementById('resTitle'); t.textContent = cfg.hasBoss ? 'BOSS VAINCU !' : 'VICTOIRE !'; t.style.color = '#78f048';
-    document.getElementById('resSub').textContent = cfg.unlocks
-      ? 'Nouvelle plante débloquée : ' + Plants.DATA[cfg.unlocks].name + ' !'
-      : 'Ton jardin a tenu bon !';
-    var hasNext = !S.endlessMode && S.levelId < Levels.getMaxLevel();
-    document.getElementById('resBtnPrimary').textContent = hasNext ? ('Next Level (' + (S.levelId + 1) + ') →') : 'World Map';
-    document.getElementById('resBtnPrimary').onclick = function() {
-      ov.style.display = 'none'; ModsAdmin.hideModMenu();
-      if (hasNext) { S.levelId = S.levelId + 1; S.syncUnlocks(); UI.openPick(); }
-      else WorldMap.open(cfg.act);
-    };
-    document.getElementById('resBtnSecondary').textContent = 'World Map';
-    document.getElementById('resBtnSecondary').onclick = function() { ov.style.display = 'none'; ModsAdmin.hideModMenu(); WorldMap.open(cfg.act); };
+    var t = document.getElementById('resTitle'); t.textContent = (cfg.hasBoss || cfg.hasGuardian) ? 'BOSS VAINCU !' : 'VICTOIRE !'; t.style.color = '#78f048';
+    document.getElementById('resSub').textContent = subTxt;
+
+    if (S.eventMode) {
+      var hasNextEv = S.eventLevelId < 5;
+      document.getElementById('resBtnPrimary').textContent = hasNextEv ? ('Niveau ' + (S.eventLevelId + 1) + ' →') : 'Hub Event';
+      document.getElementById('resBtnPrimary').onclick = function() {
+        ov.style.display = 'none'; ModsAdmin.hideModMenu();
+        if (hasNextEv) { S.eventLevelId++; UI.openPick(); }
+        else UI.openEvents();
+      };
+      document.getElementById('resBtnSecondary').textContent = 'Hub Event';
+      document.getElementById('resBtnSecondary').onclick = function() { ov.style.display = 'none'; ModsAdmin.hideModMenu(); UI.openEvents(); };
+    } else {
+      var hasNext = !S.endlessMode && S.levelId < Levels.getMaxLevel();
+      document.getElementById('resBtnPrimary').textContent = hasNext ? ('Next Level (' + (S.levelId + 1) + ') →') : 'World Map';
+      document.getElementById('resBtnPrimary').onclick = function() {
+        ov.style.display = 'none'; ModsAdmin.hideModMenu();
+        if (hasNext) { S.levelId = S.levelId + 1; S.syncUnlocks(); UI.openPick(); }
+        else WorldMap.open(cfg.act);
+      };
+      document.getElementById('resBtnSecondary').textContent = 'World Map';
+      document.getElementById('resBtnSecondary').onclick = function() { ov.style.display = 'none'; ModsAdmin.hideModMenu(); WorldMap.open(cfg.act); };
+    }
     this._renderMatchRecap();
     ov.style.display = 'flex';
   },
@@ -1429,7 +1691,7 @@ export const Engine = {
   lose: function() {
     var S = State; if (S.gameOver || S.gameWon) return;
     S.gameOver = true; this.stop(); UI.showWavePreview(false); Audio.gameOver();
-    var cfg = Levels.get(S.levelId);
+    var cfg = this._activeCfg();
     var ov = document.getElementById('battleOverlay');
     document.getElementById('resKicker').textContent = S.endlessMode ? 'ENDLESS' : cfg.name.toUpperCase();
     var t = document.getElementById('resTitle'); t.textContent = S.endlessMode ? ('WAVE ' + S.wave) : 'DÉFAITE'; t.style.color = S.endlessMode ? '#ffd449' : '#ff4c4c';
@@ -1438,8 +1700,8 @@ export const Engine = {
       : 'Les zombies ont franchi le porche…';
     document.getElementById('resBtnPrimary').textContent = 'Réessayer';
     document.getElementById('resBtnPrimary').onclick = function() { ov.style.display = 'none'; ModsAdmin.hideModMenu(); UI.openPick(); };
-    document.getElementById('resBtnSecondary').textContent = 'Carte';
-    document.getElementById('resBtnSecondary').onclick = function() { ov.style.display = 'none'; ModsAdmin.hideModMenu(); WorldMap.open(cfg.act); };
+    document.getElementById('resBtnSecondary').textContent = S.eventMode ? 'Hub Event' : 'Carte';
+    document.getElementById('resBtnSecondary').onclick = function() { ov.style.display = 'none'; ModsAdmin.hideModMenu(); if (S.eventMode) UI.openEvents(); else WorldMap.open(cfg.act); };
     this._renderMatchRecap();
     ov.style.display = 'flex';
   }

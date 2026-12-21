@@ -21,8 +21,9 @@ export const Scene = {
     if (!ctx) return;
     ctx.clearRect(0, 0, S.W, S.H);
 
-    var cfg = Levels.get(S.levelId);
+    var cfg = S.eventMode ? Levels.getEventConfig(S.eventMode, S.eventLevelId) : Levels.get(S.levelId);
     var isNight = !!cfg.isNight;
+    var isPrison = !!cfg.isPrison;
 
     ctx.save();
     if (S.shakeTime > 0) {
@@ -30,15 +31,17 @@ export const Scene = {
       ctx.translate((Math.random() - 0.5) * amp * 2, (Math.random() - 0.5) * amp * 2);
     }
 
-    this._drawLawn(ctx, S, isNight);
+    this._drawLawn(ctx, S, isNight, isPrison);
     this._drawAuras(ctx, S);
     this._drawFusionHints(ctx, S);
     this._drawGhostPreview(ctx, S);
     this._drawPlants(ctx, S, isNight);
+    this._drawPlantDeaths(ctx, S);
     this._drawZombies(ctx, S);
     this._drawProjectiles(ctx, S);
     this._drawShockwaves(ctx, S);
     this._drawBiteFx(ctx, S);
+    this._drawElectricArcs(ctx, S);
     this._drawDrops(ctx, S);
     this._drawDebrisAndParticles(ctx, S);
     this._drawFloatTexts(ctx, S);
@@ -58,8 +61,8 @@ export const Scene = {
     }
   },
 
-  _buildLawnCache: function(S, isNight) {
-    var key = S.W + 'x' + S.H + '|' + (isNight ? 1 : 0) + '|' + (S.landscapeMode ? 1 : 0) + '|' + Math.round(S.gridOffX) + '|' + Math.round(S.gridOffY);
+  _buildLawnCache: function(S, isNight, isPrison) {
+    var key = S.W + 'x' + S.H + '|' + (isNight ? 1 : 0) + '|' + (isPrison ? 1 : 0) + '|' + (S.landscapeMode ? 1 : 0) + '|' + Math.round(S.gridOffX) + '|' + Math.round(S.gridOffY);
     if (this._lawnCache && this._lawnCacheKey === key) return;
     if (!this._lawnCache) this._lawnCache = document.createElement('canvas');
     this._lawnCache.width = Math.max(1, S.W);
@@ -72,17 +75,17 @@ export const Scene = {
     var rx = S.gridOffX + lawnW;
     var rightW = S.landscapeMode ? Math.max(40, S.W - S.HUD_BOT - rx) : Math.max(40, S.W - rx);
 
-    ctx.fillStyle = isNight ? '#070f0c' : '#264d1c';
+    ctx.fillStyle = isPrison ? '#1c2026' : (isNight ? '#070f0c' : '#264d1c');
     ctx.fillRect(0, 0, S.W, S.H);
 
     for (var r = 0; r < S.ROWS; r++) {
       for (var c = 0; c < S.COLS; c++) {
         var x = S.gridOffX + c * S.cellW, y = S.gridOffY + r * S.cellH;
         var even = (r + c) % 2 === 0;
-        ctx.fillStyle = isNight ? (even ? '#1a3624' : '#152c1d') : (even ? '#63b43c' : '#56a332');
+        ctx.fillStyle = isPrison ? (even ? '#5a626b' : '#4e565e') : (isNight ? (even ? '#1a3624' : '#152c1d') : (even ? '#63b43c' : '#56a332'));
         ctx.fillRect(x, y, S.cellW, S.cellH);
 
-        ctx.strokeStyle = isNight ? 'rgba(110, 210, 150, 0.13)' : 'rgba(210, 255, 165, 0.19)';
+        ctx.strokeStyle = isPrison ? 'rgba(20, 24, 30, 0.22)' : (isNight ? 'rgba(110, 210, 150, 0.13)' : 'rgba(210, 255, 165, 0.19)');
         ctx.lineWidth = 1.4;
         var gx = x + S.cellW * 0.24, gy = y + S.cellH * 0.78;
         ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 3, gy - 5); ctx.moveTo(gx, gy); ctx.lineTo(gx + 3, gy - 4); ctx.stroke();
@@ -154,8 +157,8 @@ export const Scene = {
     }
   },
 
-  _drawLawn: function(ctx, S, isNight) {
-    this._buildLawnCache(S, isNight);
+  _drawLawn: function(ctx, S, isNight, isPrison) {
+    this._buildLawnCache(S, isNight, isPrison);
     ctx.drawImage(this._lawnCache, 0, 0);
 
     var now = Date.now() * 0.001;
@@ -340,7 +343,7 @@ export const Scene = {
         ctx.strokeRect(gcx, y + 6, rw, S.cellH - 12);
         ctx.setLineDash([]);
       }
-    } else if (previewId === 'chomper' || previewId === 'iron_chomper' || previewId === 'carnivore_shooter') {
+    } else if (previewId === 'chomper' || previewId === 'iron_chomper' || previewId === 'carnivore_shooter' || previewId === 'cappuccino') {
       if (previewId === 'carnivore_shooter') {
         var fwC = lawnEnd - gcx;
         if (fwC > 0) {
@@ -361,7 +364,7 @@ export const Scene = {
         ctx.strokeRect(gcx, y + 6, mw, S.cellH - 12);
         ctx.setLineDash([]);
       }
-    } else if (previewId === 'peashooter' || previewId === 'repeater' || previewId === 'metal_shooter' || previewId === 'strawberry' || previewId === 'sun_shooter' || previewId === 'grenade_shooter' || previewId === 'healer_shooter') {
+    } else if (previewId === 'peashooter' || previewId === 'repeater' || previewId === 'metal_shooter' || previewId === 'strawberry' || previewId === 'sun_shooter' || previewId === 'grenade_shooter' || previewId === 'healer_shooter' || previewId === 'prisoner_shooter' || previewId === 'sheriff_shooter') {
       var fw = lawnEnd - gcx;
       if (fw > 0) {
         var isRed = previewId === 'strawberry' || previewId === 'grenade_shooter';
@@ -427,7 +430,13 @@ export const Scene = {
           phase: pl.sunShroomPhase || 1,
           recoil: pl.recoil || 0,
           pop: pl.pop || 0,
-          healFlash: pl.healFlash || 0
+          healFlash: pl.healFlash || 0,
+          shotCount: pl.shotCount || 0,
+          shieldHp: pl.shieldHp,
+          shieldMaxHp: pl.shieldMaxHp,
+          ammo: pl.ammo,
+          reloadTimer: pl.reloadTimer || 0,
+          electrified: pl.electrifiedTimer || 0
         });
 
         // Position exacte AU-DESSUS du sommet réel du sprite
@@ -438,6 +447,14 @@ export const Scene = {
         if (pl.type === 'rugby_nut' && (pl.helmetHpT || 0) > 0) {
           this._bar(ctx, cx, Math.max(S.gridOffY + 2, topY - 15), bw, pl.helmetHpT, pl.helmetHpT, pl.helmetMaxHpT, '#3282ff', 'HPT', S.showHPText);
           this._hpBar(ctx, cx, topY, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
+        } else if (pl.type === 'cappuccino' && (pl.shieldHp || 0) > 0) {
+          this._bar(ctx, cx, Math.max(S.gridOffY + 2, topY - 15), bw, pl.shieldHp, pl.shieldHp, pl.shieldMaxHp, '#c88c48', 'BLC', S.showHPText);
+          this._hpBar(ctx, cx, topY, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
+        } else if (pl.type === 'sheriff_shooter' && (pl.reloadTimer || 0) > 0) {
+          this._hpBar(ctx, cx, topY - 8, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
+          var rPct = 1 - Math.max(0, Math.min(1, pl.reloadTimer / 2000));
+          ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(cx - bw / 2, topY + 8, bw, 6);
+          ctx.fillStyle = '#ffd449'; ctx.fillRect(cx - bw / 2, topY + 8, bw * rPct, 6);
         } else if (pl.type === 'chomper' || pl.type === 'iron_chomper' || pl.type === 'carnivore_shooter') {
           this._hpBar(ctx, cx, topY - 6, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
           var gY = topY + 10;
@@ -514,13 +531,14 @@ export const Scene = {
       }
 
       // Position exacte AU-DESSUS du sommet réel du zombie (y compris cône/seau/chapeau/Gargantuar)
-      var bw = def.isGargantuar ? Math.max(105, S.cellW * 1.15) : Math.max(66, S.cellW * 0.72);
+      var bw = (def.isGargantuar || def.isGuardian) ? Math.max(105, S.cellW * 1.15) : Math.max(66, S.cellW * 0.72);
       var spriteTop = baseY - (def.topPx || 68) * sc;
       var extras = [];
       if ((z.journalHp || 0) > 0) extras.push([z.journalHp, z.journalMaxHp, '#3888ff', 'HPT']);
       if ((z.helmetHp || 0) > 0) extras.push([z.helmetHp, z.helmetMaxHp, '#2868dd', 'HPT']);
       if ((z.bucketHp || 0) > 0) extras.push([z.bucketHp, z.bucketMaxHp, '#3888ff', 'HPT']);
       if ((z.coneHp || 0) > 0) extras.push([z.coneHp, z.coneMaxHp, '#3888ff', 'HPT']);
+      if ((z.shieldHp || 0) > 0) extras.push([z.shieldHp, z.shieldMaxHp, '#4898f0', 'BLC']);
       if ((z.sorcierShieldHp || 0) > 0) extras.push([z.sorcierShieldHp, z.sorcierShieldMaxHp, '#9a44ff', 'BLC']);
       if ((z.healerShieldHp || 0) > 0) extras.push([z.healerShieldHp, z.healerShieldMaxHp, '#ee4499', 'BLC']);
 
@@ -573,7 +591,31 @@ export const Scene = {
     var self = this;
     S.projectiles.forEach(function(p) {
       ctx.save(); ctx.translate(p.x, p.y);
-      if (p.type === 'grenade_proj') {
+      if (p.type === 'iron_ball') {
+        var ibR = baseR * 1.42;
+        ctx.fillStyle = 'rgba(40, 50, 60, 0.35)';
+        ctx.beginPath(); ctx.ellipse(-ibR * 1.1, 0, ibR * 1.2, ibR * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate((Date.now() * 0.015) % 6.28);
+        ctx.fillStyle = '#5c6874'; ctx.strokeStyle = '#141812'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(0, 0, ibR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#c8d6e4'; ctx.beginPath(); ctx.arc(-ibR * 0.32, -ibR * 0.32, ibR * 0.30, 0, Math.PI * 2); ctx.fill();
+      } else if (p.type === 'prisoner_pea') {
+        ctx.fillStyle = 'rgba(20, 95, 20, 0.35)';
+        ctx.beginPath(); ctx.ellipse(-baseR * 1.2, 0, baseR * 1.25, baseR * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1e6e16'; ctx.strokeStyle = '#092408'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, baseR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#5cd448'; ctx.beginPath(); ctx.arc(-baseR * 0.3, -baseR * 0.3, baseR * 0.30, 0, Math.PI * 2); ctx.fill();
+      } else if (p.type === 'sheriff_bullet') {
+        ctx.fillStyle = 'rgba(255, 215, 70, 0.45)';
+        ctx.fillRect(-baseR * 2.2, -3, baseR * 2.2, 6);
+        ctx.fillStyle = '#ffe055'; ctx.strokeStyle = '#4a2c04'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(0, 0, baseR * 1.15, baseR * 0.52, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (p.type === 'police_bullet') {
+        ctx.fillStyle = 'rgba(255, 110, 50, 0.45)';
+        ctx.fillRect(0, -2.5, baseR * 1.8, 5);
+        ctx.fillStyle = '#ff9944'; ctx.strokeStyle = '#381004'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(0, 0, baseR * 0.95, baseR * 0.45, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (p.type === 'grenade_proj') {
         var grR = baseR * 1.20;
         ctx.fillStyle = 'rgba(255, 55, 85, 0.34)';
         ctx.beginPath(); ctx.ellipse(-grR * 1.2, 0, grR * 1.35, grR * 0.56, 0, 0, Math.PI * 2); ctx.fill();
@@ -752,6 +794,34 @@ export const Scene = {
 
       drawJaw(-1);
       drawJaw(1);
+      ctx.restore();
+    });
+  },
+
+  _drawPlantDeaths: function(ctx, S) {
+    if (!S.plantDeaths || !S.plantDeaths.length) return;
+    S.plantDeaths.forEach(function(pd) {
+      var p = 1 - (pd.life / pd.maxLife);
+      PlantArt.draw(ctx, pd.type, pd.x, pd.y, pd.sc, 0, { deathP: p });
+    });
+  },
+
+  _drawElectricArcs: function(ctx, S) {
+    if (!S.electricArcs || !S.electricArcs.length) return;
+    S.electricArcs.forEach(function(a) {
+      var alpha = Math.max(0, a.life / a.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#6cf4ff'; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(a.x1, a.y1);
+      for (var i = 1; i <= 5; i++) {
+        var u = i / 6;
+        var mx = a.x1 + (a.x2 - a.x1) * u;
+        var my = a.y1 + (a.y2 - a.y1) * u + (Math.random() - 0.5) * 18;
+        ctx.lineTo(mx, my);
+      }
+      ctx.lineTo(a.x2, a.y2); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
       ctx.restore();
     });
   },

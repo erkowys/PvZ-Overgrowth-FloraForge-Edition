@@ -14,6 +14,13 @@ export const ZombieArt = {
       enraged: false, sonnambulAwake: false, gargPhase: 1, gargSmashAnim: 0, hitFlash: 0, eating: false
     };
     if (def.isGargantuar) { this._drawGargantuar(ct, frame, ratio, z); return; }
+    if (def.isGuardian) { this._drawGuardian(ct, frame, ratio, z); return; }
+    if (def.isPrisoner) { this._drawPrisoner(ct, frame, ratio, z); return; }
+    if (def.isChained) { this._drawChained(ct, frame, ratio, z); return; }
+    if (def.isRunner) { this._drawRunner(ct, frame, ratio, z); return; }
+    if (def.isPolice) { this._drawPolice(ct, frame, ratio, z); return; }
+    if (def.isSwat) { this._drawSwat(ct, frame, ratio, z); return; }
+    if (def.isTaser) { this._drawTaser(ct, frame, ratio, z); return; }
     if (def.isFat) { this._drawFat(ct, def, frame, ratio, z); return; }
     if (def.isPhantom) { this._drawPhantom(ct, frame, ratio, z); return; }
     if (def.isSpore) { this._drawSporeHusk(ct, def, frame, ratio, z); return; }
@@ -640,11 +647,489 @@ export const ZombieArt = {
     ct.restore();
   },
 
+  // ═══════════════════════════════════════════════════════════════════
+  // 7 ZOMBIES 100% SUR-MESURE EVENT PRISON & CAMPAGNE POLICE (v4.0)
+  // Chaque unité a son propre dessin : repos, marche, attaque, mort !
+  // ═══════════════════════════════════════════════════════════════════
+
+  // ── 1. PRISONER ZOMBIE : combinaison orange à matricule, menottes brisées ──
+  _drawPrisoner: function(ct, frame, ratio, z) {
+    var t = frame || 0, flash = (z.hitFlash || 0) > 0, dead = !!z.dead, dp = z.deathProgress || 0;
+    var eating = !!z.eating;
+    var walk = (t === 0 || eating || dead) ? 0 : Math.sin(t * 0.72);
+    var bob = eating ? Math.sin(t * 2.0) * 2.2 : -Math.abs(walk) * 2.4;
+    var skin = flash ? '#ffffff' : '#89ad6e';
+    var suit = flash ? '#ffffff' : '#f07218';
+    var suitDark = flash ? '#ffffff' : '#b84e0c';
+
+    ct.save();
+    if (dead) { ct.globalAlpha = Math.max(0, 1 - dp); ct.translate(dp * 14, dp * 8); ct.rotate(dp * 1.25); }
+    ct.fillStyle = 'rgba(0,0,0,0.30)'; ct.beginPath(); ct.ellipse(0, 1, 16, 4.5, 0, 0, Math.PI * 2); ct.fill();
+
+    // Jambes survêtement orange + baskets usées
+    var drawPLeg = function(x, rot) {
+      ct.save(); ct.translate(x, -16); ct.rotate(rot);
+      ct.fillStyle = suitDark; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.9;
+      ct.fillRect(-3.8, 0, 7.6, 13); ct.strokeRect(-3.8, 0, 7.6, 13);
+      ct.fillStyle = '#ececec'; ct.beginPath(); ct.ellipse(-2, 14, 6.5, 3, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+    };
+    drawPLeg(3.5, -walk * 0.34);
+    drawPLeg(-3.5, walk * 0.34);
+
+    ct.save(); ct.translate(0, -15 + bob); ct.rotate(eating ? -0.18 : (-0.06 + walk * 0.04));
+
+    // Bras arrière avec manche orange + menotte cassée
+    var ab = eating ? Math.sin(t * 2.3) * 4.5 : Math.sin(t * 0.72 + 1) * 2.5;
+    ct.strokeStyle = this.INK; ct.lineWidth = 8.5; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(-4, -18); ct.lineTo(-24, -15 + ab); ct.stroke();
+    ct.strokeStyle = suitDark; ct.lineWidth = 5;
+    ct.beginPath(); ct.moveTo(-4, -18); ct.lineTo(-14, -16.5 + ab * 0.5); ct.stroke();
+    ct.strokeStyle = skin; ct.lineWidth = 4.6;
+    ct.beginPath(); ct.moveTo(-14, -16.5 + ab * 0.5); ct.lineTo(-24, -15 + ab); ct.stroke();
+
+    // Combinaison orange de prison avec col en V, fermeture éclair & plaque matricule
+    ct.fillStyle = suit; ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
+    ct.beginPath(); ct.roundRect ? ct.roundRect(-12, -25, 24, 26, 4) : ct.rect(-12, -25, 24, 26);
+    ct.fill(); ct.stroke();
+    ct.fillStyle = '#e8e4d8'; ct.beginPath(); ct.moveTo(-4, -25); ct.lineTo(4, -25); ct.lineTo(0, -18); ct.closePath(); ct.fill();
+    ct.fillStyle = '#f8f8f0'; ct.fillRect(-9, -15, 11, 5.5); ct.strokeRect(-9, -15, 11, 5.5);
+    ct.fillStyle = '#181818'; ct.fillRect(-7, -13, 7, 1.8);
+
+    // Tête rasée de détenu + pansement
+    ct.fillStyle = skin; ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
+    ct.beginPath(); ct.ellipse(-1, -38, 13, 13.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = '#e6d0a8'; ct.fillRect(2, -46, 7, 3.2); ct.strokeRect(2, -46, 7, 3.2);
+    // Yeux & mâchoire animée à la morsure
+    [[-8, -39, 4.4], [1, -39, 4.9]].forEach(function(e) {
+      ct.fillStyle = '#f8f6ee'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.5;
+      ct.beginPath(); ct.arc(e[0], e[1], e[2], 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#141812'; ct.beginPath(); ct.arc(e[0] - 1.3, e[1], 1.9, 0, Math.PI * 2); ct.fill();
+    });
+    ct.fillStyle = '#2d060a';
+    ct.beginPath(); ct.ellipse(-4, -29, 6, eating ? (3.5 + Math.abs(Math.sin(t * 2.2)) * 3.5) : 2.5, 0, 0, Math.PI); ct.fill();
+
+    // Bras avant + menotte brisée pendante
+    ct.strokeStyle = this.INK; ct.lineWidth = 8.5;
+    ct.beginPath(); ct.moveTo(2, -16); ct.lineTo(-22, -9 - ab * 0.7); ct.stroke();
+    ct.strokeStyle = suit; ct.lineWidth = 5;
+    ct.beginPath(); ct.moveTo(2, -16); ct.lineTo(-10, -12.5 - ab * 0.35); ct.stroke();
+    ct.strokeStyle = skin; ct.lineWidth = 4.6;
+    ct.beginPath(); ct.moveTo(-10, -12.5 - ab * 0.35); ct.lineTo(-22, -9 - ab * 0.7); ct.stroke();
+    // Menotte métallique ouverte
+    ct.strokeStyle = '#9aa8b8'; ct.lineWidth = 2.2;
+    ct.beginPath(); ct.arc(-20, -9 - ab * 0.7, 4, 0, Math.PI * 2); ct.stroke();
+    ct.beginPath(); ct.moveTo(-20, -5 - ab * 0.7); ct.lineTo(-18, 2 - ab * 0.7); ct.stroke();
+
+    ct.restore(); ct.restore();
+  },
+
+  // ── 2. CHAINED ZOMBIE : carrure lourde, énorme boulet métallique attaché au pied, coup massif ──
+  _drawChained: function(ct, frame, ratio, z) {
+    var t = frame || 0, flash = (z.hitFlash || 0) > 0, dead = !!z.dead, dp = z.deathProgress || 0;
+    var eating = !!z.eating;
+    var walk = (t === 0 || eating || dead) ? 0 : Math.sin(t * 0.42);
+    var bob = eating ? Math.sin(t * 1.5) * 2.5 : -Math.abs(walk) * 2.0;
+    var skin = flash ? '#ffffff' : '#7b9c62';
+    var suit = flash ? '#ffffff' : '#d85c14';
+
+    ct.save();
+    if (dead) { ct.globalAlpha = Math.max(0, 1 - dp); ct.translate(dp * 12, dp * 10); ct.rotate(dp * 1.35); }
+    ct.fillStyle = 'rgba(0,0,0,0.34)'; ct.beginPath(); ct.ellipse(4, 2, 28, 6.5, 0, 0, Math.PI * 2); ct.fill();
+
+    // ÉNORME BOULET MÉTALLIQUE TRAÎNÉ À L'ARRIÈRE (à droite) + CHAÎNE LOURDE
+    var bx = 26 + walk * 2.5, by = -9;
+    ct.strokeStyle = '#242b32'; ct.lineWidth = 5;
+    ct.beginPath(); ct.moveTo(5, -5); ct.quadraticCurveTo(15, 2, bx - 6, by + 3); ct.stroke();
+    ct.strokeStyle = '#9aa8b8'; ct.lineWidth = 2; ct.setLineDash([4, 4]);
+    ct.beginPath(); ct.moveTo(5, -5); ct.quadraticCurveTo(15, 2, bx - 6, by + 3); ct.stroke();
+    ct.setLineDash([]);
+    var bg = ct.createRadialGradient(bx - 4, by - 4, 2, bx, by, 13);
+    bg.addColorStop(0, '#c0ccd8'); bg.addColorStop(0.5, '#586470'); bg.addColorStop(1, '#1a2028');
+    ct.fillStyle = bg; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.beginPath(); ct.arc(bx, by, 12.5, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    // Grosses jambes lourdes + manille de fer à la cheville
+    [[-5, walk * 0.22], [5, -walk * 0.22]].forEach(function(lg, idx) {
+      ct.save(); ct.translate(lg[0], -17); ct.rotate(lg[1]);
+      ct.fillStyle = flash ? '#fff' : '#a6420a'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 2.1;
+      ct.fillRect(-5, 0, 10, 14); ct.strokeRect(-5, 0, 10, 14);
+      if (idx === 1) { ct.fillStyle = '#5c6874'; ct.fillRect(-6, 8, 12, 4.5); ct.strokeRect(-6, 8, 12, 4.5); }
+      ct.fillStyle = '#26201c'; ct.beginPath(); ct.ellipse(-2, 15, 7.5, 3.6, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+    });
+
+    ct.save(); ct.translate(0, -16 + bob); ct.rotate(eating ? (-0.20 + Math.sin(t * 2.2) * 0.16) : -0.09);
+
+    // Torse large déchiré + chaînes enroulées en bandoulière
+    ct.fillStyle = suit; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.beginPath(); ct.ellipse(0, -18, 17, 19, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.strokeStyle = '#6c7a88'; ct.lineWidth = 4.2;
+    ct.beginPath(); ct.moveTo(-13, -30); ct.lineTo(13, -6); ct.moveTo(13, -30); ct.lineTo(-13, -6); ct.stroke();
+
+    // Tête carrée menaçante + bandeau de fer
+    ct.fillStyle = skin; ct.strokeStyle = this.INK; ct.lineWidth = 2.3;
+    ct.beginPath(); ct.ellipse(-2, -42, 14.5, 13.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    [[-9, -43], [1, -43]].forEach(function(e) {
+      ct.fillStyle = '#ffe878'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.6;
+      ct.beginPath(); ct.arc(e[0], e[1], 4.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#180808'; ct.beginPath(); ct.arc(e[0] - 1.2, e[1], 2.0, 0, Math.PI * 2); ct.fill();
+    });
+    ct.strokeStyle = this.INK; ct.lineWidth = 2.8;
+    ct.beginPath(); ct.moveTo(-14, -49); ct.lineTo(-4, -46); ct.moveTo(6, -49); ct.lineTo(-3, -46); ct.stroke();
+
+    // Gros bras musclé + coup écrasant à l'attaque
+    var smash = eating ? Math.sin(t * 2.4) * 10 : 0;
+    ct.strokeStyle = this.INK; ct.lineWidth = 12; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(2, -22); ct.lineTo(-27, -14 + smash); ct.stroke();
+    ct.strokeStyle = skin; ct.lineWidth = 7.5;
+    ct.beginPath(); ct.moveTo(2, -22); ct.lineTo(-27, -14 + smash); ct.stroke();
+    // Gros poing cerclé de chaîne
+    ct.fillStyle = '#7c8a98'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.beginPath(); ct.arc(-28, -14 + smash, 6.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    ct.restore(); ct.restore();
+  },
+
+  // ── 3. RUNNER : prisonnier élancé en plein sprint, attaque frénétique ultra-rapide ──
+  _drawRunner: function(ct, frame, ratio, z) {
+    var t = frame || 0, flash = (z.hitFlash || 0) > 0, dead = !!z.dead, dp = z.deathProgress || 0;
+    var eating = !!z.eating;
+    var stride = (t === 0 || eating || dead) ? 0 : Math.sin(t * 1.45);
+    var bob = eating ? Math.sin(t * 4.5) * 2.5 : -Math.abs(stride) * 4.2;
+    var skin = flash ? '#ffffff' : '#96be78';
+    var suit = flash ? '#ffffff' : '#ff8424';
+
+    ct.save();
+    if (dead) { ct.globalAlpha = Math.max(0, 1 - dp); ct.translate(-dp * 16, dp * 8); ct.rotate(-dp * 1.15); }
+    ct.fillStyle = 'rgba(0,0,0,0.26)'; ct.beginPath(); ct.ellipse(0, 1, 15, 4, 0, 0, Math.PI * 2); ct.fill();
+
+    // Traînées de vitesse derrière lui quand il court
+    if (!eating && !dead && t > 0) {
+      ct.strokeStyle = 'rgba(255, 195, 95, 0.55)'; ct.lineWidth = 2;
+      ct.beginPath(); ct.moveTo(14, -36); ct.lineTo(28, -36); ct.moveTo(16, -22); ct.lineTo(32, -22); ct.stroke();
+    }
+
+    // Jambes en grande foulée de sprint
+    [[-3, stride * 0.65], [3, -stride * 0.65]].forEach(function(lg) {
+      ct.save(); ct.translate(lg[0], -16); ct.rotate(lg[1]);
+      ct.fillStyle = flash ? '#fff' : '#c8540c'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.8;
+      ct.fillRect(-3, 0, 6, 13); ct.strokeRect(-3, 0, 6, 13);
+      ct.fillStyle = '#f8f8f8'; ct.beginPath(); ct.ellipse(-2.5, 14, 6.5, 2.8, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+    });
+
+    // Buste très penché en avant (posture sprint)
+    ct.save(); ct.translate(0, -15 + bob); ct.rotate(eating ? -0.32 : -0.26);
+
+    // Débardeur orange déchiré + rayures blanches
+    ct.fillStyle = suit; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.fillRect(-9, -23, 18, 23); ct.strokeRect(-9, -23, 18, 23);
+    ct.fillStyle = '#fff5e6'; ct.fillRect(-9, -15, 18, 3.5);
+
+    // Tête affinée + bandeau de sueur + expression paniquée/enragée
+    ct.fillStyle = skin; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.beginPath(); ct.ellipse(-3, -35, 11.5, 12.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = '#e82828'; ct.fillRect(-14, -41, 22, 3.5);
+    [[-9, -35], [-1, -35]].forEach(function(e) {
+      ct.fillStyle = '#fff'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.4;
+      ct.beginPath(); ct.arc(e[0], e[1], 4.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#111'; ct.beginPath(); ct.arc(e[0] - 1.5, e[1], 1.7, 0, Math.PI * 2); ct.fill();
+    });
+
+    // Bras qui griffent ultra-vite à l'attaque ou pompent en sprint
+    var slash = eating ? Math.sin(t * 5.2) * 8 : stride * 8;
+    ct.strokeStyle = this.INK; ct.lineWidth = 7.5; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(0, -16); ct.lineTo(-22, -12 + slash); ct.stroke();
+    ct.strokeStyle = skin; ct.lineWidth = 4.2;
+    ct.beginPath(); ct.moveTo(0, -16); ct.lineTo(-22, -12 + slash); ct.stroke();
+
+    ct.restore(); ct.restore();
+  },
+
+  // ── 4. POLICE ZOMBIE : uniforme bleu, casquette, pistolet avec anim tir & anim rechargement 2s visible ! ──
+  _drawPolice: function(ct, frame, ratio, z) {
+    var t = frame || 0, flash = (z.hitFlash || 0) > 0, dead = !!z.dead, dp = z.deathProgress || 0;
+    var reloading = (z.reloadTimer || 0) > 0;
+    var shootFlash = (z.shootAnim || 0) > 0;
+    var walk = (t === 0 || z.eating || z.rangedHold || reloading || dead) ? 0 : Math.sin(t * 0.72);
+    var bob = -Math.abs(walk) * 2.2;
+    var skin = flash ? '#ffffff' : '#8ab072';
+    var uni = flash ? '#ffffff' : '#204278';
+
+    ct.save();
+    if (dead) { ct.globalAlpha = Math.max(0, 1 - dp); ct.translate(dp * 14, dp * 8); ct.rotate(dp * 1.25); }
+    ct.fillStyle = 'rgba(0,0,0,0.30)'; ct.beginPath(); ct.ellipse(0, 1, 16, 4.5, 0, 0, Math.PI * 2); ct.fill();
+
+    // Pantalon bleu nuit + bottes noires
+    [[-3.5, walk * 0.32], [3.5, -walk * 0.32]].forEach(function(lg) {
+      ct.save(); ct.translate(lg[0], -16); ct.rotate(lg[1]);
+      ct.fillStyle = flash ? '#fff' : '#142646'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.9;
+      ct.fillRect(-3.6, 0, 7.2, 13); ct.strokeRect(-3.6, 0, 7.2, 13);
+      ct.fillStyle = '#12161c'; ct.beginPath(); ct.ellipse(-2, 14, 6.5, 3.2, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+    });
+
+    ct.save(); ct.translate(0, -15 + bob); ct.rotate(reloading ? 0.08 : -0.04);
+
+    // Uniforme de police bleu + cravate noire + badge doré + ceinturon
+    ct.fillStyle = uni; ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
+    ct.fillRect(-11.5, -25, 23, 25); ct.strokeRect(-11.5, -25, 23, 25);
+    ct.fillStyle = '#10141c'; ct.fillRect(-2, -24, 3.5, 13); ct.fillRect(-11.5, -4, 23, 4);
+    ct.fillStyle = '#ffd449'; ct.beginPath(); ct.arc(-6, -18, 2.8, 0, Math.PI * 2); ct.fill();
+
+    // Tête + casquette de policier
+    ct.fillStyle = skin; ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
+    ct.beginPath(); ct.ellipse(-1, -38, 13, 13, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    // Casquette police
+    ct.fillStyle = '#162d54'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.beginPath(); ct.moveTo(-14, -47); ct.lineTo(-16, -55); ct.quadraticCurveTo(-1, -60, 14, -55); ct.lineTo(13, -47); ct.closePath(); ct.fill(); ct.stroke();
+    ct.fillStyle = '#0e141c'; ct.fillRect(-20, -47.5, 18, 3.2);
+    ct.fillStyle = '#ffd449'; ct.beginPath(); ct.arc(-4, -52, 2.6, 0, Math.PI * 2); ct.fill();
+    // Yeux concentrés
+    [[-8, -39], [1, -39]].forEach(function(e) {
+      ct.fillStyle = '#f8f6ee'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.4;
+      ct.beginPath(); ct.arc(e[0], e[1], 4.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#12161c'; ct.beginPath(); ct.arc(e[0] - 1.4, e[1], 1.8, 0, Math.PI * 2); ct.fill();
+    });
+
+    // BRAS + PISTOLET : animation de TIR vs animation de RECHARGEMENT (2s) très claire !
+    if (reloading) {
+      var rOsc = Math.sin(t * 2.2) * 4;
+      // Baisse le pistolet vers sa poitrine et insère un chargeur !
+      ct.strokeStyle = this.INK; ct.lineWidth = 8; ct.lineCap = 'round';
+      ct.beginPath(); ct.moveTo(2, -16); ct.lineTo(-14, -10); ct.stroke();
+      ct.strokeStyle = uni; ct.lineWidth = 4.8;
+      ct.beginPath(); ct.moveTo(2, -16); ct.lineTo(-14, -10); ct.stroke();
+      // Pistolet incliné vers le haut
+      ct.save(); ct.translate(-16, -12); ct.rotate(0.65);
+      ct.fillStyle = '#2c343e'; ct.strokeStyle = this.INK; ct.lineWidth = 1.6;
+      ct.fillRect(-8, -3, 12, 5); ct.fillRect(-1, 1, 4, 7);
+      // Chargeur qui coulisse dans la crosse !
+      ct.fillStyle = '#ffd449'; ct.fillRect(-0.5, 6 + rOsc * 0.5, 3, 6);
+      ct.restore();
+      // Indicateur visuel RELOAD au-dessus de la casquette
+      ct.fillStyle = '#ffe066'; ct.font = '900 8px sans-serif'; ct.textAlign = 'center';
+      ct.fillText('RELOAD', -2, -62); ct.textAlign = 'left';
+    } else {
+      var recY = shootFlash ? -4 : 0;
+      ct.strokeStyle = this.INK; ct.lineWidth = 8; ct.lineCap = 'round';
+      ct.beginPath(); ct.moveTo(2, -17); ct.lineTo(-20, -17 + recY); ct.stroke();
+      ct.strokeStyle = uni; ct.lineWidth = 4.8;
+      ct.beginPath(); ct.moveTo(2, -17); ct.lineTo(-20, -17 + recY); ct.stroke();
+      // Pistolet tenu à l'horizontale
+      ct.fillStyle = '#262e38'; ct.strokeStyle = this.INK; ct.lineWidth = 1.6;
+      ct.fillRect(-31, -21 + recY, 13, 5); ct.strokeRect(-31, -21 + recY, 13, 5);
+      ct.fillRect(-22, -16 + recY, 4.5, 6); ct.strokeRect(-22, -16 + recY, 4.5, 6);
+      // Flash de tir lumineux !
+      if (shootFlash) {
+        ct.fillStyle = '#fff588'; ct.beginPath(); ct.arc(-34, -18.5 + recY, 6.5, 0, Math.PI * 2); ct.fill();
+        ct.fillStyle = '#ff7822'; ct.beginPath(); ct.arc(-34, -18.5 + recY, 3.5, 0, Math.PI * 2); ct.fill();
+      }
+    }
+
+    ct.restore(); ct.restore();
+  },
+
+  // ── 5. SWAT ZOMBIE : armure noire tactique, casque à visière, gros bouclier SWAT + matraque ──
+  _drawSwat: function(ct, frame, ratio, z) {
+    var t = frame || 0, flash = (z.hitFlash || 0) > 0, dead = !!z.dead, dp = z.deathProgress || 0;
+    var eating = !!z.eating;
+    var hasShield = (z.shieldHp === undefined) ? true : (z.shieldHp > 0);
+    var shRatio = z.shieldMaxHp ? (z.shieldHp / z.shieldMaxHp) : 1;
+    var walk = (t === 0 || eating || dead) ? 0 : Math.sin(t * 0.50);
+    var bob = -Math.abs(walk) * 2.0;
+
+    ct.save();
+    if (dead) { ct.globalAlpha = Math.max(0, 1 - dp); ct.translate(dp * 12, dp * 10); ct.rotate(dp * 1.3); }
+    ct.fillStyle = 'rgba(0,0,0,0.34)'; ct.beginPath(); ct.ellipse(0, 1, 20, 5.5, 0, 0, Math.PI * 2); ct.fill();
+
+    // Jambes blindées noires avec genouillères
+    [[-4.5, walk * 0.25], [4.5, -walk * 0.25]].forEach(function(lg) {
+      ct.save(); ct.translate(lg[0], -16); ct.rotate(lg[1]);
+      ct.fillStyle = flash ? '#fff' : '#1c222a'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 2;
+      ct.fillRect(-4.5, 0, 9, 13); ct.strokeRect(-4.5, 0, 9, 13);
+      ct.fillStyle = '#3a4654'; ct.fillRect(-4.5, 4, 9, 4);
+      ct.fillStyle = '#0e1216'; ct.beginPath(); ct.ellipse(-2, 14, 7, 3.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+    });
+
+    ct.save(); ct.translate(0, -15 + bob); ct.rotate(eating ? -0.10 : -0.04);
+
+    // Armure tactique lourde SWAT + épaulettes
+    ct.fillStyle = flash ? '#fff' : '#242c36'; ct.strokeStyle = this.INK; ct.lineWidth = 2.3;
+    ct.fillRect(-14, -27, 28, 27); ct.strokeRect(-14, -27, 28, 27);
+    ct.fillStyle = '#384452'; ct.fillRect(-10, -24, 20, 18); ct.strokeRect(-10, -24, 20, 18);
+
+    // Casque SWAT rond à visière blindée bleue-noire
+    ct.fillStyle = flash ? '#fff' : '#1b222b'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.beginPath(); ct.arc(-1, -40, 15, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    // Visière teintée
+    ct.fillStyle = '#4888c8'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+    ct.fillRect(-15, -45, 16, 9); ct.strokeRect(-15, -45, 16, 9);
+    ct.fillStyle = 'rgba(220,245,255,0.45)'; ct.fillRect(-13, -43, 6, 3);
+
+    // Matraque tenue dans le bras droit (frappe par-dessus le bouclier à l'attaque)
+    var swing = eating ? Math.sin(t * 2.5) * 0.9 : 0;
+    ct.save(); ct.translate(4, -20); ct.rotate(-0.4 + swing);
+    ct.fillStyle = '#141820'; ct.strokeStyle = this.INK; ct.lineWidth = 1.9;
+    ct.fillRect(-26, -3, 26, 6); ct.strokeRect(-26, -3, 26, 6);
+    ct.restore();
+
+    // GRAND BOUCLIER ANTI-ÉMEUTE "SWAT" (barre séparée -> disparaît quand détruit !)
+    if (hasShield) {
+      ct.save(); ct.translate(-20, -20);
+      ct.fillStyle = flash ? '#fff' : '#1b242e'; ct.strokeStyle = '#0a0e14'; ct.lineWidth = 2.5;
+      ct.fillRect(-7, -23, 14, 46); ct.strokeRect(-7, -23, 14, 46);
+      // Fenêtre blindée + sigle SWAT blanc
+      ct.fillStyle = '#70b8e8'; ct.fillRect(-5, -18, 10, 7); ct.strokeRect(-5, -18, 10, 7);
+      ct.fillStyle = '#ffffff'; ct.font = '900 6.5px sans-serif'; ct.textAlign = 'center';
+      ct.fillText('SWAT', 0, 2); ct.textAlign = 'left';
+      if (shRatio < 0.55) {
+        ct.strokeStyle = '#a8d4ff'; ct.lineWidth = 1.8;
+        ct.beginPath(); ct.moveTo(-5, -10); ct.lineTo(4, 4); ct.lineTo(-3, 14); ct.stroke();
+      }
+      ct.restore();
+    }
+
+    ct.restore(); ct.restore();
+  },
+
+  // ── 6. TASER ZOMBIE : policier léger armé d'un Taser jaune/noir à arcs électriques cyan ──
+  _drawTaser: function(ct, frame, ratio, z) {
+    var t = frame || 0, flash = (z.hitFlash || 0) > 0, dead = !!z.dead, dp = z.deathProgress || 0;
+    var zapping = (z.shootAnim || 0) > 0;
+    var walk = (t === 0 || z.eating || z.rangedHold || dead) ? 0 : Math.sin(t * 0.78);
+    var bob = -Math.abs(walk) * 2.2;
+    var skin = flash ? '#ffffff' : '#8cb478';
+
+    ct.save();
+    if (dead) { ct.globalAlpha = Math.max(0, 1 - dp); ct.translate(dp * 14, dp * 8); ct.rotate(dp * 1.25); }
+    ct.fillStyle = 'rgba(0,0,0,0.28)'; ct.beginPath(); ct.ellipse(0, 1, 15, 4.2, 0, 0, Math.PI * 2); ct.fill();
+
+    // Jambes
+    [[-3, walk * 0.34], [3, -walk * 0.34]].forEach(function(lg) {
+      ct.save(); ct.translate(lg[0], -16); ct.rotate(lg[1]);
+      ct.fillStyle = flash ? '#fff' : '#182c4c'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.8;
+      ct.fillRect(-3.4, 0, 6.8, 13); ct.strokeRect(-3.4, 0, 6.8, 13);
+      ct.fillStyle = '#12161c'; ct.beginPath(); ct.ellipse(-2, 14, 6, 3, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+    });
+
+    ct.save(); ct.translate(0, -15 + bob); ct.rotate(-0.05);
+
+    // Gilet haute visibilité jaune/bleu de policier Taser
+    ct.fillStyle = flash ? '#fff' : '#244a88'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.fillRect(-10.5, -24, 21, 24); ct.strokeRect(-10.5, -24, 21, 24);
+    ct.fillStyle = '#ffd828'; ct.fillRect(-10.5, -18, 21, 5); ct.fillRect(-3, -24, 6, 24);
+
+    // Tête + lunettes de protection cyan
+    ct.fillStyle = skin; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.beginPath(); ct.ellipse(-1, -37, 12.5, 12.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = '#18325e';
+    ct.beginPath(); ct.arc(-1, -44, 13, Math.PI, 0); ct.closePath(); ct.fill(); ct.stroke();
+    // Lunettes électriques cyan
+    ct.fillStyle = '#4ef2ff'; ct.strokeStyle = this.INK; ct.lineWidth = 1.6;
+    ct.fillRect(-13, -41, 14, 6); ct.strokeRect(-13, -41, 14, 6);
+
+    // Bras + pistolet TASER jaune-noir
+    ct.strokeStyle = this.INK; ct.lineWidth = 7.8; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(2, -16); ct.lineTo(-19, -16); ct.stroke();
+    ct.strokeStyle = '#244a88'; ct.lineWidth = 4.6;
+    ct.beginPath(); ct.moveTo(2, -16); ct.lineTo(-19, -16); ct.stroke();
+    ct.fillStyle = '#ffd828'; ct.strokeStyle = this.INK; ct.lineWidth = 1.7;
+    ct.fillRect(-31, -20, 13, 6); ct.strokeRect(-31, -20, 13, 6);
+    ct.fillStyle = '#1c2026'; ct.fillRect(-23, -15, 4.5, 6);
+    // Étincelle bleue au bout du Taser (surtout quand prêt ou en tir)
+    if (zapping || (z.taserTimer || 0) <= 500) {
+      ct.strokeStyle = '#7ef8ff'; ct.lineWidth = 2.2;
+      ct.beginPath(); ct.moveTo(-31, -19); ct.lineTo(-36, -17 + Math.sin(t * 3) * 3); ct.lineTo(-31, -15); ct.stroke();
+    }
+
+    ct.restore(); ct.restore();
+  },
+
+  // ── 7. BOSS GUARDIAN : très grand, très résistant, armure de gardien-chef, matraque géante & pose d'invocation ──
+  _drawGuardian: function(ct, frame, ratio, z) {
+    var t = frame || 0, flash = (z.hitFlash || 0) > 0, dead = !!z.dead, dp = z.deathProgress || 0;
+    var eating = !!z.eating;
+    var summoning = (z.summonAnim || 0) > 0;
+    var walk = (t === 0 || eating || summoning || dead) ? 0 : Math.sin(t * 0.42);
+    var bob = -Math.abs(walk) * 3.0;
+    var skin = flash ? '#ffffff' : '#7ea26a';
+
+    ct.save();
+    if (dead) { ct.globalAlpha = Math.max(0, 1 - dp); ct.translate(dp * 18, dp * 14); ct.rotate(dp * 1.1); }
+    ct.scale(1.42, 1.42);
+
+    // Ombre massive + halo d'alerte bleu/rouge pendant l'invocation
+    if (summoning) {
+      ct.fillStyle = 'rgba(70, 165, 255, 0.34)';
+      ct.beginPath(); ct.ellipse(0, -24, 38, 44, 0, 0, Math.PI * 2); ct.fill();
+    }
+    ct.fillStyle = 'rgba(0,0,0,0.38)'; ct.beginPath(); ct.ellipse(0, 2, 28, 7, 0, 0, Math.PI * 2); ct.fill();
+
+    // Jambes blindées géantes
+    [[-8, walk * 0.24], [8, -walk * 0.24]].forEach(function(lg) {
+      ct.save(); ct.translate(lg[0], -20); ct.rotate(lg[1]);
+      ct.fillStyle = flash ? '#fff' : '#14223a'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 2.2;
+      ct.fillRect(-6, 0, 12, 16); ct.strokeRect(-6, 0, 12, 16);
+      ct.fillStyle = '#0c1018'; ct.beginPath(); ct.ellipse(-3, 17, 9, 4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+    });
+
+    ct.save(); ct.translate(0, -18 + bob); ct.rotate(eating ? -0.14 : -0.05);
+
+    // Torse gigantesque en armure de Gardien-Chef (bleu sombre, épaulettes blindées, galons or)
+    ct.fillStyle = flash ? '#fff' : '#1c345e'; ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
+    ct.beginPath();
+    ct.moveTo(-22, -40); ct.lineTo(22, -40); ct.lineTo(17, 2); ct.lineTo(-17, 2); ct.closePath();
+    ct.fill(); ct.stroke();
+    // Plastron kevlar + ceinture or + badge géant
+    ct.fillStyle = '#111e36'; ct.fillRect(-15, -34, 30, 24); ct.strokeRect(-15, -34, 30, 24);
+    ct.fillStyle = '#ffd449'; ct.beginPath(); ct.arc(-8, -25, 4.8, 0, Math.PI * 2); ct.fill();
+    ct.fillStyle = '#ffd449'; ct.fillRect(-17, -6, 34, 4.5);
+    // Grosses épaulettes blindées
+    ct.fillStyle = '#2c4c84';
+    ct.beginPath(); ct.ellipse(-20, -37, 10, 7, -0.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.beginPath(); ct.ellipse(20, -37, 10, 7, 0.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    // Tête imposante + képi d'officier supérieur (galon doré)
+    ct.fillStyle = skin; ct.strokeStyle = this.INK; ct.lineWidth = 2.3;
+    ct.beginPath(); ct.ellipse(-3, -51, 13.5, 13, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = '#132648';
+    ct.beginPath(); ct.moveTo(-17, -59); ct.lineTo(-20, -69); ct.quadraticCurveTo(-3, -75, 14, -69); ct.lineTo(11, -59); ct.closePath(); ct.fill(); ct.stroke();
+    ct.fillStyle = '#ffd449'; ct.fillRect(-16, -61.5, 27, 3.2);
+    ct.fillStyle = '#0c1018'; ct.fillRect(-23, -59.5, 20, 3.5);
+    // Yeux menaçants (brillent en bleu pendant l'invocation)
+    [[-10, -52], [-1, -52]].forEach(function(e) {
+      ct.fillStyle = summoning ? '#66e8ff' : '#ff4444'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.5;
+      ct.beginPath(); ct.arc(e[0], e[1], 3.8, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    });
+
+    // Bras + MATRAQUE GÉANTE (lève vers le ciel pour invoquer, ou frappe violemment devant lui !)
+    ct.save(); ct.translate(6, -32);
+    var batonAng = summoning ? 1.15 : (eating ? (-0.75 + Math.sin(t * 2.4) * 0.95) : -0.45);
+    ct.rotate(batonAng);
+    ct.strokeStyle = this.INK; ct.lineWidth = 13; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(0, 0); ct.lineTo(-20, 4); ct.stroke();
+    ct.strokeStyle = '#1c345e'; ct.lineWidth = 8.5;
+    ct.beginPath(); ct.moveTo(0, 0); ct.lineTo(-20, 4); ct.stroke();
+    // Matraque géante noire à embout acier
+    ct.fillStyle = '#141820'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.fillRect(-24, -46, 9, 54); ct.strokeRect(-24, -46, 9, 54);
+    ct.fillStyle = '#b4c4d4'; ct.fillRect(-25, -46, 11, 8); ct.strokeRect(-25, -46, 11, 8);
+    ct.fillStyle = '#ffd449'; ct.fillRect(-25, -4, 11, 4);
+    ct.restore();
+
+    ct.restore(); ct.restore();
+  },
+
   drawPreview: function(ct, type, w, h, frame) {
     ct.clearRect(0, 0, w, h);
     var def = Zombies.DATA[type] || Zombies.DATA.basic;
     ct.save();
-    var sc = def.isGargantuar ? Math.min(w / 128, h / 145) : Math.min(w / 78, h / 96);
+    var sc = (def.isGargantuar || def.isGuardian) ? Math.min(w / 128, h / 145) : Math.min(w / 78, h / 96);
     ct.translate(w / 2 + 4, h * 0.90);
     ct.scale(sc, sc);
     this.draw(ct, type, frame || 0, 1, null);

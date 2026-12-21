@@ -5,12 +5,18 @@ export const PlantArt = {
     fx = fx || {};
     var recoil = fx.recoil || 0;
     var pop = fx.pop || 0;
+    var deathP = fx.deathP || 0;
     var popScale = pop > 0 ? (1 + Math.sin(pop * Math.PI) * 0.28) : 1;
     var sx = sc * popScale * (1 - recoil * 0.14);
     var sy = sc * popScale * (1 + recoil * 0.12);
 
     ct.save();
     ct.translate(cx, cy);
+    if (deathP > 0) {
+      ct.globalAlpha = Math.max(0, 1 - deathP * 0.95);
+      ct.translate(0, deathP * sc * 12);
+      ct.rotate(deathP * 0.65);
+    }
     // Ombre ancrée au sol
     ct.fillStyle = 'rgba(8, 22, 10, 0.30)';
     ct.beginPath();
@@ -48,7 +54,14 @@ export const PlantArt = {
       case 'grenade_shooter':   this._grenadeShooter(ct, frame); break;
       case 'healer_shooter':    this._healerShooter(ct, frame); break;
       case 'carnivore_shooter': this._carnivoreShooter(ct, frame, !!fx.digesting, fx.biteAnim || 0, fx.swallowAnim || 0, fx.digestRatio || 0); break;
+      case 'prisoner_shooter':  this._prisonerShooter(ct, frame, fx); break;
+      case 'guard_nut':         this._guardNut(ct, frame, fx); break;
+      case 'cappuccino':        this._cappuccino(ct, frame, fx); break;
+      case 'sheriff_shooter':   this._sheriffShooter(ct, frame, fx); break;
       default:                  this._pea(ct, frame, '#92f440', '#40ac18', '#1d620a'); break;
+    }
+    if ((fx.electrified || 0) > 0 && !deathP) {
+      this._drawElectrifiedOverlay(ct, frame);
     }
     ct.restore();
   },
@@ -57,7 +70,7 @@ export const PlantArt = {
     ct.clearRect(0, 0, w, h);
     var sc = Math.min(w / 70, h / 86);
     if (id === 'chomper' || id === 'iron_chomper' || id === 'carnivore_shooter') sc *= 0.78;
-    else if (id === 'sun_shooter' || id === 'double_sunflower') sc *= 0.82;
+    else if (id === 'sun_shooter' || id === 'double_sunflower' || id === 'sheriff_shooter' || id === 'prisoner_shooter') sc *= 0.82;
     this.draw(ct, id, w / 2, h * 0.88, sc, frame || 0, { hpRatio: 1, helmetRatio: 1, fuseTimer: 3000, phase: 1 });
   },
 
@@ -899,6 +912,399 @@ export const PlantArt = {
       ct.lineTo(gx + 10 + i * 4.8, my + 3.8 + open * 3.2);
       ct.lineTo(gx + 10 + i * 4.8 + 2.1, my - 3.5);
       ct.fill();
+    }
+  },
+
+  _drawElectrifiedOverlay: function(ct, f) {
+    var t = (f || 0) * 0.7;
+    ct.fillStyle = 'rgba(60, 225, 255, 0.22)';
+    ct.beginPath(); ct.ellipse(0, -28, 26, 30, 0, 0, Math.PI * 2); ct.fill();
+    ct.strokeStyle = '#9ef6ff'; ct.lineWidth = 2.2; ct.lineCap = 'round';
+    for (var i = 0; i < 3; i++) {
+      var ox = Math.sin(t + i * 2.1) * 14, oy = -48 + i * 16;
+      ct.beginPath();
+      ct.moveTo(ox - 10, oy);
+      ct.lineTo(ox - 2, oy - 6 + Math.cos(t * 2 + i) * 4);
+      ct.lineTo(ox + 4, oy + 4);
+      ct.lineTo(ox + 12, oy - 3);
+      ct.stroke();
+    }
+  },
+
+  // ── 1. PRISONER SHOOTER (v4.0) : 100% sur-mesure (cicatrices, vert foncé, chaîne & gros boulet métallique) ──
+  _prisonerShooter: function(ct, f, fx) {
+    fx = fx || {};
+    var t = f || 0;
+    var bob = Math.sin(t * 0.09) * 2.0;
+    var attack = fx.recoil || 0;
+    var charged = (fx.shotCount || 0) === 2; // Prochain tir = boulet !
+    var deathP = fx.deathP || 0;
+    var blink = (t % 230) < 6;
+
+    // Feuilles robustes vert forêt sombre
+    [[-16, 2, -0.32], [15, 2, 0.34], [-6, 5, -0.10], [6, 5, 0.10]].forEach(function(l) {
+      ct.save(); ct.translate(l[0], l[1]); ct.rotate(l[2]);
+      ct.fillStyle = '#205218'; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 2.2;
+      ct.beginPath(); ct.ellipse(0, 0, 12.5, 5.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+    });
+
+    // Gros boulet métallique enchaîné à la base (vibre quand chargé pour le 3e tir !)
+    var ballX = -20 + (charged ? Math.sin(t * 0.6) * 1.6 : 0) + (attack > 0.3 && charged ? 12 : 0);
+    var ballY = -5 - (charged ? Math.abs(Math.sin(t * 0.2)) * 3 : 0);
+    // Chaîne en acier maillon par maillon
+    ct.strokeStyle = '#38424c'; ct.lineWidth = 3.2;
+    ct.beginPath(); ct.moveTo(0, -8); ct.quadraticCurveTo(-11, -2, ballX + 4, ballY); ct.stroke();
+    ct.strokeStyle = '#9aa8b8'; ct.lineWidth = 1.4; ct.setLineDash([3, 3]);
+    ct.beginPath(); ct.moveTo(0, -8); ct.quadraticCurveTo(-11, -2, ballX + 4, ballY); ct.stroke();
+    ct.setLineDash([]);
+    // Boulet métallique lourd
+    if (!deathP || deathP < 0.7) {
+      var bg = ct.createRadialGradient(ballX - 3, ballY - 3, 1.5, ballX, ballY, 10.5);
+      bg.addColorStop(0, charged ? '#ffdd88' : '#b8c4d0');
+      bg.addColorStop(0.5, charged ? '#6a7480' : '#58626e');
+      bg.addColorStop(1, '#1e242b');
+      ct.fillStyle = bg; ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
+      ct.beginPath(); ct.arc(ballX, ballY, 10, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#dde6f0'; ct.beginPath(); ct.arc(ballX - 3.5, ballY - 3.5, 2.4, 0, Math.PI * 2); ct.fill();
+    }
+
+    // Tige noueuse vert très foncé avec manille en fer
+    ct.strokeStyle = this.INK; ct.lineWidth = 10; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(0, 1); ct.quadraticCurveTo(-5, -16, -1, -33 + bob); ct.stroke();
+    ct.strokeStyle = '#1f5a18'; ct.lineWidth = 6;
+    ct.beginPath(); ct.moveTo(0, 1); ct.quadraticCurveTo(-5, -16, -1, -33 + bob); ct.stroke();
+    // Menotte/anneau de fer autour de la tige
+    ct.fillStyle = '#687482'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+    ct.fillRect(-6, -14, 12, 5.5); ct.strokeRect(-6, -14, 12, 5.5);
+
+    // TÊTE SUR-MESURE : profil anguleux vert foncé balafré + bandeau rayé prison
+    var hx = -1 - attack * 3.5, hy = -46 + bob;
+    // Crête arrière déchirée
+    ct.fillStyle = '#184a12'; ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
+    ct.beginPath();
+    ct.moveTo(hx - 14, hy - 8); ct.lineTo(hx - 27, hy - 14); ct.lineTo(hx - 21, hy - 4);
+    ct.lineTo(hx - 25, hy + 4); ct.lineTo(hx - 12, hy + 5); ct.closePath(); ct.fill(); ct.stroke();
+
+    var hg = ct.createRadialGradient(hx - 6, hy - 7, 2, hx, hy, 20);
+    hg.addColorStop(0, '#469e32'); hg.addColorStop(0.55, '#1e6616'); hg.addColorStop(1, '#0b320a');
+    ct.fillStyle = hg; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.beginPath();
+    ct.ellipse(hx, hy, 18.5, 17, 0, 0, Math.PI * 2);
+    ct.fill(); ct.stroke();
+
+    // Bandeau de prisonnier rayé orange/blanc noué sur le front
+    ct.fillStyle = '#e86e18'; ct.strokeStyle = this.INK; ct.lineWidth = 1.6;
+    ct.beginPath(); ct.arc(hx, hy - 3, 17.5, Math.PI * 1.12, Math.PI * 1.88);
+    ct.lineTo(hx + 14, hy - 10); ct.lineTo(hx - 14, hy - 10); ct.closePath(); ct.fill(); ct.stroke();
+    ct.fillStyle = '#f4efe6';
+    ct.fillRect(hx - 7, hy - 16, 4, 6); ct.fillRect(hx + 3, hy - 16, 4, 6);
+
+    // Cicatrices bien visibles sur la joue et le front
+    ct.strokeStyle = '#78141a'; ct.lineWidth = 2; ct.lineCap = 'round';
+    ct.beginPath();
+    ct.moveTo(hx - 10, hy - 2); ct.lineTo(hx - 2, hy + 8);
+    ct.moveTo(hx - 8, hy + 1); ct.lineTo(hx - 5, hy - 1);
+    ct.moveTo(hx - 5, hy + 5); ct.lineTo(hx - 2, hy + 3);
+    ct.stroke();
+
+    // Canon lourd cerclé de métal
+    var cg = ct.createLinearGradient(hx + 10, hy - 10, hx + 10, hy + 10);
+    cg.addColorStop(0, '#2c7e22'); cg.addColorStop(1, '#0f3c0c');
+    ct.fillStyle = cg; ct.strokeStyle = this.INK; ct.lineWidth = 2.3;
+    ct.beginPath();
+    ct.moveTo(hx + 12, hy - 7); ct.lineTo(hx + 29, hy - 11);
+    ct.lineTo(hx + 29, hy + 11); ct.lineTo(hx + 12, hy + 7);
+    ct.closePath(); ct.fill(); ct.stroke();
+    // Cerclage fer sur le canon
+    ct.fillStyle = '#6c7a88';
+    ct.fillRect(hx + 17, hy - 9.5, 4.5, 19); ct.strokeRect(hx + 17, hy - 9.5, 4.5, 19);
+    // Bouche du canon (lueur orange/acier quand le 3e tir boulet est prêt !)
+    ct.fillStyle = '#0c120e';
+    ct.beginPath(); ct.ellipse(hx + 29, hy, 4, 10, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    if (charged) {
+      ct.fillStyle = '#ffaa38';
+      ct.beginPath(); ct.arc(hx + 28.5, hy, 4.2, 0, Math.PI * 2); ct.fill();
+    }
+
+    // Oeil dur et déterminé
+    ct.fillStyle = '#fff'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+    ct.beginPath(); ct.ellipse(hx + 4, hy - 2, 5.2, blink ? 1.3 : 5.6, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    if (!blink && !deathP) {
+      ct.fillStyle = '#101410'; ct.beginPath(); ct.arc(hx + 5.6, hy - 2, 2.5, 0, Math.PI * 2); ct.fill();
+      ct.fillStyle = '#fff'; ct.beginPath(); ct.arc(hx + 4.4, hy - 3.6, 1.0, 0, Math.PI * 2); ct.fill();
+    }
+    // Sourcil froncé
+    ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
+    ct.beginPath(); ct.moveTo(hx - 2, hy - 8.5); ct.lineTo(hx + 10, hy - 6); ct.stroke();
+  },
+
+  // ── 2. GUARD NUT (v4.0) : 100% sur-mesure (Noix policière cuirassée, képi, gilet pare-balles, badge or) ──
+  _guardNut: function(ct, f, fx) {
+    fx = fx || {};
+    var t = f || 0;
+    var bob = Math.sin(t * 0.065) * 1.4;
+    var hpRatio = fx.hpRatio !== undefined ? fx.hpRatio : 1;
+    var brace = fx.recoil || 0;
+    var deathP = fx.deathP || 0;
+
+    ct.save();
+    ct.translate(-brace * 3, bob);
+
+    // Corps massif de Guard Nut (forme bouclier/coque épaisse)
+    var ng = ct.createRadialGradient(-9, -34, 4, 0, -25, 34);
+    ng.addColorStop(0, '#e8bc66'); ng.addColorStop(0.55, '#b88230'); ng.addColorStop(1, '#5e380e');
+    ct.fillStyle = ng; ct.strokeStyle = this.INK; ct.lineWidth = 2.8;
+    ct.beginPath();
+    ct.moveTo(-22, -44);
+    ct.quadraticCurveTo(0, -54, 22, -44);
+    ct.quadraticCurveTo(27, -24, 23, -2);
+    ct.quadraticCurveTo(0, 6, -23, -2);
+    ct.quadraticCurveTo(-27, -24, -22, -44);
+    ct.closePath(); ct.fill(); ct.stroke();
+
+    // Uniforme bleu marine + gilet pare-balles tactique couvrant le bas du corps
+    var vg = ct.createLinearGradient(-22, -20, 22, 2);
+    vg.addColorStop(0, '#223e6b'); vg.addColorStop(0.5, '#182c4d'); vg.addColorStop(1, '#0e1a30');
+    ct.fillStyle = vg; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.beginPath();
+    ct.moveTo(-24, -18); ct.lineTo(24, -18);
+    ct.quadraticCurveTo(24, 0, 20, 2);
+    ct.quadraticCurveTo(0, 7, -20, 2);
+    ct.quadraticCurveTo(-24, 0, -24, -18);
+    ct.closePath(); ct.fill(); ct.stroke();
+    // Sangles et plaques du gilet pare-balles
+    ct.strokeStyle = '#3a5c94'; ct.lineWidth = 1.6;
+    ct.strokeRect(-16, -15, 32, 13);
+    ct.fillStyle = '#0c1628'; ct.fillRect(-23, -4, 46, 4.5);
+    ct.fillStyle = '#ffd449'; ct.fillRect(-5, -4.5, 10, 5.5); // Boucle de ceinturon or
+
+    // Badge étoile de police doré sur la poitrine droite
+    ct.fillStyle = '#ffd449'; ct.strokeStyle = '#6e4400'; ct.lineWidth = 1.3;
+    ct.beginPath(); ct.arc(12, -10, 4.5, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    // Képi de policier sur le sommet de la tête
+    ct.fillStyle = '#182e54'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.beginPath();
+    ct.moveTo(-21, -46); ct.lineTo(-24, -58); ct.quadraticCurveTo(0, -65, 24, -58); ct.lineTo(21, -46);
+    ct.closePath(); ct.fill(); ct.stroke();
+    // Bandeau doré + visière noire brillante
+    ct.fillStyle = '#ffd449'; ct.fillRect(-20, -49, 40, 3.5);
+    ct.fillStyle = '#0e141c';
+    ct.beginPath(); ct.ellipse(4, -45.5, 22, 4.5, 0.06, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    // Insigne frontal sur le képi
+    ct.fillStyle = '#ffe678';
+    ct.beginPath(); ct.moveTo(0, -59); ct.lineTo(4.5, -53); ct.lineTo(0, -49); ct.lineTo(-4.5, -53); ct.closePath(); ct.fill(); ct.stroke();
+
+    // Yeux déterminés + moustache de gardien
+    [[-9, -32], [9, -32]].forEach(function(e) {
+      ct.fillStyle = '#fff'; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 1.8;
+      ct.beginPath(); ct.ellipse(e[0], e[1], 5.6, deathP ? 1.5 : 6.2, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      if (!deathP) {
+        ct.fillStyle = '#12161e'; ct.beginPath(); ct.arc(e[0] + 1, e[1], 2.5, 0, Math.PI * 2); ct.fill();
+      }
+    });
+    // Sourcils stoïques + moustache
+    ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
+    ct.beginPath(); ct.moveTo(-15, -39); ct.lineTo(-3, -37); ct.moveTo(15, -39); ct.lineTo(3, -37); ct.stroke();
+    ct.fillStyle = '#4e2c12';
+    ct.beginPath(); ct.ellipse(0, -23, 10, 3.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    // Fissures progressives selon les dégâts reçus (sans altérer la silhouette policière)
+    if (hpRatio < 0.66) {
+      ct.strokeStyle = '#3a2008'; ct.lineWidth = 2.1;
+      ct.beginPath(); ct.moveTo(16, -40); ct.lineTo(10, -30); ct.lineTo(15, -22); ct.stroke();
+    }
+    if (hpRatio < 0.33) {
+      ct.strokeStyle = '#241204'; ct.lineWidth = 2.4;
+      ct.beginPath(); ct.moveTo(-18, -36); ct.lineTo(-10, -26); ct.lineTo(-16, -18); ct.stroke();
+      ct.beginPath(); ct.moveTo(2, -44); ct.lineTo(-2, -35); ct.stroke();
+    }
+    ct.restore();
+  },
+
+  // ── 3. CAPPUCCINO (v4.0) : 100% sur-mesure (Grain de café policier, képi, matraque & bouclier bois) ──
+  _cappuccino: function(ct, f, fx) {
+    fx = fx || {};
+    var t = f || 0;
+    var bob = Math.sin(t * 0.13) * 2.2;
+    var atk = fx.biteAnim || fx.recoil || 0;
+    var hasShield = (fx.shieldHp === undefined) ? true : (fx.shieldHp > 0);
+    var shieldRatio = fx.shieldMaxHp ? (fx.shieldHp / fx.shieldMaxHp) : 1;
+    var deathP = fx.deathP || 0;
+
+    ct.save();
+    ct.translate(atk > 0 ? Math.sin(atk * Math.PI) * 8 : 0, bob);
+
+    // Petits pieds / socle dynamique
+    ct.fillStyle = '#2d180c'; ct.strokeStyle = this.INK; ct.lineWidth = 1.9;
+    ct.beginPath(); ct.ellipse(-8, 1, 7, 4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.beginPath(); ct.ellipse(8, 1, 7, 4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    // Corps de grain de café torréfié (ovale brun riche avec fente centrale caractéristique)
+    var cg = ct.createRadialGradient(-7, -32, 3, 0, -24, 28);
+    cg.addColorStop(0, '#c88c52'); cg.addColorStop(0.55, '#7c441e'); cg.addColorStop(1, '#3c1b08');
+    ct.fillStyle = cg; ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
+    ct.beginPath(); ct.ellipse(0, -24, 18.5, 24, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    // Fente ondulée de grain de café + mousse crème légère au col
+    ct.strokeStyle = '#281004'; ct.lineWidth = 2.2;
+    ct.beginPath(); ct.moveTo(-2, -44); ct.quadraticCurveTo(-6, -24, -1, -4); ct.stroke();
+
+    // Chapeau / képi de policier bleu marine sur le grain de café
+    ct.fillStyle = '#1c3460'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.beginPath();
+    ct.moveTo(-16, -44); ct.lineTo(-19, -54); ct.quadraticCurveTo(0, -61, 19, -54); ct.lineTo(16, -44);
+    ct.closePath(); ct.fill(); ct.stroke();
+    ct.fillStyle = '#ffd449'; ct.fillRect(-15, -47, 30, 3);
+    ct.fillStyle = '#10141c';
+    ct.beginPath(); ct.ellipse(4, -43.5, 18, 3.8, 0.08, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = '#ffe066'; ct.beginPath(); ct.arc(0, -52, 3.2, 0, Math.PI * 2); ct.fill();
+
+    // Yeux expressifs caféinés
+    [[-6, -30], [7, -30]].forEach(function(e) {
+      ct.fillStyle = '#fff'; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 1.7;
+      ct.beginPath(); ct.ellipse(e[0], e[1], 4.8, deathP ? 1.2 : 5.4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      if (!deathP) {
+        ct.fillStyle = '#180c06'; ct.beginPath(); ct.arc(e[0] + 1.2, e[1], 2.2, 0, Math.PI * 2); ct.fill();
+      }
+    });
+    ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.beginPath(); ct.moveTo(-11, -36); ct.lineTo(-2, -34); ct.moveTo(12, -36); ct.lineTo(3, -34); ct.stroke();
+
+    // MATRAQUE DE POLICE (anime un grand arc de frappe vers l'avant à l'attaque !)
+    ct.save();
+    ct.translate(8, -22);
+    var swing = atk > 0 ? (-0.9 + Math.sin(atk * Math.PI) * 2.1) : (-0.35 + Math.sin(t * 0.13) * 0.12);
+    ct.rotate(swing);
+    ct.fillStyle = '#1a2028'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.fillRect(0, -3.5, 26, 7); ct.strokeRect(0, -3.5, 26, 7);
+    ct.fillStyle = '#5c6a78'; ct.fillRect(4, -4, 4, 8);
+    if (atk > 0.2) {
+      // Traînée d'impact blanche/dorée du coup de matraque
+      ct.strokeStyle = 'rgba(255, 235, 130, 0.78)'; ct.lineWidth = 3.5;
+      ct.beginPath(); ct.arc(0, 0, 26, -0.7, 0.5); ct.stroke();
+    }
+    ct.restore();
+
+    // BOUCLIER EN BOIS CERCLÉ DE FER DEVANT LUI (se fissure puis disparaît quand détruit !)
+    if (hasShield) {
+      ct.save();
+      ct.translate(18, -20);
+      var wg = ct.createLinearGradient(-7, -18, 7, 18);
+      wg.addColorStop(0, '#c88c48'); wg.addColorStop(0.5, '#9c6228'); wg.addColorStop(1, '#683c12');
+      ct.fillStyle = wg; ct.strokeStyle = '#2d1a08'; ct.lineWidth = 2.4;
+      ct.beginPath();
+      ct.moveTo(-7, -19); ct.lineTo(7, -17); ct.lineTo(8, 12); ct.quadraticCurveTo(0, 21, -7, 14);
+      ct.closePath(); ct.fill(); ct.stroke();
+      // Cerclages métalliques + clous
+      ct.fillStyle = '#7c8a98';
+      ct.fillRect(-7, -11, 14.5, 3.5); ct.fillRect(-7, 5, 14.5, 3.5);
+      // Fissures si bouclier entamé
+      if (shieldRatio < 0.55) {
+        ct.strokeStyle = '#2a1204'; ct.lineWidth = 2;
+        ct.beginPath(); ct.moveTo(-4, -14); ct.lineTo(3, -2); ct.lineTo(-2, 9); ct.stroke();
+      }
+      ct.restore();
+    }
+
+    ct.restore();
+  },
+
+  // ── 4. SHERIFF SHOOTER (v4.0) : 100% sur-mesure (Chapeau shérif, bandana, canon-revolver à barillet rotatif & anim reload 2s) ──
+  _sheriffShooter: function(ct, f, fx) {
+    fx = fx || {};
+    var t = f || 0;
+    var bob = Math.sin(t * 0.09) * 2.0;
+    var recoil = fx.recoil || 0;
+    var reloading = (fx.reloadTimer || 0) > 0;
+    var ammo = fx.ammo !== undefined ? fx.ammo : 6;
+    var blink = (t % 220) < 6;
+    var deathP = fx.deathP || 0;
+
+    // Feuilles vert sauge / western
+    [[-16, 2, -0.32], [16, 2, 0.32], [-6, 5, -0.10], [6, 5, 0.10]].forEach(function(l) {
+      ct.save(); ct.translate(l[0], l[1]); ct.rotate(l[2]);
+      ct.fillStyle = '#48a234'; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 2.1;
+      ct.beginPath(); ct.ellipse(0, 0, 12, 5.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+    });
+
+    // Tige + Bandana rouge de shérif noué au cou
+    ct.strokeStyle = this.INK; ct.lineWidth = 9.5; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(0, 1); ct.quadraticCurveTo(-4, -16, -2, -32 + bob); ct.stroke();
+    ct.strokeStyle = '#388e28'; ct.lineWidth = 5.5;
+    ct.beginPath(); ct.moveTo(0, 1); ct.quadraticCurveTo(-4, -16, -2, -32 + bob); ct.stroke();
+    // Bandana rouge
+    ct.fillStyle = '#c82028'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+    ct.beginPath(); ct.moveTo(-11, -30 + bob); ct.lineTo(10, -30 + bob); ct.lineTo(2, -16 + bob); ct.closePath(); ct.fill(); ct.stroke();
+
+    ct.save();
+    ct.translate(-2 - recoil * 4, -45 + bob);
+    if (reloading) ct.rotate(-0.22); // Penche la tête en arrière pour recharger son barillet !
+
+    // Tête végétale hybride vert-or
+    var hg = ct.createRadialGradient(-6, -6, 2, 0, 0, 19);
+    hg.addColorStop(0, '#a6f05e'); hg.addColorStop(0.55, '#46a824'); hg.addColorStop(1, '#1a5610');
+    ct.fillStyle = hg; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.beginPath(); ct.ellipse(0, 0, 17.5, 16.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    // CANON-REVOLVER EN ACIER + BARILLET ROTATIF VISIBLE
+    // Barillet cylindrique (s'ouvre vers le bas pendant le rechargement de 2s !)
+    var cylY = reloading ? 7 : 0;
+    ct.fillStyle = '#8b9aa8'; ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
+    ct.fillRect(10, -8 + cylY, 13, 16); ct.strokeRect(10, -8 + cylY, 13, 16);
+    // Rainures du barillet + balles dorées visibles
+    ct.fillStyle = '#485460';
+    ct.fillRect(12, -5 + cylY, 9, 2.5); ct.fillRect(12, 2.5 + cylY, 9, 2.5);
+    if (reloading) {
+      // Balles dorées qui rentrent dans le barillet ouvert !
+      var rProg = 1 - ((fx.reloadTimer || 0) / 2000);
+      ct.fillStyle = '#ffd449';
+      ct.beginPath(); ct.arc(16, 14 - rProg * 6, 3.2, 0, Math.PI * 2); ct.fill();
+    }
+    // Long canon octogonal de revolver (portée étendue !)
+    var bg = ct.createLinearGradient(22, -7, 22, 7);
+    bg.addColorStop(0, '#dde6f0'); bg.addColorStop(0.5, '#8c9aa8'); bg.addColorStop(1, '#3c4854');
+    ct.fillStyle = bg; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.fillRect(22, -6.5, 22, 11); ct.strokeRect(22, -6.5, 22, 11);
+    // Guidon de visée au bout du canon
+    ct.fillStyle = '#263038'; ct.fillRect(40, -10.5, 3.5, 4); ct.strokeRect(40, -10.5, 3.5, 4);
+    // Flash de tir doré au bout du revolver
+    if (recoil > 0.55 && !reloading) {
+      ct.fillStyle = '#fff588';
+      ct.beginPath(); ct.arc(46, -1, 7.5, 0, Math.PI * 2); ct.fill();
+      ct.fillStyle = '#ff7722';
+      ct.beginPath(); ct.arc(46, -1, 4.2, 0, Math.PI * 2); ct.fill();
+    }
+
+    // CHAPEAU DE SHÉRIF MARRON À ÉTOILE DORÉE
+    ct.fillStyle = '#8b4e1e'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.beginPath(); ct.ellipse(0, -14, 24, 5.5, -0.05, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.beginPath();
+    ct.moveTo(-14, -15); ct.lineTo(-11, -30); ct.quadraticCurveTo(0, -26, 11, -30); ct.lineTo(14, -15);
+    ct.closePath(); ct.fill(); ct.stroke();
+    ct.fillStyle = '#3a1c08'; ct.fillRect(-13, -18, 26, 3.5);
+    // Étoile de shérif dorée
+    ct.fillStyle = '#ffd449'; ct.strokeStyle = '#6c4200'; ct.lineWidth = 1.2;
+    ct.beginPath(); ct.arc(0, -22, 4.5, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    // Oeil perçant de tireur d'élite
+    ct.fillStyle = '#fff'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+    ct.beginPath(); ct.ellipse(4, -2, 5.0, blink ? 1.2 : 5.4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    if (!blink && !deathP) {
+      ct.fillStyle = '#141812'; ct.beginPath(); ct.arc(5.5, -2, 2.4, 0, Math.PI * 2); ct.fill();
+    }
+    ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.beginPath(); ct.moveTo(-2, -8); ct.lineTo(10, -6); ct.stroke();
+
+    ct.restore();
+
+    // Petits points d'affichage des balles restantes sous le barillet (très lisible en jeu)
+    if (!deathP && fx.ammo !== undefined) {
+      for (var bi = 0; bi < 6; bi++) {
+        ct.fillStyle = bi < ammo ? '#ffd449' : 'rgba(255,255,255,0.22)';
+        ct.beginPath(); ct.arc(-12.5 + bi * 5, 11, 1.9, 0, Math.PI * 2); ct.fill();
+      }
     }
   },
 

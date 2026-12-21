@@ -59,19 +59,161 @@ export const UI = {
   },
   quickContinue: function() {
     Audio.click();
-    State.endlessMode = false;
+    State.endlessMode = false; State.eventMode = null;
     State.levelId = Math.min(Levels.getMaxLevel(), State.unlockedLevels);
     State.syncUnlocks();
     this.openPick();
   },
   openEndless: function() {
     Audio.click();
-    State.endlessMode = true;
+    State.endlessMode = true; State.eventMode = null;
     State.levelId = 10;
     State.syncUnlocks();
     this.openPick();
   },
   openChangelog: function() { Audio.click(); this.showScreen('screen-changelog'); },
+
+  eventTab: 'prison',
+
+  openEvents: function(tab) {
+    Audio.click();
+    this.showScreen('screen-events');
+    this.setEventTab(tab || this.eventTab || 'prison');
+  },
+
+  setEventTab: function(tab) {
+    this.eventTab = tab;
+    document.getElementById('evTabPrison').classList.toggle('active', tab === 'prison');
+    document.getElementById('evTabPolice').classList.toggle('active', tab === 'police');
+    document.getElementById('evTabShop').classList.toggle('active', tab === 'shop');
+    this._renderEvents();
+  },
+
+  _renderEvents: function() {
+    var S = State, self = this;
+    var pcEl = document.getElementById('evPrisonCoins');
+    var poEl = document.getElementById('evPoliceCoins');
+    if (pcEl) pcEl.textContent = S.prisonCoins;
+    if (poEl) poEl.textContent = S.policeCoins;
+
+    var box = document.getElementById('eventsContent');
+    box.innerHTML = '';
+
+    if (this.eventTab === 'prison' || this.eventTab === 'police') {
+      var isPolice = this.eventTab === 'police';
+      if (isPolice && !S.prisonCompleted) {
+        box.innerHTML = '<div class="ev-lock-box"><h3>Campagne Police verrouillée</h3><p>Termine le Niveau 5 (Boss Guardian) de l\'Event Prison pour débloquer la Campagne Police, les Police Coins, Cappuccino et Sheriff Shooter !</p></div>';
+        return;
+      }
+      var maxUnl = isPolice ? S.policeUnlockedLevel : S.prisonUnlockedLevel;
+      var curLabel = isPolice ? 'Police Coins' : 'PC';
+      var intro = document.createElement('div');
+      intro.className = 'ev-banner ' + (isPolice ? 'police' : 'prison');
+      intro.innerHTML = isPolice
+        ? '<strong>CAMPAGNE POLICE (Mode Difficile)</strong> — PV & vitesse augmentés + 25% de policiers en plus ! <b>Cappuccino</b> &amp; <b>Sheriff Shooter</b> prêtés gratuitement. Gains : +5 ' + curLabel + '/vague, +15/niveau, +30 Guardian.'
+        : '<strong>EVENT PRISON</strong> — 5 longs niveaux jusqu\'au Boss Guardian. <b>Prisoner Shooter</b> prêté dès le Niv. 1 et <b>Guard Nut</b> dès le Niv. 3. Gains : +5 ' + curLabel + '/vague, +15/niveau, +30 Guardian.';
+      box.appendChild(intro);
+
+      for (var id = 1; id <= 5; id++) {
+        (function(lvlId) {
+          var cfg = Levels.getEventConfig(isPolice ? 'police' : 'prison', lvlId);
+          var locked = lvlId > maxUnl;
+          var card = document.createElement('div');
+          card.className = 'select-card' + (locked ? ' locked' : '');
+          card.innerHTML =
+            '<div class="card-emblem">' + (lvlId === 5 ? 'BOSS' : ('N' + lvlId)) + '</div>' +
+            '<div class="card-body"><div class="card-title">' + cfg.name + ' <small style="color:#ffd449">(' + cfg.waves + ' vagues)</small></div>' +
+            '<div class="card-desc">' + cfg.desc + '</div></div>' +
+            '<span class="pill-state ' + (locked ? 'closed' : 'open') + '">' + (locked ? 'Verrouillé' : 'Jouer') + '</span>';
+          if (!locked) {
+            card.onclick = function() {
+              Audio.click();
+              S.endlessMode = false;
+              S.eventMode = isPolice ? 'police' : 'prison';
+              S.eventLevelId = lvlId;
+              self.openPick();
+            };
+          }
+          box.appendChild(card);
+        })(id);
+      }
+      return;
+    }
+
+    // BOUTIQUE EVENT (PC & Police Coins)
+    var shopIntro = document.createElement('div');
+    shopIntro.className = 'ev-banner shop';
+    shopIntro.innerHTML = '<strong>BOUTIQUE FLORAFORGE</strong> — Achète les plantes de l\'Event pour les garder définitivement dans ton deck principal (Aventure &amp; Endless) !';
+    box.appendChild(shopIntro);
+
+    var grid = document.createElement('div');
+    grid.className = 'ev-shop-grid';
+    (Plants.EVENT_LIST || []).forEach(function(pid) {
+      var pd = Plants.DATA[pid];
+      var owned = S.ownedEventPlants.indexOf(pid) >= 0;
+      var isPol = pd.shopCurrency === 'police';
+      var bal = isPol ? S.policeCoins : S.prisonCoins;
+      var curName = isPol ? 'Police Coins' : 'PC';
+      var reqLocked = (pid === 'guard_nut' && S.prisonUnlockedLevel < 3 && !S.prisonCompleted) || (isPol && !S.prisonCompleted);
+
+      var item = document.createElement('div');
+      item.className = 'ev-shop-card' + (owned ? ' owned' : '');
+      var cv = document.createElement('canvas'); cv.width = 76; cv.height = 84;
+      PlantArt.drawPreview(cv.getContext('2d'), pid, 76, 84, 0);
+      item.appendChild(cv);
+
+      var info = document.createElement('div');
+      info.className = 'ev-shop-info';
+      info.innerHTML = '<strong>' + pd.name + '</strong><small>' + pd.role + ' • ' + pd.cost + ' soleils</small><p>' + pd.desc + '</p>';
+      item.appendChild(info);
+
+      var btn = document.createElement('button');
+      if (owned) {
+        btn.className = 'wood-btn small teal'; btn.textContent = 'Possédé ✓'; btn.disabled = true;
+      } else if (reqLocked) {
+        btn.className = 'wood-btn small crimson';
+        btn.textContent = pid === 'guard_nut' ? 'Dispo Niv. 3 Prison' : 'Campagne Police requise';
+        btn.disabled = true;
+      } else {
+        btn.className = 'wood-btn small ' + (bal >= pd.shopPrice ? 'primary' : 'amber');
+        btn.textContent = 'Acheter : ' + pd.shopPrice + ' ' + curName;
+        btn.onclick = function() {
+          if (bal < pd.shopPrice) { Audio.error(); self.toast('Pas assez de ' + curName + ' !'); return; }
+          if (isPol) S.policeCoins -= pd.shopPrice; else S.prisonCoins -= pd.shopPrice;
+          S.ownedEventPlants.push(pid);
+          S.save(); Audio.fusion();
+          self.toast(pd.name + ' ajouté à ton deck principal !');
+          self._renderEvents();
+        };
+      }
+      item.appendChild(btn);
+      grid.appendChild(item);
+    });
+    box.appendChild(grid);
+  },
+
+  _getAvailablePlantsForPick: function() {
+    var S = State;
+    var owned = S.ownedEventPlants || [];
+    var list = Plants.BASE_LIST.slice();
+    var tempSet = {};
+    if (S.eventMode === 'prison') {
+      list.push('prisoner_shooter');
+      if (owned.indexOf('prisoner_shooter') < 0) tempSet.prisoner_shooter = true;
+      if (S.eventLevelId >= 3 || owned.indexOf('guard_nut') >= 0) {
+        list.push('guard_nut');
+        if (owned.indexOf('guard_nut') < 0) tempSet.guard_nut = true;
+      }
+    } else if (S.eventMode === 'police') {
+      (Plants.EVENT_LIST || []).forEach(function(pid) {
+        list.push(pid);
+        if (owned.indexOf(pid) < 0) tempSet[pid] = true;
+      });
+    } else {
+      owned.forEach(function(pid) { if (list.indexOf(pid) < 0) list.push(pid); });
+    }
+    return { list: list, tempSet: tempSet };
+  },
 
   openChapters: function() {
     Audio.click();
@@ -112,7 +254,7 @@ export const UI = {
 
   openPickFromMap: function() {
     if (!State.selectedMapLevel) return;
-    State.endlessMode = false;
+    State.endlessMode = false; State.eventMode = null;
     State.levelId = State.selectedMapLevel;
     State.syncUnlocks();
     this.openPick();
@@ -120,18 +262,28 @@ export const UI = {
 
   openPick: function() {
     var S = State;
-    S.deck = (S.lastDeck || []).filter(function(pid) {
-      return S.unlockedPlants.indexOf(pid) >= 0;
-    }).slice(0, S.MAX_DECK);
+    var availInfo = this._getAvailablePlantsForPick();
+    var allowed = function(pid) {
+      return S.unlockedPlants.indexOf(pid) >= 0 || S.ownedEventPlants.indexOf(pid) >= 0 || !!availInfo.tempSet[pid];
+    };
+    S.deck = (S.lastDeck || []).filter(allowed).slice(0, S.MAX_DECK);
     this.showScreen('screen-pick');
-    var cfg = Levels.get(State.levelId);
-    document.getElementById('pickLevelTag').textContent = State.endlessMode ? ('ENDLESS • BEST WAVE ' + State.endlessBestWave) : (cfg.name.toUpperCase() + ' • ' + cfg.waves + ' VAGUES');
-    document.getElementById('pickMax').textContent = State.MAX_DECK;
-    document.getElementById('pickInfoBar').textContent = 'Survole une plante pour consulter son rôle et ses statistiques.';
+    var cfg = S.eventMode ? Levels.getEventConfig(S.eventMode, S.eventLevelId) : Levels.get(S.levelId);
+    document.getElementById('pickLevelTag').textContent = S.endlessMode
+      ? ('ENDLESS • BEST WAVE ' + S.endlessBestWave)
+      : (cfg.name.toUpperCase() + ' • ' + cfg.waves + ' VAGUES');
+    document.getElementById('pickMax').textContent = S.MAX_DECK;
+    document.getElementById('pickInfoBar').textContent = S.eventMode
+      ? 'Les plantes marquées TEMP sont prêtées gratuitement dans cet Event !'
+      : 'Survole une plante pour consulter son rôle et ses statistiques.';
     this._renderPick();
   },
 
-  backFromPick: function() { if (State.endlessMode) { State.endlessMode = false; this.openMenu(); } else WorldMap.open(Levels.get(State.levelId).act); },
+  backFromPick: function() {
+    if (State.eventMode) { this.openEvents(State.eventMode); return; }
+    if (State.endlessMode) { State.endlessMode = false; this.openMenu(); }
+    else WorldMap.open(Levels.get(State.levelId).act);
+  },
 
   _renderPick: function() {
     var S = State, self = this;
@@ -156,16 +308,20 @@ export const UI = {
 
     var infoBar = document.getElementById('pickInfoBar');
     var avail = document.getElementById('pickAvail'); avail.innerHTML = '';
-    Plants.BASE_LIST.forEach(function(pid) {
+    var availInfo = this._getAvailablePlantsForPick();
+    availInfo.list.forEach(function(pid) {
       var pd = Plants.DATA[pid];
-      var unl = S.unlockedPlants.indexOf(pid) >= 0;
+      var isTemp = !!availInfo.tempSet[pid];
+      var unl = S.unlockedPlants.indexOf(pid) >= 0 || S.ownedEventPlants.indexOf(pid) >= 0 || isTemp;
       var inD = S.deck.indexOf(pid) >= 0;
       var slot = document.createElement('div');
       slot.className = 'seed-slot card' + ((!unl || inD) ? ' disabled' : '');
       var cv = document.createElement('canvas'); cv.width = 56; cv.height = 54;
       PlantArt.drawPreview(cv.getContext('2d'), pid, 56, 54, 0);
       slot.appendChild(cv);
-      slot.insertAdjacentHTML('beforeend', '<span class="seed-name">' + pd.name + '</span><span class="seed-cost">' + pd.cost + '</span>');
+      slot.insertAdjacentHTML('beforeend',
+        (isTemp ? '<span class="seed-temp">TEMP</span>' : '') +
+        '<span class="seed-name">' + pd.name + '</span><span class="seed-cost">' + pd.cost + '</span>');
       slot.onmouseenter = function() {
         infoBar.innerHTML = '<b>' + pd.name + '</b> (' + pd.role + ') &mdash; <b>' + pd.cost + '</b> soleils &bull; <b>' + pd.hp + ' HP</b> : ' + pd.desc;
       };
@@ -179,6 +335,10 @@ export const UI = {
     var seen = {};
     if (S.endlessMode) {
       Zombies.LIST.forEach(function(zt) { seen[zt] = true; });
+    } else if (S.eventMode) {
+      var evW = Levels.getEventWaves(S.eventMode, S.eventLevelId);
+      evW.forEach(function(w) { w.forEach(function(e) { seen[e.type] = true; }); });
+      if (Levels.getEventConfig(S.eventMode, S.eventLevelId).hasGuardian) seen.guardian = true;
     } else {
       (Levels.WAVES[S.levelId] || []).forEach(function(w) { w.forEach(function(e) { seen[e.type] = true; }); });
       if (Levels.get(S.levelId).hasBoss) seen.gargantuar = true;
@@ -199,9 +359,11 @@ export const UI = {
   clearDeck: function() { State.deck = []; Audio.click(); this._renderPick(); },
   autoFillDeck: function() {
     var S = State;
-    var pref = ['sunflower', 'sun_shroom', 'peashooter', 'strawberry', 'wallnut', 'puf_shroom', 'chomper', 'eggplant', 'cherry_bomb'];
+    var availInfo = this._getAvailablePlantsForPick();
+    var pref = ['sunflower', 'sheriff_shooter', 'prisoner_shooter', 'cappuccino', 'guard_nut', 'sun_shroom', 'peashooter', 'strawberry', 'wallnut', 'puf_shroom', 'chomper', 'eggplant', 'cherry_bomb'];
     pref.forEach(function(pid) {
-      if (S.deck.length < S.MAX_DECK && S.unlockedPlants.indexOf(pid) >= 0 && S.deck.indexOf(pid) < 0) {
+      var ok = S.unlockedPlants.indexOf(pid) >= 0 || S.ownedEventPlants.indexOf(pid) >= 0 || !!availInfo.tempSet[pid];
+      if (S.deck.length < S.MAX_DECK && ok && S.deck.indexOf(pid) < 0) {
         S.deck.push(pid);
       }
     });
@@ -290,7 +452,7 @@ export const UI = {
     var wf = Math.round(S.gaugeProgress * 100);
     if (hc.wf !== wf) { hc.wf = wf; document.getElementById('hudWaveFill').style.width = wf + '%'; }
     var wt = S.waveState === 'frozen' ? 'Préparation...'
-      : S.waveState === 'boss' ? 'BOSS : GARGANTUAR !'
+      : S.waveState === 'boss' ? (S.eventMode ? 'BOSS : GUARDIAN !' : 'BOSS : GARGANTUAR !')
       : S.endlessMode ? ('ENDLESS — Wave ' + S.wave)
       : (S.wave >= S.totalWaves ? 'Vague FINALE !' : 'Vague ' + S.wave + '/' + S.totalWaves);
     if (hc.wt !== wt) { hc.wt = wt; document.getElementById('hudWaveText').textContent = wt; }
@@ -323,10 +485,11 @@ export const UI = {
       tip.innerHTML = '<b>Next Endless Wave (' + (S.wave + 1) + ') :</b> Vague aléatoire renforcée' + (((S.wave + 1) % 5 === 0) ? ' + <b>Gargantuar Boss !</b>' : '');
       tip.style.display = 'block'; return;
     }
-    var plan = Levels.WAVES[S.levelId];
+    var plan = S.eventMode ? Levels.getEventWaves(S.eventMode, S.eventLevelId) : Levels.WAVES[S.levelId];
+    var cfg = S.eventMode ? Levels.getEventConfig(S.eventMode, S.eventLevelId) : Levels.get(S.levelId);
     var nextIdx = S.waveState === 'frozen' ? 0 : S.wave;
     if (!plan || !plan[nextIdx]) {
-      tip.innerHTML = Levels.get(S.levelId).hasBoss ? '<b>Boss Final :</b> Gargantuar !' : '<b>Dernière vague en cours !</b>';
+      tip.innerHTML = cfg.hasGuardian ? '<b>Boss Final :</b> Guardian !' : (cfg.hasBoss ? '<b>Boss Final :</b> Gargantuar !' : '<b>Dernière vague en cours !</b>');
       tip.style.display = 'block'; return;
     }
     var items = plan[nextIdx].map(function(e) {

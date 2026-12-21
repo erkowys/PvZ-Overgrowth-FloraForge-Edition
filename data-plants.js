@@ -4,6 +4,10 @@ export const Plants = {
     'cherry_bomb', 'chomper', 'eggplant', 'puf_shroom', 'sun_shroom'
   ],
 
+  EVENT_LIST: [
+    'prisoner_shooter', 'guard_nut', 'cappuccino', 'sheriff_shooter'
+  ],
+
   DATA: {
     sunflower: {
       id: 'sunflower', name: 'Sunflower', role: 'Producteur',
@@ -154,6 +158,39 @@ export const Plants = {
       shootInterval: 2400, peaInterval: 3200, projSpeed: 305, digestMs: 15000, transformed: true, topPx: 88,
       ability: { name: 'Tir & Mâchoire', desc: 'Tire des petits pois normaux (20 dmg / 3.2s) à distance tout en conservant la morsure (50 dmg), la jauge d\'avalement et la digestion (15s) du Chomper.' },
       desc: 'Fusion rare (Chomper + Fragment de Pois) : hybride distance et mêlée qui tire des pois et avale les zombies.'
+    },
+
+    // ── PLANTES EVENT PRISON & CAMPAGNE POLICE (v4.0) ──
+    prisoner_shooter: {
+      id: 'prisoner_shooter', name: 'Prisoner Shooter', role: 'Event Prison',
+      cost: 100, hp: 110, dmg: 20, chargedDmg: 60, rate: '2.3s (3e tir = 60)', cooldown: 7500,
+      shootInterval: 2300, projSpeed: 315, topPx: 68,
+      isEventPlant: true, eventCamp: 'prison', shopCurrency: 'prison', shopPrice: 300, unlockAtLevel: 1,
+      ability: { name: 'Boulet Enchaîné', desc: 'Tire des pois vert foncé (20 dmg). Tous les 3 tirs, lance son gros boulet métallique qui inflige 3× les dégâts (60 dmg).' },
+      desc: 'Un vétéran balafré vert foncé enchaîné à un lourd boulet métallique. Redoutable tous les 3 tirs.'
+    },
+    guard_nut: {
+      id: 'guard_nut', name: 'Guard Nut', role: 'Tank Event Prison',
+      cost: 50, hp: 1200, dmg: 0, rate: '—', cooldown: 18000, isTank: true, topPx: 66,
+      isEventPlant: true, eventCamp: 'prison', shopCurrency: 'prison', shopPrice: 150, unlockAtLevel: 3,
+      ability: { name: 'Rempart Blindé', desc: 'Version policière ultra-renforcée de la Noix : 1200 HP (3× la Noix classique) pour bloquer les Chained Zombies et le Guardian.' },
+      desc: 'Noix en uniforme de gardien de prison avec képi et gilet pare-balles. Encaisse 1200 HP.'
+    },
+    cappuccino: {
+      id: 'cappuccino', name: 'Cappuccino', role: 'Mêlée Campagne Police',
+      cost: 100, hp: 90, shieldHp: 260, dmg: 28, rate: '1.35s (Recul)', cooldown: 9000,
+      shootInterval: 1350, isTank: true, topPx: 66,
+      isEventPlant: true, eventCamp: 'police', shopCurrency: 'police', shopPrice: 200, unlockAtLevel: 1,
+      ability: { name: 'Matraque & Bouclier', desc: 'Grain de café policier au corps à corps : chaque coup de matraque (28 dmg) repousse les ennemis. Dispose d\'un bouclier en bois (260 BLC) à détruire avant sa vie.' },
+      desc: 'Grain de café coiffé d\'un képi, armé d\'une matraque et d\'un bouclier en bois. Repousse les zombies à chaque frappe.'
+    },
+    sheriff_shooter: {
+      id: 'sheriff_shooter', name: 'Sheriff Shooter', role: 'Tireur Campagne Police',
+      cost: 175, hp: 120, dmg: 60, rate: '6 balles + 2s reload', cooldown: 10000,
+      shootInterval: 550, magSize: 6, reloadMs: 2000, projSpeed: 470, longRange: true, topPx: 74,
+      isEventPlant: true, eventCamp: 'police', shopCurrency: 'police', shopPrice: 250, unlockAtLevel: 1,
+      ability: { name: 'Barillet 6 Coups', desc: 'Tire 6 balles de revolver à 60 dmg chacune avec une portée supérieure au Peashooter, puis recharge son barillet pendant 2 secondes.' },
+      desc: 'Tireur d\'élite fusionné avec un revolver. Cadence rapide par salve de 6 balles très puissantes.'
     }
   },
 

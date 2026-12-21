@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PvZ: Overgrowth — FloraForge Edition v3.0.1 — The Fragment Update</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v4.0 — Event Prison & Campagne Police</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,11 +21,15 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">THE FRAGMENT UPDATE &bull; v3.0.1</div>
+        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENT PRISON &amp; POLICE &bull; v4.0</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
             <span class="nav-title">Adventure</span>
+          </button>
+          <button class="nav-btn crimson" onclick="OG.UI.openEvents()">
+            <span class="nav-kicker">NEW v4.0 &bull; PRISON &amp; POLICE</span>
+            <span class="nav-title">Events</span>
           </button>
           <button class="nav-btn emerald" onclick="OG.UI.openEndless()">
             <span class="nav-kicker">ENDLESS &bull; BEST : <b id="menuStatEndless">Wave 0</b></span>
@@ -37,7 +41,7 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">PATCH NOTES</span>
-            <span class="nav-title">Changelog v3.0.1</span>
+            <span class="nav-title">Changelog v4.0</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
@@ -50,7 +54,7 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v3.0.1</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.0</span></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
@@ -87,9 +91,21 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v4.0</span>
+            <strong>&laquo; Event Prison &amp; Campagne Police &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Nouvelle section <code>Events</code> :</b> <b>Event Prison</b> (5 longs niveaux + Boss <b>Guardian</b>) puis <b>Campagne Police</b> d&eacute;bloqu&eacute;e apr&egrave;s le Niveau 5 (PV &amp; vitesse augment&eacute;s + 25% de policiers en plus !).</li>
+            <li><b>Monnaies &amp; Boutique :</b> <b>Prison Coins (PC)</b> et <b>Police Coins</b> (+5/vague, +15/niveau, +5/vague Endless, +30 Guardian). Plantes pr&ecirc;t&eacute;es gratuitement en Event et achetables en boutique pour le deck principal.</li>
+            <li><b>4 nouvelles Plantes (sprites 100% in&eacute;dits + animations repos/attaque/mort) :</b> <code>Prisoner Shooter</code> (boulet 60 dmg tous les 3 tirs, 300 PC), <code>Guard Nut</code> (1200 HP, 150 PC), <code>Cappuccino</code> (m&ecirc;l&eacute;e recul + bouclier 260, 200 Police Coins) et <code>Sheriff Shooter</code> (revolver 6 balles &times; 60 dmg + reload 2s + longue port&eacute;e, 250 Police Coins).</li>
+            <li><b>7 nouveaux Zombies (sprites 100% in&eacute;dits, Grimoire &amp; Mod Menu) :</b> <code>Prisoner Zombie</code>, <code>Chained Zombie</code> (1150 HP, 95 dmg), <code>Runner</code> (tr&egrave;s rapide, morsure 0.25s), <code>Police Zombie</code> (pistolet 6 balles + reload 2s visible), <code>SWAT Zombie</code> (bouclier 750 s&eacute;par&eacute;), <code>Taser Zombie</code> (&eacute;lectrise 10s, 5 HP/s, bloque l'attaque, CD 6s) et Boss <code>Guardian</code> (4200 HP, invoque des policiers toutes les 15s).</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v3.0.1</span>
             <strong>&laquo; True Fusion Sprites &amp; Anti-Lag Engine &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>Refonte de z&eacute;ro des 3 fusions Fragment de Pois (z&eacute;ro recyclage) :</b>
@@ -294,6 +310,29 @@
           </ul>
         </article>
       </div>
+    </div>
+  </section>
+
+  <!-- HUB EVENTS (PRISON, POLICE & BOUTIQUE v4.0) -->
+  <section id="screen-events" class="screen modal-bg">
+    <div class="stone-frame wide">
+      <header class="frame-head">
+        <div>
+          <div class="frame-kicker">EVENTS &bull; v4.0</div>
+          <h2>Event Prison &amp; Campagne Police</h2>
+        </div>
+        <div class="ev-currencies">
+          <span class="ev-coin prison">PC : <strong id="evPrisonCoins">0</strong></span>
+          <span class="ev-coin police">Police Coins : <strong id="evPoliceCoins">0</strong></span>
+        </div>
+        <button class="ghost-btn" onclick="OG.UI.openMenu()">&larr; Menu</button>
+      </header>
+      <div class="tab-pills">
+        <button class="tab-pill active" id="evTabPrison" onclick="OG.UI.setEventTab('prison')">Event Prison</button>
+        <button class="tab-pill" id="evTabPolice" onclick="OG.UI.setEventTab('police')">Campagne Police</button>
+        <button class="tab-pill" id="evTabShop" onclick="OG.UI.setEventTab('shop')">Boutique</button>
+      </div>
+      <div id="eventsContent" class="card-stack"></div>
     </div>
   </section>
 
