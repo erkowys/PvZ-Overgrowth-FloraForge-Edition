@@ -25,6 +25,12 @@ export const Levels = {
       { x: .06, y: .72 }, { x: .16, y: .56 }, { x: .26, y: .66 }, { x: .36, y: .50 },
       { x: .46, y: .62 }, { x: .56, y: .48 }, { x: .66, y: .60 }, { x: .76, y: .50 },
       { x: .85, y: .64 }, { x: .94, y: .52 }
+    ],
+    prison: [
+      { x: .10, y: .68 }, { x: .30, y: .55 }, { x: .50, y: .66 }, { x: .71, y: .54 }, { x: .90, y: .60 }
+    ],
+    police: [
+      { x: .10, y: .68 }, { x: .30, y: .55 }, { x: .50, y: .66 }, { x: .71, y: .54 }, { x: .90, y: .60 }
     ]
   },
 
@@ -149,63 +155,63 @@ export const Levels = {
   },
 
   EVENT_PRISON_CONFIG: [
-    { id: 1, act: 'prison', name: 'Prison — Niveau 1', waves: 5, spawnMs: 6800, diffMult: 0.85, sun: 175, isPrison: true,
-      desc: 'Évasion déclenchée ! Affronte les premiers Prisoner Zombies sur 5 vagues. Prisoner Shooter prêté gratuitement !' },
-    { id: 2, act: 'prison', name: 'Prison — Niveau 2', waves: 6, spawnMs: 5800, diffMult: 0.96, sun: 175, isPrison: true,
-      desc: 'Les Runners tentent une percée éclair sur 6 longues vagues.' },
-    { id: 3, act: 'prison', name: 'Prison — Niveau 3', waves: 7, spawnMs: 5200, diffMult: 1.08, sun: 200, isPrison: true,
-      desc: 'Arrivée des Chained Zombies ! Guard Nut débloqué en soutien temporaire et disponible en boutique (150 PC).' },
-    { id: 4, act: 'prison', name: 'Prison — Niveau 4', waves: 8, spawnMs: 4700, diffMult: 1.20, sun: 225, isPrison: true,
-      desc: 'Les Police Zombies et Taser Zombies ouvrent le feu à 5 cases sur 8 vagues intenses !' },
-    { id: 5, act: 'prison', name: 'Prison — Niveau 5 (BOSS)', waves: 9, spawnMs: 4250, diffMult: 1.32, sun: 250, isPrison: true, hasGuardian: true,
-      desc: 'Tous les zombies de l\'Event (incluant SWAT) sur 9 vagues, suivis du Boss Guardian (+30 PC) !' }
+    { id: 1, act: 'prison', name: 'Prison — Niveau 1', waves: 5, spawnMs: 5100, diffMult: 0.96, sun: 175, isPrison: true,
+      desc: 'Évasion déclenchée ! 5 vagues soutenues de Prisoner Zombies. Prisoner Shooter prêté gratuitement !' },
+    { id: 2, act: 'prison', name: 'Prison — Niveau 2', waves: 6, spawnMs: 4350, diffMult: 1.08, sun: 175, isPrison: true,
+      desc: 'Percée éclair : meutes de Runners et détenus sur 6 longues vagues.' },
+    { id: 3, act: 'prison', name: 'Prison — Niveau 3', waves: 7, spawnMs: 3900, diffMult: 1.20, sun: 200, isPrison: true,
+      desc: 'Chained Zombies (1500 HP, 115 dmg) ! Guard Nut débloqué en soutien temporaire et en boutique (150 PC).' },
+    { id: 4, act: 'prison', name: 'Prison — Niveau 4', waves: 8, spawnMs: 3500, diffMult: 1.32, sun: 225, isPrison: true,
+      desc: 'Escouades Police & Taser à 5 cases sur 8 vagues très intenses !' },
+    { id: 5, act: 'prison', name: 'Prison — Niveau 5 (BOSS)', waves: 9, spawnMs: 3150, diffMult: 1.45, sun: 250, isPrison: true, hasGuardian: true,
+      desc: 'Assaut total (SWAT 1000 BLC, Taser, Chained) sur 9 vagues + Boss Guardian (5500 HP, +30 PC) !' }
   ],
 
   EVENT_PRISON_WAVES: {
     1: [
-      [{ type: 'prisoner_zombie', n: 4 }],
       [{ type: 'prisoner_zombie', n: 5 }],
-      [{ type: 'prisoner_zombie', n: 6 }],
       [{ type: 'prisoner_zombie', n: 7 }],
-      [{ type: 'prisoner_zombie', n: 9 }]
+      [{ type: 'prisoner_zombie', n: 9 }],
+      [{ type: 'prisoner_zombie', n: 10 }],
+      [{ type: 'prisoner_zombie', n: 13 }]
     ],
     2: [
-      [{ type: 'prisoner_zombie', n: 4 }, { type: 'runner', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 5 }, { type: 'runner', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 6 }, { type: 'runner', n: 4 }],
+      [{ type: 'prisoner_zombie', n: 6 }, { type: 'runner', n: 3 }],
       [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 5 }],
       [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 6 }],
-      [{ type: 'prisoner_zombie', n: 10 }, { type: 'runner', n: 7 }]
+      [{ type: 'prisoner_zombie', n: 9 }, { type: 'runner', n: 7 }],
+      [{ type: 'prisoner_zombie', n: 11 }, { type: 'runner', n: 9 }],
+      [{ type: 'prisoner_zombie', n: 13 }, { type: 'runner', n: 11 }]
     ],
     3: [
-      [{ type: 'prisoner_zombie', n: 5 }, { type: 'runner', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 5 }, { type: 'runner', n: 3 }, { type: 'chained_zombie', n: 1 }],
-      [{ type: 'prisoner_zombie', n: 6 }, { type: 'runner', n: 4 }, { type: 'chained_zombie', n: 1 }],
+      [{ type: 'prisoner_zombie', n: 6 }, { type: 'runner', n: 4 }],
       [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 4 }, { type: 'chained_zombie', n: 2 }],
       [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 5 }, { type: 'chained_zombie', n: 2 }],
       [{ type: 'prisoner_zombie', n: 9 }, { type: 'runner', n: 6 }, { type: 'chained_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 10 }, { type: 'runner', n: 7 }, { type: 'chained_zombie', n: 3 }]
+      [{ type: 'prisoner_zombie', n: 10 }, { type: 'runner', n: 7 }, { type: 'chained_zombie', n: 3 }],
+      [{ type: 'prisoner_zombie', n: 12 }, { type: 'runner', n: 8 }, { type: 'chained_zombie', n: 4 }],
+      [{ type: 'prisoner_zombie', n: 14 }, { type: 'runner', n: 9 }, { type: 'chained_zombie', n: 5 }]
     ],
     4: [
-      [{ type: 'prisoner_zombie', n: 5 }, { type: 'runner', n: 3 }, { type: 'police_zombie', n: 1 }],
-      [{ type: 'prisoner_zombie', n: 6 }, { type: 'runner', n: 3 }, { type: 'police_zombie', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 6 }, { type: 'chained_zombie', n: 1 }, { type: 'police_zombie', n: 2 }, { type: 'taser_zombie', n: 1 }],
-      [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 4 }, { type: 'police_zombie', n: 3 }, { type: 'taser_zombie', n: 1 }],
-      [{ type: 'prisoner_zombie', n: 7 }, { type: 'chained_zombie', n: 2 }, { type: 'police_zombie', n: 3 }, { type: 'taser_zombie', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 5 }, { type: 'chained_zombie', n: 2 }, { type: 'police_zombie', n: 4 }, { type: 'taser_zombie', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 9 }, { type: 'runner', n: 5 }, { type: 'chained_zombie', n: 3 }, { type: 'police_zombie', n: 4 }, { type: 'taser_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 10 }, { type: 'runner', n: 6 }, { type: 'chained_zombie', n: 3 }, { type: 'police_zombie', n: 5 }, { type: 'taser_zombie', n: 3 }]
+      [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 4 }, { type: 'police_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 5 }, { type: 'police_zombie', n: 3 }],
+      [{ type: 'prisoner_zombie', n: 8 }, { type: 'chained_zombie', n: 2 }, { type: 'police_zombie', n: 3 }, { type: 'taser_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 9 }, { type: 'runner', n: 6 }, { type: 'police_zombie', n: 4 }, { type: 'taser_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 10 }, { type: 'chained_zombie', n: 3 }, { type: 'police_zombie', n: 5 }, { type: 'taser_zombie', n: 3 }],
+      [{ type: 'prisoner_zombie', n: 11 }, { type: 'runner', n: 7 }, { type: 'chained_zombie', n: 3 }, { type: 'police_zombie', n: 5 }, { type: 'taser_zombie', n: 3 }],
+      [{ type: 'prisoner_zombie', n: 12 }, { type: 'runner', n: 7 }, { type: 'chained_zombie', n: 4 }, { type: 'police_zombie', n: 6 }, { type: 'taser_zombie', n: 4 }],
+      [{ type: 'prisoner_zombie', n: 14 }, { type: 'runner', n: 8 }, { type: 'chained_zombie', n: 5 }, { type: 'police_zombie', n: 7 }, { type: 'taser_zombie', n: 4 }]
     ],
     5: [
-      [{ type: 'prisoner_zombie', n: 5 }, { type: 'runner', n: 3 }, { type: 'police_zombie', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 6 }, { type: 'runner', n: 4 }, { type: 'swat_zombie', n: 1 }, { type: 'police_zombie', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 6 }, { type: 'chained_zombie', n: 2 }, { type: 'police_zombie', n: 3 }, { type: 'taser_zombie', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 5 }, { type: 'swat_zombie', n: 2 }, { type: 'police_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 8 }, { type: 'chained_zombie', n: 2 }, { type: 'swat_zombie', n: 2 }, { type: 'taser_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 6 }, { type: 'police_zombie', n: 4 }, { type: 'swat_zombie', n: 2 }, { type: 'taser_zombie', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 9 }, { type: 'chained_zombie', n: 3 }, { type: 'police_zombie', n: 4 }, { type: 'swat_zombie', n: 3 }, { type: 'taser_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 10 }, { type: 'runner', n: 6 }, { type: 'chained_zombie', n: 3 }, { type: 'police_zombie', n: 5 }, { type: 'swat_zombie', n: 3 }, { type: 'taser_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 10 }, { type: 'runner', n: 7 }, { type: 'chained_zombie', n: 4 }, { type: 'police_zombie', n: 5 }, { type: 'swat_zombie', n: 4 }, { type: 'taser_zombie', n: 4 }]
+      [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 4 }, { type: 'police_zombie', n: 3 }],
+      [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 5 }, { type: 'swat_zombie', n: 2 }, { type: 'police_zombie', n: 3 }],
+      [{ type: 'prisoner_zombie', n: 8 }, { type: 'chained_zombie', n: 3 }, { type: 'police_zombie', n: 4 }, { type: 'taser_zombie', n: 3 }],
+      [{ type: 'prisoner_zombie', n: 9 }, { type: 'runner', n: 7 }, { type: 'swat_zombie', n: 3 }, { type: 'police_zombie', n: 4 }],
+      [{ type: 'prisoner_zombie', n: 10 }, { type: 'chained_zombie', n: 3 }, { type: 'swat_zombie', n: 3 }, { type: 'taser_zombie', n: 4 }],
+      [{ type: 'prisoner_zombie', n: 11 }, { type: 'runner', n: 8 }, { type: 'police_zombie', n: 5 }, { type: 'swat_zombie', n: 3 }, { type: 'taser_zombie', n: 3 }],
+      [{ type: 'prisoner_zombie', n: 12 }, { type: 'chained_zombie', n: 4 }, { type: 'police_zombie', n: 6 }, { type: 'swat_zombie', n: 4 }, { type: 'taser_zombie', n: 4 }],
+      [{ type: 'prisoner_zombie', n: 13 }, { type: 'runner', n: 8 }, { type: 'chained_zombie', n: 5 }, { type: 'police_zombie', n: 7 }, { type: 'swat_zombie', n: 5 }, { type: 'taser_zombie', n: 4 }],
+      [{ type: 'prisoner_zombie', n: 14 }, { type: 'runner', n: 9 }, { type: 'chained_zombie', n: 5 }, { type: 'police_zombie', n: 7 }, { type: 'swat_zombie', n: 6 }, { type: 'taser_zombie', n: 5 }]
     ]
   },
 
@@ -215,11 +221,11 @@ export const Levels = {
     return Object.assign({}, base, {
       act: 'police',
       name: base.name.replace('Prison', 'Campagne Police'),
-      spawnMs: Math.round(base.spawnMs * 0.88),
-      diffMult: +(base.diffMult * 1.15).toFixed(2),
-      policeHpMult: 1.35,
-      policeSpeedMult: 1.20,
-      desc: 'MODE POLICE : PV & vitesse augmentés + 25% de policiers en plus ! Récompenses en Police Coins.'
+      spawnMs: Math.round(base.spawnMs * 0.78),
+      diffMult: +(base.diffMult * 1.22).toFixed(2),
+      policeHpMult: 1.55,
+      policeSpeedMult: 1.28,
+      desc: 'MODE POLICE (BRUTAL) : PV ×1.55, vitesse ×1.28, spawns rapides + 35% de policiers en plus ! Récompenses en Police Coins.'
     });
   },
 
@@ -230,7 +236,7 @@ export const Levels = {
     return baseWaves.map(function(wave) {
       return wave.map(function(entry) {
         if (policeTypes[entry.type]) {
-          return { type: entry.type, n: Math.max(entry.n + 1, Math.round(entry.n * 1.25)) };
+          return { type: entry.type, n: Math.max(entry.n + 1, Math.round(entry.n * 1.35)) };
         }
         return { type: entry.type, n: entry.n };
       });

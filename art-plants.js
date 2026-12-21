@@ -24,11 +24,8 @@ export const PlantArt = {
     ct.fill();
 
     if ((fx.healFlash || 0) > 0) {
-      var hg = ct.createRadialGradient(0, -sc * 26, 2, 0, -sc * 26, sc * 34);
-      hg.addColorStop(0, 'rgba(80, 255, 130, ' + (fx.healFlash * 0.65).toFixed(2) + ')');
-      hg.addColorStop(1, 'rgba(40, 220, 90, 0)');
-      ct.fillStyle = hg;
-      ct.beginPath(); ct.arc(0, -sc * 26, sc * 34, 0, Math.PI * 2); ct.fill();
+      ct.fillStyle = 'rgba(72, 255, 135, ' + (fx.healFlash * 0.28).toFixed(2) + ')';
+      ct.beginPath(); ct.arc(0, -sc * 26, sc * 32, 0, Math.PI * 2); ct.fill();
     }
 
     ct.scale(sx, sy);
@@ -99,10 +96,10 @@ export const PlantArt = {
     ct.quadraticCurveTo(x - r * 1.45, y - r * 0.9, x - r * 1.1, y + r * 0.1);
     ct.closePath(); ct.fill(); ct.stroke();
 
-    var g = ct.createRadialGradient(x - r * 0.35, y - r * 0.35, 2, x, y, r * 1.15);
-    g.addColorStop(0, c1); g.addColorStop(0.55, c2); g.addColorStop(1, c3);
-    ct.fillStyle = g;
+    ct.fillStyle = c2;
     ct.beginPath(); ct.arc(x, y, r, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = c1;
+    ct.beginPath(); ct.arc(x - r * 0.24, y - r * 0.24, r * 0.52, 0, Math.PI * 2); ct.fill();
 
     ct.fillStyle = 'rgba(255,255,255,0.36)';
     ct.beginPath(); ct.ellipse(x - r * 0.3, y - r * 0.42, r * 0.38, r * 0.2, -0.4, 0, Math.PI * 2); ct.fill();
@@ -1123,7 +1120,7 @@ export const PlantArt = {
     ct.restore();
   },
 
-  // ── 3. CAPPUCCINO (v4.0) : 100% sur-mesure (Grain de café policier, képi, matraque & bouclier bois) ──
+  // ── 3. CAPPUCCINO (v4.1) : 2 mains bien séparées (bras gauche tient le bouclier devant, bras droit lève & abat la matraque !) ──
   _cappuccino: function(ct, f, fx) {
     fx = fx || {};
     var t = f || 0;
@@ -1134,23 +1131,48 @@ export const PlantArt = {
     var deathP = fx.deathP || 0;
 
     ct.save();
-    ct.translate(atk > 0 ? Math.sin(atk * Math.PI) * 8 : 0, bob);
+    ct.translate(atk > 0 ? Math.sin(atk * Math.PI) * 7 : 0, bob);
 
-    // Petits pieds / socle dynamique
+    // 1. BRAS DROIT (ARRIÈRE / HAUT) + MATRAQUE DE POLICE : lève haut au-dessus de l'épaule et abat en grand arc à l'attaque !
+    ct.save();
+    ct.translate(-12, -26);
+    var swing = atk > 0
+      ? (-1.65 + Math.sin(atk * Math.PI) * 2.65)
+      : (-1.05 + Math.sin(t * 0.13) * 0.12);
+    ct.rotate(swing);
+    // Bras brun café tenant la matraque
+    ct.strokeStyle = this.INK; ct.lineWidth = 8; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(0, 0); ct.lineTo(13, -10); ct.stroke();
+    ct.strokeStyle = '#6c3816'; ct.lineWidth = 4.6;
+    ct.beginPath(); ct.moveTo(0, 0); ct.lineTo(13, -10); ct.stroke();
+    // Gant/main qui serre la poignée
+    ct.fillStyle = '#203254'; ct.strokeStyle = this.INK; ct.lineWidth = 1.6;
+    ct.beginPath(); ct.arc(14, -11, 4.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    // Matraque noire bien détachée dans sa main droite
+    ct.fillStyle = '#1a2028'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.fillRect(14, -14.5, 28, 7); ct.strokeRect(14, -14.5, 28, 7);
+    ct.fillStyle = '#6c7a88'; ct.fillRect(18, -15, 4, 8);
+    if (atk > 0.2) {
+      ct.strokeStyle = 'rgba(255, 235, 130, 0.80)'; ct.lineWidth = 3.6;
+      ct.beginPath(); ct.arc(12, -10, 30, -0.5, 0.7); ct.stroke();
+    }
+    ct.restore();
+
+    // 2. Petits pieds dynamiques
     ct.fillStyle = '#2d180c'; ct.strokeStyle = this.INK; ct.lineWidth = 1.9;
     ct.beginPath(); ct.ellipse(-8, 1, 7, 4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
     ct.beginPath(); ct.ellipse(8, 1, 7, 4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
 
-    // Corps de grain de café torréfié (ovale brun riche avec fente centrale caractéristique)
-    var cg = ct.createRadialGradient(-7, -32, 3, 0, -24, 28);
-    cg.addColorStop(0, '#c88c52'); cg.addColorStop(0.55, '#7c441e'); cg.addColorStop(1, '#3c1b08');
-    ct.fillStyle = cg; ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
+    // 3. Corps de grain de café torréfié (sans gradient par frame -> super fluide)
+    ct.fillStyle = '#7c441e'; ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
     ct.beginPath(); ct.ellipse(0, -24, 18.5, 24, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
-    // Fente ondulée de grain de café + mousse crème légère au col
+    ct.fillStyle = '#a86838';
+    ct.beginPath(); ct.ellipse(-5, -30, 8, 12, -0.15, 0, Math.PI * 2); ct.fill();
+    // Fente ondulée de grain de café
     ct.strokeStyle = '#281004'; ct.lineWidth = 2.2;
     ct.beginPath(); ct.moveTo(-2, -44); ct.quadraticCurveTo(-6, -24, -1, -4); ct.stroke();
 
-    // Chapeau / képi de policier bleu marine sur le grain de café
+    // 4. Chapeau / képi de policier bleu marine
     ct.fillStyle = '#1c3460'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
     ct.beginPath();
     ct.moveTo(-16, -44); ct.lineTo(-19, -54); ct.quadraticCurveTo(0, -61, 19, -54); ct.lineTo(16, -44);
@@ -1160,7 +1182,7 @@ export const PlantArt = {
     ct.beginPath(); ct.ellipse(4, -43.5, 18, 3.8, 0.08, 0, Math.PI * 2); ct.fill(); ct.stroke();
     ct.fillStyle = '#ffe066'; ct.beginPath(); ct.arc(0, -52, 3.2, 0, Math.PI * 2); ct.fill();
 
-    // Yeux expressifs caféinés
+    // 5. Yeux expressifs caféinés
     [[-6, -30], [7, -30]].forEach(function(e) {
       ct.fillStyle = '#fff'; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 1.7;
       ct.beginPath(); ct.ellipse(e[0], e[1], 4.8, deathP ? 1.2 : 5.4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
@@ -1171,38 +1193,28 @@ export const PlantArt = {
     ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
     ct.beginPath(); ct.moveTo(-11, -36); ct.lineTo(-2, -34); ct.moveTo(12, -36); ct.lineTo(3, -34); ct.stroke();
 
-    // MATRAQUE DE POLICE (anime un grand arc de frappe vers l'avant à l'attaque !)
-    ct.save();
-    ct.translate(8, -22);
-    var swing = atk > 0 ? (-0.9 + Math.sin(atk * Math.PI) * 2.1) : (-0.35 + Math.sin(t * 0.13) * 0.12);
-    ct.rotate(swing);
-    ct.fillStyle = '#1a2028'; ct.strokeStyle = this.INK; ct.lineWidth = 2;
-    ct.fillRect(0, -3.5, 26, 7); ct.strokeRect(0, -3.5, 26, 7);
-    ct.fillStyle = '#5c6a78'; ct.fillRect(4, -4, 4, 8);
-    if (atk > 0.2) {
-      // Traînée d'impact blanche/dorée du coup de matraque
-      ct.strokeStyle = 'rgba(255, 235, 130, 0.78)'; ct.lineWidth = 3.5;
-      ct.beginPath(); ct.arc(0, 0, 26, -0.7, 0.5); ct.stroke();
-    }
-    ct.restore();
+    // 6. BRAS GAUCHE (AVANT) + BOUCLIER EN BOIS TENU BIEN DEVANT LUI !
+    ct.strokeStyle = this.INK; ct.lineWidth = 8; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(10, -18); ct.lineTo(22, -16); ct.stroke();
+    ct.strokeStyle = '#7c441e'; ct.lineWidth = 4.6;
+    ct.beginPath(); ct.moveTo(10, -18); ct.lineTo(22, -16); ct.stroke();
+    ct.fillStyle = '#203254'; ct.strokeStyle = this.INK; ct.lineWidth = 1.6;
+    ct.beginPath(); ct.arc(22, -16, 4.0, 0, Math.PI * 2); ct.fill(); ct.stroke();
 
-    // BOUCLIER EN BOIS CERCLÉ DE FER DEVANT LUI (se fissure puis disparaît quand détruit !)
     if (hasShield) {
       ct.save();
-      ct.translate(18, -20);
-      var wg = ct.createLinearGradient(-7, -18, 7, 18);
-      wg.addColorStop(0, '#c88c48'); wg.addColorStop(0.5, '#9c6228'); wg.addColorStop(1, '#683c12');
-      ct.fillStyle = wg; ct.strokeStyle = '#2d1a08'; ct.lineWidth = 2.4;
+      ct.translate(25, -18);
+      ct.fillStyle = '#a4682c'; ct.strokeStyle = '#2d1a08'; ct.lineWidth = 2.4;
       ct.beginPath();
-      ct.moveTo(-7, -19); ct.lineTo(7, -17); ct.lineTo(8, 12); ct.quadraticCurveTo(0, 21, -7, 14);
+      ct.moveTo(-6, -19); ct.lineTo(7, -17); ct.lineTo(8, 12); ct.quadraticCurveTo(0, 21, -6, 14);
       ct.closePath(); ct.fill(); ct.stroke();
-      // Cerclages métalliques + clous
+      ct.fillStyle = '#c88c4a';
+      ct.fillRect(-4, -16, 4, 28);
       ct.fillStyle = '#7c8a98';
-      ct.fillRect(-7, -11, 14.5, 3.5); ct.fillRect(-7, 5, 14.5, 3.5);
-      // Fissures si bouclier entamé
+      ct.fillRect(-6, -11, 13.5, 3.5); ct.fillRect(-6, 5, 13.5, 3.5);
       if (shieldRatio < 0.55) {
         ct.strokeStyle = '#2a1204'; ct.lineWidth = 2;
-        ct.beginPath(); ct.moveTo(-4, -14); ct.lineTo(3, -2); ct.lineTo(-2, 9); ct.stroke();
+        ct.beginPath(); ct.moveTo(-3, -14); ct.lineTo(4, -2); ct.lineTo(-2, 9); ct.stroke();
       }
       ct.restore();
     }
@@ -1258,7 +1270,7 @@ export const PlantArt = {
     ct.fillRect(12, -5 + cylY, 9, 2.5); ct.fillRect(12, 2.5 + cylY, 9, 2.5);
     if (reloading) {
       // Balles dorées qui rentrent dans le barillet ouvert !
-      var rProg = 1 - ((fx.reloadTimer || 0) / 2000);
+      var rProg = 1 - ((fx.reloadTimer || 0) / 3400);
       ct.fillStyle = '#ffd449';
       ct.beginPath(); ct.arc(16, 14 - rProg * 6, 3.2, 0, Math.PI * 2); ct.fill();
     }
@@ -1360,13 +1372,12 @@ export const PlantArt = {
   sunOrb: function(ct, x, y, r) {
     r = r || 16;
     ct.save(); ct.translate(x, y);
-    var halo = ct.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 1.65);
-    halo.addColorStop(0, 'rgba(255,220,60,0.68)'); halo.addColorStop(1, 'rgba(255,160,0,0)');
-    ct.fillStyle = halo; ct.beginPath(); ct.arc(0, 0, r * 1.65, 0, Math.PI * 2); ct.fill();
-    var core = ct.createRadialGradient(-r * 0.25, -r * 0.25, 1, 0, 0, r);
-    core.addColorStop(0, '#ffffc4'); core.addColorStop(0.55, '#ffd026'); core.addColorStop(1, '#f08200');
-    ct.fillStyle = core; ct.strokeStyle = '#a85200'; ct.lineWidth = 1.8;
+    ct.fillStyle = 'rgba(255, 215, 50, 0.24)';
+    ct.beginPath(); ct.arc(0, 0, r * 1.48, 0, Math.PI * 2); ct.fill();
+    ct.fillStyle = '#ffbf18'; ct.strokeStyle = '#a85200'; ct.lineWidth = 1.8;
     ct.beginPath(); ct.arc(0, 0, r, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = '#fff8b8';
+    ct.beginPath(); ct.arc(-r * 0.28, -r * 0.28, r * 0.42, 0, Math.PI * 2); ct.fill();
     ct.restore();
   },
 

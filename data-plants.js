@@ -186,11 +186,11 @@ export const Plants = {
     },
     sheriff_shooter: {
       id: 'sheriff_shooter', name: 'Sheriff Shooter', role: 'Tireur Campagne Police',
-      cost: 175, hp: 120, dmg: 60, rate: '6 balles + 2s reload', cooldown: 10000,
-      shootInterval: 550, magSize: 6, reloadMs: 2000, projSpeed: 470, longRange: true, topPx: 74,
+      cost: 175, hp: 120, dmg: 42, rate: '6 balles + 3.4s reload', cooldown: 10000,
+      shootInterval: 720, magSize: 6, reloadMs: 3400, projSpeed: 460, longRange: true, topPx: 74,
       isEventPlant: true, eventCamp: 'police', shopCurrency: 'police', shopPrice: 250, unlockAtLevel: 1,
-      ability: { name: 'Barillet 6 Coups', desc: 'Tire 6 balles de revolver à 60 dmg chacune avec une portée supérieure au Peashooter, puis recharge son barillet pendant 2 secondes.' },
-      desc: 'Tireur d\'élite fusionné avec un revolver. Cadence rapide par salve de 6 balles très puissantes.'
+      ability: { name: 'Barillet 6 Coups', desc: 'Tire 6 balles de revolver à 42 dmg chacune (0.72s) avec une portée supérieure au Peashooter, puis recharge son barillet pendant 3.4 secondes.' },
+      desc: 'Tireur d\'élite fusionné avec un revolver. Salve de 6 balles puissantes (42 dmg) suivie d\'un vrai temps de rechargement (3.4s).'
     }
   },
 

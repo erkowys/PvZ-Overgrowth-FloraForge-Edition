@@ -106,58 +106,58 @@ export const Zombies = {
       desc: 'Boss final des Plaines (3600 HP). Colosse musclé armé d\'un poteau géant.'
     },
 
-    // ── ZOMBIES EVENT PRISON & CAMPAGNE POLICE (v4.0) ──
+    // ── ZOMBIES EVENT PRISON & CAMPAGNE POLICE (v4.1 — Difficulté renforcée) ──
     prisoner_zombie: {
-      id: 'prisoner_zombie', name: 'Prisoner Zombie', role: 'Détenu v4.0',
-      hp: 260, speed: 22, dmg: 18, speedTxt: 'Normale', topPx: 70,
+      id: 'prisoner_zombie', name: 'Prisoner Zombie', role: 'Détenu v4.1',
+      hp: 340, speed: 24, dmg: 22, speedTxt: 'Normale', topPx: 70,
       isPrisoner: true,
       ability: null,
-      desc: 'Zombie en combinaison orange de prison. Comportement classique, premier adversaire de l\'Event Prison.'
+      desc: 'Zombie en combinaison orange de prison (340 HP). Solide et déterminé.'
     },
     chained_zombie: {
-      id: 'chained_zombie', name: 'Chained Zombie', role: 'Colosse Enchaîné v4.0',
-      hp: 1150, speed: 10, dmg: 95, eatInterval: 800, speedTxt: 'Très lente', topPx: 78,
+      id: 'chained_zombie', name: 'Chained Zombie', role: 'Colosse Enchaîné v4.1',
+      hp: 1500, speed: 11, dmg: 115, eatInterval: 750, speedTxt: 'Très lente', topPx: 78,
       isChained: true,
-      ability: { name: 'Boulet & Coups Monstrueux', desc: 'Traîne un énorme boulet métallique au pied : très lent mais extrêmement résistant (1150 HP) et inflige 95 dmg par coup !' },
-      desc: 'Détenu massif enchaîné à un gros boulet. Dégâts monstrueux : à abattre avant qu\'il n\'atteigne vos lignes.'
+      ability: { name: 'Boulet & Coups Monstrueux', desc: 'Traîne un énorme boulet métallique au pied : très lent mais extrêmement résistant (1500 HP) et inflige 115 dmg par coup !' },
+      desc: 'Détenu massif enchaîné à un gros boulet (1500 HP). Dégâts monstrueux : priorité absolue !'
     },
     runner: {
-      id: 'runner', name: 'Runner', role: 'Évadé Rapide v4.0',
-      hp: 140, speed: 48, dmg: 14, eatInterval: 250, speedTxt: 'Très rapide', topPx: 68,
+      id: 'runner', name: 'Runner', role: 'Évadé Rapide v4.1',
+      hp: 185, speed: 52, dmg: 16, eatInterval: 240, speedTxt: 'Très rapide', topPx: 68,
       isRunner: true,
-      ability: { name: 'Évasion Frénétique', desc: 'Sprinte à très haute vitesse (48) et mord à une cadence extrême (0.25s), mais possède peu de PV (140 HP).' },
+      ability: { name: 'Évasion Frénétique', desc: 'Sprinte à très haute vitesse (52) et mord à une cadence extrême (0.24s), avec 185 HP.' },
       desc: 'Prisonnier en fuite : très rapide avec une vitesse d\'attaque fulgurante.'
     },
     police_zombie: {
-      id: 'police_zombie', name: 'Police Zombie', role: 'Tireur Police v4.0',
-      hp: 300, speed: 20, dmg: 18, shootDmg: 18, shootRange: 5, shootInterval: 1500, magSize: 6, reloadMs: 2000,
+      id: 'police_zombie', name: 'Police Zombie', role: 'Tireur Police v4.1',
+      hp: 380, speed: 22, dmg: 24, shootDmg: 24, shootRange: 5, shootInterval: 1500, magSize: 6, reloadMs: 2000,
       speedTxt: 'Normale', topPx: 74,
       isPolice: true,
-      ability: { name: 'Pistolet (6 balles)', desc: 'Ouvre le feu dès qu\'une plante est à 5 cases : 1 balle (18 dmg) toutes les 1,5s. Après 6 tirs, recharge son pistolet pendant 2 secondes.' },
-      desc: 'Policier armé d\'un pistolet. Tire à distance par chargeurs de 6 balles avec animation de rechargement.'
+      ability: { name: 'Pistolet (6 balles)', desc: 'Ouvre le feu dès qu\'une plante est à 5 cases : 1 balle (24 dmg) toutes les 1,5s. Après 6 tirs, recharge son pistolet pendant 2 secondes.' },
+      desc: 'Policier armé d\'un pistolet (380 HP). Tire à distance par chargeurs de 6 balles.'
     },
     swat_zombie: {
-      id: 'swat_zombie', name: 'SWAT Zombie', role: 'Blindé SWAT v4.0',
-      hp: 420, shieldHp: 750, speed: 13, dmg: 32, speedTxt: 'Lente', topPx: 78,
+      id: 'swat_zombie', name: 'SWAT Zombie', role: 'Blindé Lourd v4.1',
+      hp: 560, shieldHp: 1000, speed: 14, dmg: 38, speedTxt: 'Lente', topPx: 92,
       isSwat: true,
-      ability: { name: 'Bouclier Anti-Émeute', desc: 'Équipé d\'un bouclier SWAT (750 BLC) affiché sur une barre séparée, à briser avant de pouvoir entamer ses 420 HP.' },
-      desc: 'Unité lourde avec bouclier SWAT et matraque. Très résistant mais lent.'
+      ability: { name: 'Bouclier Anti-Émeute', desc: 'Colosse blindé muni d\'un bouclier lourd (1000 BLC) affiché sur une barre séparée, à briser avant d\'entamer ses 560 HP.' },
+      desc: 'Unité lourde très imposante avec bouclier anti-émeute (1000 BLC) et matraque.'
     },
     taser_zombie: {
-      id: 'taser_zombie', name: 'Taser Zombie', role: 'Neutraliseur v4.0',
-      hp: 210, speed: 21, dmg: 16, shootRange: 5, taserCooldown: 6000,
+      id: 'taser_zombie', name: 'Taser Zombie', role: 'Neutraliseur v4.1',
+      hp: 280, speed: 23, dmg: 20, shootRange: 5, taserCooldown: 6000,
       speedTxt: 'Normale', topPx: 74,
       isTaser: true,
       ability: { name: 'Électrisation (10s)', desc: 'À 5 cases, électrise une plante pendant 10s : elle ne peut plus attaquer et perd 5 HP/s. Non cumulable. Recharge de 6s.' },
-      desc: 'Policier muni d\'un Taser : peu de PV mais neutralise et draine vos plantes à distance.'
+      desc: 'Policier muni d\'un Taser (280 HP) : neutralise et draine vos plantes à distance.'
     },
     guardian: {
-      id: 'guardian', name: 'Guardian', role: 'Boss Event Prison v4.0',
-      hp: 4200, speed: 7.5, dmg: 140, eatInterval: 950, summonCooldown: 15000,
-      speedTxt: 'Lourde', topPx: 122,
+      id: 'guardian', name: 'Guardian', role: 'Boss Event Prison v4.1',
+      hp: 5500, speed: 8.5, dmg: 160, eatInterval: 900, summonCooldown: 12000,
+      speedTxt: 'Lourde', topPx: 126,
       isGuardian: true,
-      ability: { name: 'Renforts Policiers (15s)', desc: 'Colosse armé d\'une matraque géante (4200 HP). Invoque un Police, SWAT ou Taser Zombie au maximum une fois toutes les 15s. Récompense : +30 Coins.' },
-      desc: 'Le Gardien-Chef de la prison (4200 HP). Très grand, très résistant, appelle des renforts policiers.'
+      ability: { name: 'Renforts Policiers (12s)', desc: 'Colosse armé d\'une matraque géante (5500 HP). Invoque des renforts policiers toutes les 12s (et 2 d\'un coup sous 40% HP !). Récompense : +30 Coins.' },
+      desc: 'Le Gardien-Chef de la prison (5500 HP). Très grand, très résistant, appelle des escouades policières.'
     }
   }
 };

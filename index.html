@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PvZ: Overgrowth — FloraForge Edition v4.0 — Event Prison & Campagne Police</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v4.1 — Prison World Map, Balance & 60 FPS Boost</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,14 +21,14 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENT PRISON &amp; POLICE &bull; v4.0</div>
+        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">PRISON WORLD MAP &bull; v4.1</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
             <span class="nav-title">Adventure</span>
           </button>
           <button class="nav-btn crimson" onclick="OG.UI.openEvents()">
-            <span class="nav-kicker">NEW v4.0 &bull; PRISON &amp; POLICE</span>
+            <span class="nav-kicker">WORLD MAP &bull; PRISON &amp; POLICE</span>
             <span class="nav-title">Events</span>
           </button>
           <button class="nav-btn emerald" onclick="OG.UI.openEndless()">
@@ -41,7 +41,7 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">PATCH NOTES</span>
-            <span class="nav-title">Changelog v4.0</span>
+            <span class="nav-title">Changelog v4.1</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
@@ -54,7 +54,7 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.0</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.1</span></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
@@ -91,9 +91,22 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v4.1</span>
+            <strong>&laquo; Prison World Map, Balance &amp; FPS Overhaul &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Vraie World Map Event Prison &amp; Campagne Police :</b> carte panoramique d&eacute;di&eacute;e (murs d'enceinte &agrave; barbel&eacute;s, blocs cellulaires, miradors avec projecteurs balayants, gyrophares en Campagne Police) + acc&egrave;s direct Boutique &amp; monnaies dans la barre sup&eacute;rieure.</li>
+            <li><b>Nouveau terrain de combat 100% in&eacute;dit (0 recyclage) :</b> cour de prison en dalles de b&eacute;ton arm&eacute;, sas blind&eacute; jaune/noir &agrave; gauche, cl&ocirc;ture barbel&eacute;e &amp; porte de prison &agrave; droite avec faisceau de mirador.</li>
+            <li><b>Difficult&eacute; fortement augment&eacute;e &amp; Nerf <code>Sheriff Shooter</code> :</b> +35% de zombies par vague en Event Prison, spawns acc&eacute;l&eacute;r&eacute;s, PV &amp; d&eacute;g&acirc;ts buff&eacute;s (Guardian 5500 HP invoque toutes les 12s et &times;2 sous 40% HP), Campagne Police encore plus brutale (PV &times;1.55, Vit. &times;1.28, +35% policiers). <code>Sheriff Shooter</code> r&eacute;&eacute;quilibr&eacute; : <b>42 dmg</b> (au lieu de 60), cadence <b>0.72s</b>, rechargement <b>3.4s</b>.</li>
+            <li><b>Refonte visuelle &amp; animations :</b> <code>SWAT Zombie</code> beaucoup plus massif et imposant (sans texte qui d&eacute;borde du bouclier), <code>Taser Zombie</code> dot&eacute; d'une vraie animation de morsure au corps &agrave; corps, et <code>Cappuccino</code> avec deux bras bien s&eacute;par&eacute;s (bouclier devant + matraque lev&eacute;e qui s'abat).</li>
+            <li><b>Grosse optimisation FPS (0 perte de m&eacute;caniques ou d'animations) :</b> contexte canvas <code>{ alpha: false }</code>, mise en cache hors-&eacute;cran des auras, suppression des <code>createRadialGradient</code> par entit&eacute; &agrave; chaque frame et nettoyage m&eacute;moire sur place (0 micro-freeze GC).</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v4.0</span>
             <strong>&laquo; Event Prison &amp; Campagne Police &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>Nouvelle section <code>Events</code> :</b> <b>Event Prison</b> (5 longs niveaux + Boss <b>Guardian</b>) puis <b>Campagne Police</b> d&eacute;bloqu&eacute;e apr&egrave;s le Niveau 5 (PV &amp; vitesse augment&eacute;s + 25% de policiers en plus !).</li>
@@ -319,13 +332,13 @@
       <header class="frame-head">
         <div>
           <div class="frame-kicker">EVENTS &bull; v4.0</div>
-          <h2>Event Prison &amp; Campagne Police</h2>
+          <h2>Boutique &amp; Events</h2>
         </div>
         <div class="ev-currencies">
           <span class="ev-coin prison">PC : <strong id="evPrisonCoins">0</strong></span>
           <span class="ev-coin police">Police Coins : <strong id="evPoliceCoins">0</strong></span>
         </div>
-        <button class="ghost-btn" onclick="OG.UI.openMenu()">&larr; Menu</button>
+        <button class="ghost-btn" onclick="OG.UI.openEvents('prison')">&larr; World Map</button>
       </header>
       <div class="tab-pills">
         <button class="tab-pill active" id="evTabPrison" onclick="OG.UI.setEventTab('prison')">Event Prison</button>
@@ -368,9 +381,16 @@
   <section id="screen-worldmap" class="screen">
     <canvas id="worldMapCanvas"></canvas>
     <div class="wm-topbar">
-      <button class="ghost-btn dark" onclick="OG.WorldMap.back()">&larr; Actes</button>
+      <button class="ghost-btn dark" onclick="OG.WorldMap.back()">&larr; Retour</button>
       <div class="wm-title-pill" id="wmTitle">Acte 1 &mdash; Les Plaines</div>
       <button class="ghost-btn dark" onclick="OG.WorldMap.focusCurrent()">Current Level &#8982;</button>
+      <div id="wmEventBar" class="wm-event-bar" style="display:none;">
+        <button id="wmBtnPrison" class="ghost-btn dark active" onclick="OG.UI.openEvents('prison')">Prison</button>
+        <button id="wmBtnPolice" class="ghost-btn dark" onclick="OG.UI.openEvents('police')">Police</button>
+        <button class="wood-btn amber small" onclick="OG.UI.openEvents('shop')">Boutique</button>
+        <span class="ev-coin prison">PC : <strong id="wmPC">0</strong></span>
+        <span class="ev-coin police">Police : <strong id="wmPoliceC">0</strong></span>
+      </div>
     </div>
     <div id="wmTooltip" class="wm-tooltip">
       <div class="wm-tt-head">

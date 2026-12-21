@@ -16,7 +16,7 @@ export const Engine = {
     var S = State;
     UI.showScreen('screen-game');
     this.cv = document.getElementById('gameCanvas');
-    Scene.setContext(this.cv.getContext('2d'));
+    Scene.setContext(this.cv.getContext('2d', { alpha: false }));
     this.layout();
 
     if (!this._bound) {
@@ -139,6 +139,14 @@ export const Engine = {
 
   cx: function(c) { return State.gridOffX + c * State.cellW + State.cellW / 2; },
   cy: function(r) { return State.gridOffY + r * State.cellH + State.cellH / 2; },
+
+  _compact: function(arr, keepFn) {
+    var w = 0;
+    for (var i = 0; i < arr.length; i++) {
+      if (keepFn(arr[i])) arr[w++] = arr[i];
+    }
+    arr.length = w;
+  },
 
   _activeCfg: function() {
     return State.eventMode ? Levels.getEventConfig(State.eventMode, State.eventLevelId) : Levels.get(State.levelId);
@@ -290,7 +298,7 @@ export const Engine = {
       fs.y = fs.sy + (ty - fs.sy) * ease - Math.sin(u * Math.PI) * 55;
       if (u >= 1) fs.done = true;
     });
-    S.flyingSuns = S.flyingSuns.filter(function(fs) { return !fs.done; });
+    this._compact(S.flyingSuns, function(fs) { return !fs.done; });
   },
 
   _tickWaves: function(dtMs) {
@@ -311,7 +319,8 @@ export const Engine = {
       var frac = S.zombiesThisWave > 0 ? Math.min(1, killed / S.zombiesThisWave) : 1;
       S.gaugeProgress = S.endlessMode ? frac : Math.min(1, ((S.wave - 1) + frac) / S.totalWaves);
 
-      if (S.spawnQueue.length > 0 && alive < (S.wave >= S.totalWaves ? 14 : 9)) {
+      var maxAlive = S.eventMode ? (S.wave >= S.totalWaves ? 20 : 15) : (S.wave >= S.totalWaves ? 14 : 9);
+      if (S.spawnQueue.length > 0 && alive < maxAlive) {
         S.spawnTimer -= dtMs;
         if (S.spawnTimer <= 0) {
           var eSpawn = S.endlessMode ? Math.max(2600, 7600 - S.wave * 320) : cfg.spawnMs;
@@ -380,14 +389,14 @@ export const Engine = {
       if (s.fromSky) { s.y += dtMs * 0.045; if (s.y > S.H - S.HUD_BOT - 24) s.collected = true; }
       else if (s.targetY !== undefined) s.y += (s.targetY - s.y) * 0.05;
     });
-    S.sunDrops = S.sunDrops.filter(function(s) { return !s.collected; });
+    this._compact(S.sunDrops, function(s) { return !s.collected; });
 
     S.itemDrops.forEach(function(it) {
       if (it.collected) return;
       it.anim += dtMs * 0.05; it.timer -= dtMs;
       if (it.timer <= 0) it.collected = true;
     });
-    S.itemDrops = S.itemDrops.filter(function(it) { return !it.collected; });
+    this._compact(S.itemDrops, function(it) { return !it.collected; });
   },
 
   _tickPlants: function(dt, dtMs) {
@@ -858,7 +867,7 @@ export const Engine = {
         }
       }
     }
-    S.projectiles = S.projectiles.filter(function(p) { return !p.gone; });
+    this._compact(S.projectiles, function(p) { return !p.gone; });
   },
 
   _tickZombies: function(dt, dtMs) {
@@ -1037,7 +1046,7 @@ export const Engine = {
           if (z.shootTimer <= 0) {
             z.shootTimer = 1500;
             z.shootAnim = 0.25;
-            S.projectiles.push({ x: z.x - 24, y: zy - 12, row: z.row, dmg: 18, speed: -340, isMagic: true, type: 'police_bullet', col: '#ff9944' });
+            S.projectiles.push({ x: z.x - 24, y: zy - 12, row: z.row, dmg: 24, speed: -350, isMagic: true, type: 'police_bullet', col: '#ff9944' });
             Audio.gunshot();
             z.ammo = (z.ammo !== undefined ? z.ammo : 6) - 1;
             if (z.ammo <= 0) { z.reloadTimer = 2000; Audio.reload(); }
@@ -1063,21 +1072,24 @@ export const Engine = {
         }
       }
 
-      // Boss Guardian : invoque un policier (Police/SWAT/Taser) au max 1 fois toutes les 15s
+      // Boss Guardian : invoque 1 policier toutes les 12s (et 2 d'un coup sous 40% HP !)
       if (z.type === 'guardian') {
-        z.summonTimer = (z.summonTimer !== undefined ? z.summonTimer : 15000) - dtMs;
+        z.summonTimer = (z.summonTimer !== undefined ? z.summonTimer : 12000) - dtMs;
         if (z.summonTimer <= 0) {
-          z.summonTimer = 15000;
+          z.summonTimer = 12000;
           z.summonAnim = 0.95;
           var polPool = ['police_zombie', 'swat_zombie', 'taser_zombie'];
-          var pickPol = polPool[Math.floor(Math.random() * polPool.length)];
-          var sRow = Math.max(0, Math.min(S.ROWS - 1, z.row + (Math.random() < 0.33 ? -1 : Math.random() < 0.5 ? 1 : 0)));
-          var spawnedPol = this.spawnZombie(pickPol, sRow);
-          spawnedPol.x = Math.min(S.W - 10, z.x + 28);
-          this.spawnShockwave(z.x, zy, S.cellW * 1.4, '#4ca6ff', 0.45);
-          this.spawnBurst(spawnedPol.x, this.cy(sRow), '#70c4ff', 12);
+          var countPol = (z.hp / z.maxHp < 0.40) ? 2 : 1;
+          for (var spI = 0; spI < countPol; spI++) {
+            var pickPol = polPool[Math.floor(Math.random() * polPool.length)];
+            var sRow = Math.max(0, Math.min(S.ROWS - 1, z.row + (spI === 0 ? -1 : 1) * (Math.random() < 0.5 ? 1 : 0)));
+            var spawnedPol = this.spawnZombie(pickPol, sRow);
+            spawnedPol.x = Math.min(S.W - 10, z.x + 24 + spI * 22);
+            this.spawnBurst(spawnedPol.x, this.cy(sRow), '#70c4ff', 10);
+          }
+          this.spawnShockwave(z.x, zy, S.cellW * 1.5, '#4ca6ff', 0.45);
           Audio.wave();
-          UI.toast('Guardian appelle un ' + Zombies.DATA[pickPol].name + ' !');
+          UI.toast(countPol > 1 ? 'Guardian appelle une escouade (×2) !' : 'Guardian appelle des renforts !');
         }
       }
 
@@ -1134,7 +1146,7 @@ export const Engine = {
 
       if (z.x < S.gridOffX - 24) { this.lose(); return; }
     }
-    S.zombies = S.zombies.filter(function(z) { return !(z.dead && z.deathProgress >= 1); });
+    this._compact(S.zombies, function(z) { return !(z.dead && z.deathProgress >= 1); });
   },
 
   _bite: function(z, pl, r, c) {
@@ -1613,19 +1625,19 @@ export const Engine = {
   _tickFx: function(dt) {
     var S = State;
     S.particles.forEach(function(p) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
-    S.particles = S.particles.filter(function(p) { return p.life > 0; });
+    this._compact(S.particles, function(p) { return p.life > 0; });
     S.debris.forEach(function(d) { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 320 * dt; d.rot += d.vrot * dt; d.life -= dt * 1.1; });
-    S.debris = S.debris.filter(function(d) { return d.life > 0; });
+    this._compact(S.debris, function(d) { return d.life > 0; });
     S.biteFx.forEach(function(b) { b.life -= dt; });
-    S.biteFx = S.biteFx.filter(function(b) { return b.life > 0; });
+    this._compact(S.biteFx, function(b) { return b.life > 0; });
     S.plantDeaths.forEach(function(pd) { pd.life -= dt; });
-    S.plantDeaths = S.plantDeaths.filter(function(pd) { return pd.life > 0; });
+    this._compact(S.plantDeaths, function(pd) { return pd.life > 0; });
     S.electricArcs.forEach(function(a) { a.life -= dt; });
-    S.electricArcs = S.electricArcs.filter(function(a) { return a.life > 0; });
+    this._compact(S.electricArcs, function(a) { return a.life > 0; });
     S.shockwaves.forEach(function(sw) { sw.life -= dt; });
-    S.shockwaves = S.shockwaves.filter(function(sw) { return sw.life > 0; });
+    this._compact(S.shockwaves, function(sw) { return sw.life > 0; });
     S.floatTexts.forEach(function(t) { t.y += t.vy * dt; t.vy *= 0.9; t.life -= dt; });
-    S.floatTexts = S.floatTexts.filter(function(t) { return t.life > 0; });
+    this._compact(S.floatTexts, function(t) { return t.life > 0; });
   },
 
   win: function() {
@@ -1665,14 +1677,14 @@ export const Engine = {
 
     if (S.eventMode) {
       var hasNextEv = S.eventLevelId < 5;
-      document.getElementById('resBtnPrimary').textContent = hasNextEv ? ('Niveau ' + (S.eventLevelId + 1) + ' →') : 'Hub Event';
+      document.getElementById('resBtnPrimary').textContent = hasNextEv ? ('Niveau ' + (S.eventLevelId + 1) + ' →') : 'Carte Event';
       document.getElementById('resBtnPrimary').onclick = function() {
         ov.style.display = 'none'; ModsAdmin.hideModMenu();
         if (hasNextEv) { S.eventLevelId++; UI.openPick(); }
-        else UI.openEvents();
+        else WorldMap.open(S.eventMode);
       };
-      document.getElementById('resBtnSecondary').textContent = 'Hub Event';
-      document.getElementById('resBtnSecondary').onclick = function() { ov.style.display = 'none'; ModsAdmin.hideModMenu(); UI.openEvents(); };
+      document.getElementById('resBtnSecondary').textContent = 'Carte Event';
+      document.getElementById('resBtnSecondary').onclick = function() { ov.style.display = 'none'; ModsAdmin.hideModMenu(); WorldMap.open(S.eventMode); };
     } else {
       var hasNext = !S.endlessMode && S.levelId < Levels.getMaxLevel();
       document.getElementById('resBtnPrimary').textContent = hasNext ? ('Next Level (' + (S.levelId + 1) + ') →') : 'World Map';
@@ -1700,8 +1712,8 @@ export const Engine = {
       : 'Les zombies ont franchi le porche…';
     document.getElementById('resBtnPrimary').textContent = 'Réessayer';
     document.getElementById('resBtnPrimary').onclick = function() { ov.style.display = 'none'; ModsAdmin.hideModMenu(); UI.openPick(); };
-    document.getElementById('resBtnSecondary').textContent = S.eventMode ? 'Hub Event' : 'Carte';
-    document.getElementById('resBtnSecondary').onclick = function() { ov.style.display = 'none'; ModsAdmin.hideModMenu(); if (S.eventMode) UI.openEvents(); else WorldMap.open(cfg.act); };
+    document.getElementById('resBtnSecondary').textContent = 'Carte';
+    document.getElementById('resBtnSecondary').onclick = function() { ov.style.display = 'none'; ModsAdmin.hideModMenu(); WorldMap.open(S.eventMode || cfg.act); };
     this._renderMatchRecap();
     ov.style.display = 'flex';
   }

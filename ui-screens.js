@@ -77,8 +77,17 @@ export const UI = {
 
   openEvents: function(tab) {
     Audio.click();
-    this.showScreen('screen-events');
-    this.setEventTab(tab || this.eventTab || 'prison');
+    if (tab === 'shop') {
+      this.showScreen('screen-events');
+      this.setEventTab('shop');
+      return;
+    }
+    var mode = (tab === 'police' && State.prisonCompleted) ? 'police' : 'prison';
+    if (tab === 'police' && !State.prisonCompleted) {
+      this.toast('Termine le Niveau 5 (Guardian) de l\'Event Prison pour débloquer la Campagne Police !');
+      return;
+    }
+    WorldMap.open(mode);
   },
 
   setEventTab: function(tab) {
@@ -254,8 +263,14 @@ export const UI = {
 
   openPickFromMap: function() {
     if (!State.selectedMapLevel) return;
-    State.endlessMode = false; State.eventMode = null;
-    State.levelId = State.selectedMapLevel;
+    State.endlessMode = false;
+    if (State.actId === 'prison' || State.actId === 'police') {
+      State.eventMode = State.actId;
+      State.eventLevelId = State.selectedMapLevel;
+    } else {
+      State.eventMode = null;
+      State.levelId = State.selectedMapLevel;
+    }
     State.syncUnlocks();
     this.openPick();
   },
@@ -280,7 +295,7 @@ export const UI = {
   },
 
   backFromPick: function() {
-    if (State.eventMode) { this.openEvents(State.eventMode); return; }
+    if (State.eventMode) { WorldMap.open(State.eventMode); return; }
     if (State.endlessMode) { State.endlessMode = false; this.openMenu(); }
     else WorldMap.open(Levels.get(State.levelId).act);
   },

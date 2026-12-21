@@ -1,16 +1,9 @@
-# PvZ: Overgrowth — FloraForge Edition (v4.0 — Event Prison & Campagne Police)
-
-## Architecture technique
-- **ES Modules natifs (`import` / `export`)** : 16 modules JS chargés depuis `index.html` via `<script type="module" src="./main.js"></script>`.
-- **Persistance IndexedDB (`core-db.js`)** : base `PvZOvergrowthDB` avec migration automatique depuis `localStorage` et gestion d'erreurs non silencieuse.
-- **Audio synthétisé (`core-audio.js`)** : effets sonores générés dynamiquement en Web Audio API (`gunshot`, `reload`, `taser`, `bonk`, etc.).
+# PvZ: Overgrowth — FloraForge Edition (v4.1 — Prison World Map, Balance & FPS Overhaul)
 
 ## Changelog
-### v4.0 — "Event Prison & Campagne Police"
-- **Section Events (`screen-events`)** :
-  - **Event Prison** (5 longs niveaux + Boss **Guardian**, Guard Nut débloqué au niveau 3).
-  - **Campagne Police** (débloquée après le niveau 5 de l'Event Prison : PV ×1.35, vitesse ×1.20, +25 % policiers : Police, SWAT, Taser).
-  - **Monnaies** : Prison Coins (PC) & Police Coins (+5/vague, +15/niveau, +5/vague Endless, +30 Guardian).
-  - **Boutique Event** : Guard Nut (150 PC), Prisoner Shooter (300 PC), Cappuccino (200 Police Coins), Sheriff Shooter (250 Police Coins).
-- **4 Plantes 100 % sur-mesure** (`prisoner_shooter`, `guard_nut`, `cappuccino`, `sheriff_shooter`) avec sprites inédits, animations repos/idle/attaque/mort et intégration Grimoire + Admin Unlock All.
-- **7 Zombies 100 % sur-mesure** (`prisoner_zombie`, `chained_zombie`, `runner`, `police_zombie`, `swat_zombie`, `taser_zombie`, `guardian`) avec sprites inédits, animations repos/marche/attaque/mort et intégration Grimoire + Mod Menu.
+### v4.1 — "Prison World Map, Balance & FPS Overhaul"
+- **World Map dédiée Event Prison & Campagne Police (`ui-worldmap.js`)** : décor pénitentiaire panoramique (murs barbelés, miradors + projecteurs animés, blocs cellulaires, sirènes Police) + accès direct Boutique et compteurs PC / Police Coins.
+- **Vrai terrain de combat Prison / Police (`art-scene.js`)** : dalles béton armé, sas blindé jaune/noir à gauche, clôture barbelée & mirador à droite (zéro recyclage des Plaines).
+- **Équilibrage & Difficulté** : Event Prison & Campagne Police nettement plus difficiles (+35 % zombies, spawns accélérés, Guardian 5500 HP invoque toutes les 12s et ×2 sous 40 % HP). Nerf `Sheriff Shooter` (42 dmg, 0.72s, 3.4s reload).
+- **Corrections visuelles** : `SWAT Zombie` plus gros/imposant (sans texte qui déborde), `Taser Zombie` avec vraie animation de morsure, `Cappuccino` avec 2 bras bien séparés (bouclier main gauche, matraque main droite).
+- **Optimisation FPS** : `{ alpha: false }`, cache offscreen des auras, suppression des gradients recréés par entité par frame, compaction de tableaux in-place (`_compact`).

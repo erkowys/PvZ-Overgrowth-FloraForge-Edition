@@ -10,6 +10,7 @@ export const Scene = {
   ctx: null,
   _lawnCache: null,
   _lawnCacheKey: '',
+  _auraCache: {},
   setContext: function(ctx) { this.ctx = ctx; },
 
   plantScale: function(S) { return Math.min(S.cellH / 106, S.cellW / 84); },
@@ -62,7 +63,8 @@ export const Scene = {
   },
 
   _buildLawnCache: function(S, isNight, isPrison) {
-    var key = S.W + 'x' + S.H + '|' + (isNight ? 1 : 0) + '|' + (isPrison ? 1 : 0) + '|' + (S.landscapeMode ? 1 : 0) + '|' + Math.round(S.gridOffX) + '|' + Math.round(S.gridOffY);
+    var isPolice = S.eventMode === 'police';
+    var key = S.W + 'x' + S.H + '|' + (isNight ? 1 : 0) + '|' + (isPrison ? 1 : 0) + '|' + (isPolice ? 1 : 0) + '|' + (S.landscapeMode ? 1 : 0) + '|' + Math.round(S.gridOffX) + '|' + Math.round(S.gridOffY);
     if (this._lawnCache && this._lawnCacheKey === key) return;
     if (!this._lawnCache) this._lawnCache = document.createElement('canvas');
     this._lawnCache.width = Math.max(1, S.W);
@@ -75,24 +77,105 @@ export const Scene = {
     var rx = S.gridOffX + lawnW;
     var rightW = S.landscapeMode ? Math.max(40, S.W - S.HUD_BOT - rx) : Math.max(40, S.W - rx);
 
-    ctx.fillStyle = isPrison ? '#1c2026' : (isNight ? '#070f0c' : '#264d1c');
+    if (isPrison) {
+      // ── TERRAIN 100% INÉDIT COUR DE PRISON / COMMISSARIAT (ZÉRO RECYCLAGE DES PLAINES !) ──
+      ctx.fillStyle = isPolice ? '#131b28' : '#181c22';
+      ctx.fillRect(0, 0, S.W, S.H);
+
+      // Dalles en béton armé de cour pénitentiaire + joints + grilles d'évacuation
+      for (var r = 0; r < S.ROWS; r++) {
+        for (var c = 0; c < S.COLS; c++) {
+          var x = S.gridOffX + c * S.cellW, y = S.gridOffY + r * S.cellH;
+          var even = (r + c) % 2 === 0;
+          ctx.fillStyle = isPolice
+            ? (even ? '#485464' : '#3e4856')
+            : (even ? '#58606a' : '#4c545e');
+          ctx.fillRect(x, y, S.cellW, S.cellH);
+          // Joint de dalle béton
+          ctx.strokeStyle = 'rgba(14, 18, 24, 0.34)'; ctx.lineWidth = 1.4;
+          ctx.strokeRect(x + 0.5, y + 0.5, S.cellW - 1, S.cellH - 1);
+          // Fissures subtiles ou grille d'évacuation métallique
+          if ((r * 11 + c * 7) % 6 === 0) {
+            ctx.strokeStyle = 'rgba(20, 24, 30, 0.42)'; ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(x + S.cellW * 0.22, y + S.cellH * 0.25);
+            ctx.lineTo(x + S.cellW * 0.34, y + S.cellH * 0.38);
+            ctx.lineTo(x + S.cellW * 0.28, y + S.cellH * 0.52);
+            ctx.stroke();
+          } else if ((r * 5 + c * 9) % 11 === 0) {
+            var dx = x + S.cellW * 0.5, dy = y + S.cellH * 0.5;
+            ctx.fillStyle = '#252b33'; ctx.fillRect(dx - 11, dy - 7, 22, 14);
+            ctx.strokeStyle = '#6c7682'; ctx.lineWidth = 1.4;
+            for (var gi = -7; gi <= 7; gi += 4.5) {
+              ctx.beginPath(); ctx.moveTo(dx + gi, dy - 6); ctx.lineTo(dx + gi, dy + 6); ctx.stroke();
+            }
+          }
+        }
+      }
+
+      // Lignes de sécurité jaunes peintes sur le béton
+      ctx.strokeStyle = isPolice ? 'rgba(90, 170, 255, 0.28)' : 'rgba(245, 198, 52, 0.28)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(S.gridOffX + S.cellW * 3, S.gridOffY); ctx.lineTo(S.gridOffX + S.cellW * 3, S.gridOffY + lawnH);
+      ctx.moveTo(S.gridOffX + S.cellW * 6, S.gridOffY); ctx.lineTo(S.gridOffX + S.cellW * 6, S.gridOffY + lawnH);
+      ctx.stroke();
+
+      // SAS DE SÉCURITÉ BLINDÉ À GAUCHE (remplace le porche en bois)
+      ctx.fillStyle = '#262e38'; ctx.fillRect(px, S.gridOffY, S.PORCH_W, lawnH);
+      for (var pr = 0; pr < S.ROWS; pr++) {
+        var py = S.gridOffY + pr * S.cellH;
+        ctx.strokeStyle = '#12161c'; ctx.lineWidth = 2;
+        ctx.strokeRect(px + 2, py + 2, S.PORCH_W - 4, S.cellH - 4);
+        // Barreaux d'acier verticaux du sas
+        ctx.fillStyle = '#3b4654';
+        ctx.fillRect(px + 8, py + 6, 4, S.cellH - 12);
+        ctx.fillRect(px + 20, py + 6, 4, S.cellH - 12);
+        // Bandeau jaune/noir d'alerte sécurité sur le bord droit du sas
+        var stripeX = S.gridOffX - 8;
+        ctx.fillStyle = '#e8b824'; ctx.fillRect(stripeX, py, 8, S.cellH);
+        ctx.fillStyle = '#161a20';
+        for (var sy = py; sy < py + S.cellH; sy += 14) {
+          ctx.fillRect(stripeX, sy, 8, 7);
+        }
+      }
+
+      // PÉRIMÈTRE HAUTE SÉCURITÉ À DROITE (clôture barbelée + porte blindée + mirador)
+      ctx.fillStyle = '#2b323c'; ctx.fillRect(rx, S.gridOffY, rightW, lawnH);
+      // Bordure béton armé
+      ctx.fillStyle = '#7c8692'; ctx.fillRect(rx, S.gridOffY, 9, lawnH);
+      // Poteaux de clôture et fils barbelés
+      ctx.strokeStyle = '#14181f'; ctx.lineWidth = 2;
+      for (var fy = S.gridOffY + 12; fy < S.gridOffY + lawnH; fy += 34) {
+        ctx.fillStyle = '#485260'; ctx.fillRect(rx + 12, fy - 4, 6, 10);
+        ctx.beginPath(); ctx.moveTo(rx + 15, fy); ctx.lineTo(rx + rightW, fy); ctx.stroke();
+      }
+      // Grille métallique / porte de prison au centre-droit
+      var gateY = S.gridOffY + lawnH * 0.34, gateH = lawnH * 0.32;
+      ctx.fillStyle = '#1d242d'; ctx.fillRect(rx + 10, gateY, Math.min(28, rightW - 10), gateH);
+      ctx.strokeStyle = isPolice ? '#4898f0' : '#d86e1c'; ctx.lineWidth = 2;
+      ctx.strokeRect(rx + 10, gateY, Math.min(28, rightW - 10), gateH);
+      return;
+    }
+
+    ctx.fillStyle = isNight ? '#070f0c' : '#264d1c';
     ctx.fillRect(0, 0, S.W, S.H);
 
-    for (var r = 0; r < S.ROWS; r++) {
-      for (var c = 0; c < S.COLS; c++) {
-        var x = S.gridOffX + c * S.cellW, y = S.gridOffY + r * S.cellH;
-        var even = (r + c) % 2 === 0;
-        ctx.fillStyle = isPrison ? (even ? '#5a626b' : '#4e565e') : (isNight ? (even ? '#1a3624' : '#152c1d') : (even ? '#63b43c' : '#56a332'));
-        ctx.fillRect(x, y, S.cellW, S.cellH);
+    for (var r2 = 0; r2 < S.ROWS; r2++) {
+      for (var c2 = 0; c2 < S.COLS; c2++) {
+        var x2 = S.gridOffX + c2 * S.cellW, y2 = S.gridOffY + r2 * S.cellH;
+        var even2 = (r2 + c2) % 2 === 0;
+        ctx.fillStyle = isNight ? (even2 ? '#1a3624' : '#152c1d') : (even2 ? '#63b43c' : '#56a332');
+        ctx.fillRect(x2, y2, S.cellW, S.cellH);
 
-        ctx.strokeStyle = isPrison ? 'rgba(20, 24, 30, 0.22)' : (isNight ? 'rgba(110, 210, 150, 0.13)' : 'rgba(210, 255, 165, 0.19)');
+        ctx.strokeStyle = isNight ? 'rgba(110, 210, 150, 0.13)' : 'rgba(210, 255, 165, 0.19)';
         ctx.lineWidth = 1.4;
-        var gx = x + S.cellW * 0.24, gy = y + S.cellH * 0.78;
+        var gx = x2 + S.cellW * 0.24, gy = y2 + S.cellH * 0.78;
         ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 3, gy - 5); ctx.moveTo(gx, gy); ctx.lineTo(gx + 3, gy - 4); ctx.stroke();
-        if ((r * 7 + c * 13) % 5 === 0) {
-          var fx = x + S.cellW * 0.76, fy = y + S.cellH * 0.24;
+        if ((r2 * 7 + c2 * 13) % 5 === 0) {
+          var fx = x2 + S.cellW * 0.76, fy2 = y2 + S.cellH * 0.24;
           ctx.fillStyle = isNight ? 'rgba(140, 240, 210, 0.22)' : 'rgba(255, 245, 175, 0.36)';
-          ctx.beginPath(); ctx.arc(fx, fy, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(fx, fy2, 2.2, 0, Math.PI * 2); ctx.fill();
         }
       }
     }
@@ -106,15 +189,15 @@ export const Scene = {
     else { pg.addColorStop(0, '#787268'); pg.addColorStop(1, '#948e82'); }
     ctx.fillStyle = pg; ctx.fillRect(px, S.gridOffY, S.PORCH_W, lawnH);
 
-    for (var pr = 0; pr < S.ROWS; pr++) {
-      var py = S.gridOffY + pr * S.cellH;
+    for (var pr2 = 0; pr2 < S.ROWS; pr2++) {
+      var py2 = S.gridOffY + pr2 * S.cellH;
       ctx.strokeStyle = isNight ? '#3a4654' : '#666056'; ctx.lineWidth = 1.8;
-      ctx.strokeRect(px + 3, py + 3, S.PORCH_W - 6, S.cellH - 6);
-      if (pr === 2) {
+      ctx.strokeRect(px + 3, py2 + 3, S.PORCH_W - 6, S.cellH - 6);
+      if (pr2 === 2) {
         ctx.fillStyle = isNight ? '#3a2c24' : '#9c6834';
-        ctx.fillRect(px + 8, py + S.cellH * 0.22, S.PORCH_W - 16, S.cellH * 0.56);
+        ctx.fillRect(px + 8, py2 + S.cellH * 0.22, S.PORCH_W - 16, S.cellH * 0.56);
         ctx.strokeStyle = isNight ? '#5c4638' : '#c89254'; ctx.lineWidth = 1.4;
-        ctx.strokeRect(px + 11, py + S.cellH * 0.27, S.PORCH_W - 22, S.cellH * 0.46);
+        ctx.strokeRect(px + 11, py2 + S.cellH * 0.27, S.PORCH_W - 22, S.cellH * 0.46);
       }
     }
 
@@ -145,10 +228,10 @@ export const Scene = {
       fG.addColorStop(0, '#12281c'); fG.addColorStop(0.55, '#0b1914'); fG.addColorStop(1, '#050c0a');
       ctx.fillStyle = fG; ctx.fillRect(rx, S.gridOffY, rightW, lawnH);
       for (var sr = 0; sr < S.ROWS; sr++) {
-        var sy = S.gridOffY + sr * S.cellH + S.cellH * 0.5;
+        var sy2 = S.gridOffY + sr * S.cellH + S.cellH * 0.5;
         ctx.fillStyle = '#283834'; ctx.strokeStyle = '#0d1512'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.ellipse(rx + 14, sy + 18, 12, 7, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#286442'; ctx.beginPath(); ctx.ellipse(rx + 12, sy + 15, 7, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(rx + 14, sy2 + 18, 12, 7, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#286442'; ctx.beginPath(); ctx.ellipse(rx + 12, sy2 + 15, 7, 3.2, 0, 0, Math.PI * 2); ctx.fill();
       }
       var flx = rx + 18, fly = S.gridOffY + 52;
       ctx.fillStyle = '#1b2622'; ctx.fillRect(flx - 2, fly + 6, 4, 22);
@@ -167,7 +250,6 @@ export const Scene = {
     var rx = S.gridOffX + lawnW;
     var rightW = S.landscapeMode ? Math.max(40, S.W - S.HUD_BOT - rx) : Math.max(40, S.W - rx);
 
-    // Dynamiques uniquement : danger porche, lanterne/brume Acte 2, flèches d'arrivée
     var nowP = now * 8;
     var dangerRows = [false, false, false, false, false];
     var incomingRows = [false, false, false, false, false];
@@ -188,7 +270,7 @@ export const Scene = {
       if (incomingRows[pr]) {
         var iy = Engine.cy(pr);
         var ia = 0.45 + 0.45 * Math.abs(Math.sin(now * 7));
-        ctx.strokeStyle = isNight ? ('rgba(130, 255, 210, ' + ia.toFixed(2) + ')') : ('rgba(255, 215, 75, ' + ia.toFixed(2) + ')');
+        ctx.strokeStyle = isPrison ? ('rgba(255, 130, 50, ' + ia.toFixed(2) + ')') : (isNight ? ('rgba(130, 255, 210, ' + ia.toFixed(2) + ')') : ('rgba(255, 215, 75, ' + ia.toFixed(2) + ')'));
         ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         ctx.beginPath();
         ctx.moveTo(rx + 12, iy - 10); ctx.lineTo(rx + 2, iy); ctx.lineTo(rx + 12, iy + 10);
@@ -196,7 +278,18 @@ export const Scene = {
       }
     }
 
-    if (isNight) {
+    if (isPrison) {
+      // Projecteur de mirador qui balaye la zone de spawn + gyrophare bleu/rouge en Campagne Police
+      var beamY = S.gridOffY + lawnH * (0.5 + Math.sin(now * 1.1) * 0.36);
+      ctx.fillStyle = S.eventMode === 'police'
+        ? (Math.floor(now * 3) % 2 === 0 ? 'rgba(65, 155, 255, 0.14)' : 'rgba(255, 55, 65, 0.14)')
+        : 'rgba(255, 238, 170, 0.10)';
+      ctx.beginPath();
+      ctx.moveTo(rx + rightW, S.gridOffY + 12);
+      ctx.lineTo(rx - S.cellW * 1.1, beamY - 46);
+      ctx.lineTo(rx - S.cellW * 1.1, beamY + 46);
+      ctx.closePath(); ctx.fill();
+    } else if (isNight) {
       var flx = rx + 18, fly = S.gridOffY + 52;
       var flick = 0.85 + Math.sin(now * 5.2) * 0.15;
       ctx.fillStyle = 'rgba(95, 255, 195, 0.18)';
@@ -206,61 +299,70 @@ export const Scene = {
     }
   },
 
+  _getAuraSprite: function(kind, rad) {
+    var rInt = Math.max(24, Math.round(rad));
+    var key = kind + '|' + rInt;
+    if (this._auraCache[key]) return this._auraCache[key];
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = rInt * 2 + 4;
+    var c = cv.getContext('2d');
+    var cx = rInt + 2, cy = rInt + 2;
+    var g = c.createRadialGradient(cx, cy, rInt * 0.12, cx, cy, rInt);
+    if (kind === 'wave') {
+      g.addColorStop(0, 'rgba(255, 200, 40, 0.22)');
+      g.addColorStop(0.75, 'rgba(255, 175, 25, 0.10)');
+      g.addColorStop(1, 'rgba(255, 160, 0, 0)');
+    } else if (kind === 'lantern') {
+      g.addColorStop(0, 'rgba(80, 255, 190, 0.22)');
+      g.addColorStop(0.7, 'rgba(40, 190, 145, 0.09)');
+      g.addColorStop(1, 'rgba(20, 120, 90, 0)');
+    } else {
+      g.addColorStop(0, 'rgba(60, 255, 130, 0.20)');
+      g.addColorStop(1, 'rgba(30, 200, 80, 0.02)');
+    }
+    c.fillStyle = g;
+    c.beginPath(); c.arc(cx, cy, rInt, 0, Math.PI * 2); c.fill();
+    this._auraCache[key] = cv;
+    return cv;
+  },
+
   _drawAuras: function(ctx, S) {
     var now = Date.now() * 0.001;
+    var self = this;
 
-    S.zombies.forEach(function(z) {
-      if (z.dead) return;
+    for (var i = 0; i < S.zombies.length; i++) {
+      var z = S.zombies[i];
+      if (z.dead) continue;
       var zy = Engine.cy(z.row);
       if (z.type === 'wave_zombie') {
         var rad = S.cellW * 2.2;
-        ctx.save();
-        var g = ctx.createRadialGradient(z.x, zy, rad * 0.15, z.x, zy, rad);
-        g.addColorStop(0, 'rgba(255, 200, 40, 0.22)');
-        g.addColorStop(0.75, 'rgba(255, 175, 25, 0.10)');
-        g.addColorStop(1, 'rgba(255, 160, 0, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(z.x, zy, rad, 0, Math.PI * 2); ctx.fill();
+        var sp = self._getAuraSprite('wave', rad);
+        ctx.drawImage(sp, z.x - sp.width / 2, zy - sp.height / 2);
         ctx.strokeStyle = 'rgba(255, 210, 55, 0.68)'; ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.arc(z.x, zy, rad, 0, Math.PI * 2); ctx.stroke();
         var p = (now * 0.85) % 1;
         ctx.strokeStyle = 'rgba(255, 235, 110, ' + ((1 - p) * 0.65).toFixed(2) + ')';
-        ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.arc(z.x, zy, rad * p, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
-      }
-      if (z.type === 'lantern_zombie') {
+      } else if (z.type === 'lantern_zombie') {
         var lr2 = S.cellW * 2.0;
-        ctx.save();
+        var spL = self._getAuraSprite('lantern', lr2);
+        ctx.drawImage(spL, z.x - spL.width / 2, zy - spL.height / 2);
         var lp2 = 0.5 + 0.5 * Math.sin(now * 3.5);
-        var lg2 = ctx.createRadialGradient(z.x, zy, lr2 * 0.1, z.x, zy, lr2);
-        lg2.addColorStop(0, 'rgba(80, 255, 190, 0.22)');
-        lg2.addColorStop(0.7, 'rgba(40, 190, 145, 0.09)');
-        lg2.addColorStop(1, 'rgba(20, 120, 90, 0)');
-        ctx.fillStyle = lg2;
-        ctx.beginPath(); ctx.arc(z.x, zy, lr2, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = 'rgba(95, 255, 200, ' + (0.42 + lp2 * 0.30).toFixed(2) + ')';
         ctx.lineWidth = 2.2;
         ctx.setLineDash([8, 6]); ctx.lineDashOffset = -now * 14;
         ctx.beginPath(); ctx.arc(z.x, zy, lr2, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.restore();
-      }
-      if (z.type === 'healer_zombie' && z.healerAuraActive) {
+      } else if (z.type === 'healer_zombie' && z.healerAuraActive) {
         var hr = S.cellW * 2.5;
-        ctx.save();
+        var spH = self._getAuraSprite('healer', hr);
+        ctx.drawImage(spH, z.x - spH.width / 2, zy - spH.height / 2);
         var hp = 0.5 + 0.5 * Math.sin(now * 4);
-        var hg = ctx.createRadialGradient(z.x, zy, hr * 0.1, z.x, zy, hr);
-        hg.addColorStop(0, 'rgba(60, 255, 130, 0.20)');
-        hg.addColorStop(1, 'rgba(30, 200, 80, 0.03)');
-        ctx.fillStyle = hg;
-        ctx.beginPath(); ctx.arc(z.x, zy, hr, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = 'rgba(40, 240, 110, ' + (0.45 + hp * 0.35).toFixed(2) + ')';
         ctx.lineWidth = 2.4 + hp;
         ctx.beginPath(); ctx.arc(z.x, zy, hr, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
       }
-    });
+    }
   },
 
   _drawFusionHints: function(ctx, S) {
@@ -452,7 +554,7 @@ export const Scene = {
           this._hpBar(ctx, cx, topY, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
         } else if (pl.type === 'sheriff_shooter' && (pl.reloadTimer || 0) > 0) {
           this._hpBar(ctx, cx, topY - 8, bw, pl.hp, pl.displayHp, pl.maxHp, S.showHPText);
-          var rPct = 1 - Math.max(0, Math.min(1, pl.reloadTimer / 2000));
+          var rPct = 1 - Math.max(0, Math.min(1, pl.reloadTimer / 3400));
           ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(cx - bw / 2, topY + 8, bw, 6);
           ctx.fillStyle = '#ffd449'; ctx.fillRect(cx - bw / 2, topY + 8, bw * rPct, 6);
         } else if (pl.type === 'chomper' || pl.type === 'iron_chomper' || pl.type === 'carnivore_shooter') {

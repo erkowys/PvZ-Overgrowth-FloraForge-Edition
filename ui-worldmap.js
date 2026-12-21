@@ -24,14 +24,47 @@ export const WorldMap = {
     dark_forest: [
       { idx: 0, plant: 'puf_shroom',  label: 'Puff-Shroom', ox: 0, oy: -58 },
       { idx: 1, plant: 'sun_shroom',  label: 'Sun-Shroom',  ox: 0, oy: -58 }
+    ],
+    prison: [
+      { idx: 0, plant: 'prisoner_shooter', label: 'Prisoner Shooter (TEMP)', ox: 0, oy: -64 },
+      { idx: 2, plant: 'guard_nut',        label: 'Guard Nut (Niv. 3)',      ox: 0, oy: -64 }
+    ],
+    police: [
+      { idx: 0, plant: 'cappuccino',      label: 'Cappuccino (TEMP)',       ox: 0, oy: -64 },
+      { idx: 1, plant: 'sheriff_shooter', label: 'Sheriff Shooter (TEMP)',  ox: 0, oy: -66 }
     ]
+  },
+
+  _isEventAct: function() {
+    return State.actId === 'prison' || State.actId === 'police';
+  },
+
+  _nodeCount: function() {
+    return this._isEventAct() ? 5 : 10;
   },
 
   open: function(actId) {
     State.actId = actId || 'plains';
     UI.showScreen('screen-worldmap');
+    var isEv = this._isEventAct();
     document.getElementById('wmTitle').textContent =
-      actId === 'dark_forest' ? 'Act 2 — Dark Forest' : 'Act 1 — Sunny Plains';
+      actId === 'prison' ? 'Event Prison — Le Pénitencier'
+      : actId === 'police' ? 'Campagne Police — Assaut Brutal'
+      : actId === 'dark_forest' ? 'Act 2 — Dark Forest'
+      : 'Act 1 — Sunny Plains';
+    var evBar = document.getElementById('wmEventBar');
+    if (evBar) {
+      evBar.style.display = isEv ? 'flex' : 'none';
+      var bP = document.getElementById('wmBtnPrison'), bPo = document.getElementById('wmBtnPolice');
+      if (bP) bP.classList.toggle('active', actId === 'prison');
+      if (bPo) {
+        bPo.classList.toggle('active', actId === 'police');
+        bPo.style.opacity = State.prisonCompleted ? '1' : '0.45';
+      }
+      var pcE = document.getElementById('wmPC'), poE = document.getElementById('wmPoliceC');
+      if (pcE) pcE.textContent = State.prisonCoins;
+      if (poE) poE.textContent = State.policeCoins;
+    }
     document.getElementById('wmTooltip').style.display = 'none';
     this.cv = document.getElementById('worldMapCanvas');
     this.ctx = this.cv.getContext('2d');
@@ -54,9 +87,15 @@ export const WorldMap = {
   },
 
   focusCurrent: function(instant) {
-    var dark = State.actId === 'dark_forest', off = dark ? 10 : 0, maxP = dark ? 15 : 10;
-    var curLvl = Math.max(1 + off, Math.min(maxP, State.unlockedLevels));
-    var pCur = this._worldPos(curLvl - 1 - off);
+    var pCur;
+    if (this._isEventAct()) {
+      var uEv = State.actId === 'police' ? State.policeUnlockedLevel : State.prisonUnlockedLevel;
+      pCur = this._worldPos(Math.max(0, Math.min(4, uEv - 1)));
+    } else {
+      var dark = State.actId === 'dark_forest', off = dark ? 10 : 0, maxP = dark ? 15 : 10;
+      var curLvl = Math.max(1 + off, Math.min(maxP, State.unlockedLevels));
+      pCur = this._worldPos(curLvl - 1 - off);
+    }
     this.targetCamX = this._clampCam(pCur.x - this.w * 0.45);
     if (instant) this.camX = this.targetCamX;
     else Audio.click();
@@ -91,7 +130,7 @@ export const WorldMap = {
       var sx = e.clientX - r.left, sy = e.clientY - r.top;
       var wx = sx + self.camX, wy = sy;
       var hit = -1;
-      for (var i = 0; i < 10; i++) {
+      for (var i = 0; i < self._nodeCount(); i++) {
         var p = self._worldPos(i);
         if (Math.hypot(wx - p.x, wy - p.y) <= 38) { hit = i; break; }
       }
@@ -160,13 +199,13 @@ export const WorldMap = {
     return Math.max(0, Math.min(Math.max(0, this.worldW - this.w), x));
   },
 
-  back: function() { this.stop(); UI.openActs(State.chapterIdx); },
+  back: function() { this.stop(); if (this._isEventAct()) UI.openMenu(); else UI.openActs(State.chapterIdx); },
   stop: function() { if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; } },
   resize: function() {
     if (!this.cv) return;
     this.w = this.cv.width = window.innerWidth;
     this.h = this.cv.height = window.innerHeight;
-    this.worldW = Math.max(Math.round(this.w * 2.50), 2700);
+    this.worldW = this._isEventAct() ? Math.max(Math.round(this.w * 1.85), 1950) : Math.max(Math.round(this.w * 2.50), 2700);
     this.camX = this.targetCamX = this._clampCam(this.camX);
   },
 
@@ -181,15 +220,17 @@ export const WorldMap = {
     if (!c) return;
     c.clearRect(0, 0, w, h);
 
-    if (dark) this._drawDarkForest(c, w, h);
+    var isEv = this._isEventAct();
+    if (isEv) this._drawPrisonMap(c, w, h, State.actId === 'police');
+    else if (dark) this._drawDarkForest(c, w, h);
     else this._drawPlains(c, w, h);
 
     c.save();
     c.translate(-this.camX, 0);
-    this._drawPath(c, dark);
-    if (!dark) this._drawBridge(c);
-    this._drawUnlockDecos(c, dark);
-    this._drawNodes(c, dark);
+    this._drawPath(c, dark || isEv);
+    if (!dark && !isEv) this._drawBridge(c);
+    this._drawUnlockDecos(c, dark || isEv);
+    this._drawNodes(c, dark || isEv);
     c.restore();
 
     this._drawScrollBar(c, w, h, dark);
@@ -868,9 +909,117 @@ export const WorldMap = {
     c.restore();
   },
 
+  // ═══════════════════════════════════════════════════════════
+  // WORLD MAP EVENT PRISON & CAMPAGNE POLICE (v4.1 — 100% INÉDIT)
+  // ═══════════════════════════════════════════════════════════
+  _drawPrisonMap: function(c, w, h, isPolice) {
+    var t = this.t, W = this.worldW, horY = h * 0.35;
+
+    var sky = c.createLinearGradient(0, 0, 0, horY + 24);
+    if (isPolice) {
+      sky.addColorStop(0, '#050b1c'); sky.addColorStop(0.55, '#112448'); sky.addColorStop(1, '#263856');
+    } else {
+      sky.addColorStop(0, '#10141c'); sky.addColorStop(0.55, '#2a222c'); sky.addColorStop(1, '#583424');
+    }
+    c.fillStyle = sky; c.fillRect(0, 0, w, horY + 24);
+
+    c.save(); c.translate(-this.camX * 0.16, 0);
+    c.fillStyle = isPolice ? 'rgba(30, 52, 86, 0.55)' : 'rgba(42, 34, 44, 0.60)';
+    for (var ci = 0; ci < 9; ci++) {
+      var cx = ((ci * 270 + t * 0.25) % (W + 180)) - 90;
+      var cy = h * (0.07 + (ci % 3) * 0.05);
+      c.beginPath(); c.ellipse(cx, cy, 85, 22, 0, 0, Math.PI * 2); c.ellipse(cx + 42, cy + 6, 56, 16, 0, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+
+    c.save(); c.translate(-this.camX * 0.42, 0);
+    var blocks = [
+      [0.05, 160, 125], [0.22, 210, 148], [0.43, 185, 132], [0.64, 220, 155], [0.85, 195, 140]
+    ];
+    blocks.forEach(function(b, bi) {
+      var bx = b[0] * (W * 0.85), bw = b[1], bh = b[2];
+      c.fillStyle = isPolice ? '#1b2638' : '#252a32';
+      c.strokeStyle = '#0d1118'; c.lineWidth = 2;
+      c.fillRect(bx, horY - bh + 22, bw, bh); c.strokeRect(bx, horY - bh + 22, bw, bh);
+      for (var wy = horY - bh + 38; wy < horY - 12; wy += 24) {
+        for (var wx = bx + 16; wx < bx + bw - 22; wx += 26) {
+          var lit = ((wx + wy + bi * 13) % 5 === 0);
+          c.fillStyle = lit ? (isPolice ? '#6ec4ff' : '#ffb848') : '#12161d';
+          c.fillRect(wx, wy, 14, 14);
+          c.strokeStyle = '#1a2028'; c.lineWidth = 1.4;
+          c.beginPath(); c.moveTo(wx + 5, wy); c.lineTo(wx + 5, wy + 14); c.moveTo(wx + 10, wy); c.lineTo(wx + 10, wy + 14); c.stroke();
+        }
+      }
+    });
+    c.restore();
+
+    c.save(); c.translate(-this.camX, 0);
+
+    var yd = c.createLinearGradient(0, horY, 0, h);
+    yd.addColorStop(0, isPolice ? '#344050' : '#40464e');
+    yd.addColorStop(0.5, isPolice ? '#283240' : '#323840');
+    yd.addColorStop(1, '#1a1f26');
+    c.fillStyle = yd; c.fillRect(0, horY, W, h - horY);
+
+    c.strokeStyle = 'rgba(15, 20, 26, 0.35)'; c.lineWidth = 1.6;
+    for (var gx = 0; gx < W; gx += 120) {
+      c.beginPath(); c.moveTo(gx, horY + 34); c.lineTo(gx - 35, h); c.stroke();
+    }
+    c.fillStyle = '#4e5662'; c.strokeStyle = '#181e24'; c.lineWidth = 2.2;
+    c.fillRect(0, horY - 26, W, 56);
+    for (var mx = 0; mx < W; mx += 95) {
+      c.strokeRect(mx, horY - 26, 95, 56);
+      c.strokeStyle = '#a4b2c0'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(mx + 24, horY - 32, 9, 0, Math.PI * 2); c.arc(mx + 48, horY - 32, 9, 0, Math.PI * 2); c.arc(mx + 72, horY - 32, 9, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = '#181e24'; c.lineWidth = 2.2;
+    }
+
+    [0.18, 0.44, 0.68, 0.90].forEach(function(tx, idx) {
+      var wx = tx * W, wy = horY - 26;
+      var sweep = Math.sin(t * 0.022 + idx * 1.9) * 140;
+      c.fillStyle = isPolice
+        ? (Math.floor(t / 18 + idx) % 2 === 0 ? 'rgba(65, 165, 255, 0.14)' : 'rgba(255, 55, 65, 0.13)')
+        : 'rgba(255, 238, 168, 0.12)';
+      c.beginPath();
+      c.moveTo(wx, wy - 44);
+      c.lineTo(wx + sweep - 68, h * 0.86);
+      c.lineTo(wx + sweep + 68, h * 0.86);
+      c.closePath(); c.fill();
+
+      c.fillStyle = '#38404c'; c.strokeStyle = '#14181e'; c.lineWidth = 2;
+      c.fillRect(wx - 12, wy - 36, 24, 42); c.strokeRect(wx - 12, wy - 36, 24, 42);
+      c.fillStyle = '#252c36'; c.fillRect(wx - 22, wy - 56, 44, 22); c.strokeRect(wx - 22, wy - 56, 44, 22);
+      c.fillStyle = isPolice ? '#70c4ff' : '#ffe484'; c.fillRect(wx - 15, wy - 50, 30, 8);
+      c.fillStyle = '#1a2028';
+      c.beginPath(); c.moveTo(wx - 26, wy - 56); c.lineTo(wx, wy - 70); c.lineTo(wx + 26, wy - 56); c.closePath(); c.fill(); c.stroke();
+    });
+
+    var p5 = this._worldPos(4);
+    var bg5 = c.createRadialGradient(p5.x, p5.y, 14, p5.x, p5.y, 145);
+    bg5.addColorStop(0, isPolice ? 'rgba(45, 130, 255, 0.48)' : 'rgba(225, 55, 28, 0.50)');
+    bg5.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = bg5; c.beginPath(); c.ellipse(p5.x, p5.y + 8, 145, 76, 0, 0, Math.PI * 2); c.fill();
+
+    [[0.22, 0.80], [0.60, 0.80], [0.80, 0.78]].forEach(function(br) {
+      var bx = br[0] * W, by = br[1] * h;
+      c.fillStyle = '#e8b824'; c.strokeStyle = '#14181e'; c.lineWidth = 1.8;
+      c.fillRect(bx - 24, by - 10, 48, 10); c.strokeRect(bx - 24, by - 10, 48, 10);
+      c.fillStyle = '#181c22';
+      c.fillRect(bx - 18, by - 10, 8, 10); c.fillRect(bx - 2, by - 10, 8, 10); c.fillRect(bx + 14, by - 10, 8, 10);
+      c.fillRect(bx - 20, by, 4, 12); c.fillRect(bx + 16, by, 4, 12);
+    });
+
+    c.restore();
+  },
+
   _drawPath: function(c, dark) {
-    var off = dark ? 10 : 0;
-    var unlockedCount = Math.max(0, Math.min(9, State.unlockedLevels - 1 - off));
+    var isEv = this._isEventAct();
+    var count = this._nodeCount();
+    var off = (!isEv && State.actId === 'dark_forest') ? 10 : 0;
+    var unl = isEv
+      ? (State.actId === 'police' ? State.policeUnlockedLevel : State.prisonUnlockedLevel)
+      : State.unlockedLevels;
+    var unlockedCount = Math.max(0, Math.min(count - 1, unl - 1 - off));
 
     c.save();
     c.lineCap = 'round'; c.lineJoin = 'round';
@@ -878,24 +1027,26 @@ export const WorldMap = {
     c.lineWidth = 32;
     c.beginPath();
     var p0 = this._worldPos(0); c.moveTo(p0.x, p0.y);
-    for (var i = 1; i < 10; i++) { var pi = this._worldPos(i); c.lineTo(pi.x, pi.y); }
+    for (var i = 1; i < count; i++) { var pi = this._worldPos(i); c.lineTo(pi.x, pi.y); }
     c.stroke();
 
-    c.strokeStyle = dark ? '#322a44' : '#d8b682'; c.lineWidth = 24; c.stroke();
+    c.strokeStyle = isEv ? '#28303a' : (dark ? '#322a44' : '#d8b682'); c.lineWidth = 24; c.stroke();
 
     if (unlockedCount > 0) {
       c.beginPath();
       c.moveTo(p0.x, p0.y);
       for (var k = 1; k <= unlockedCount; k++) { var pk = this._worldPos(k); c.lineTo(pk.x, pk.y); }
-      c.strokeStyle = dark ? 'rgba(115, 255, 215, 0.72)' : 'rgba(255, 224, 90, 0.84)';
+      c.strokeStyle = isEv
+        ? (State.actId === 'police' ? 'rgba(90, 175, 255, 0.85)' : 'rgba(255, 148, 48, 0.85)')
+        : (dark ? 'rgba(115, 255, 215, 0.72)' : 'rgba(255, 224, 90, 0.84)');
       c.lineWidth = 9; c.stroke();
     }
 
-    c.strokeStyle = dark ? 'rgba(175, 255, 220, 0.45)' : 'rgba(255, 248, 210, 0.65)';
+    c.strokeStyle = isEv ? 'rgba(255, 220, 100, 0.55)' : (dark ? 'rgba(175, 255, 220, 0.45)' : 'rgba(255, 248, 210, 0.65)');
     c.lineWidth = 3.5; c.setLineDash([10, 14]); c.lineDashOffset = -this.t * 0.35;
     c.beginPath();
     c.moveTo(p0.x, p0.y);
-    for (var j = 1; j < 10; j++) { var pj = this._worldPos(j); c.lineTo(pj.x, pj.y); }
+    for (var j = 1; j < count; j++) { var pj = this._worldPos(j); c.lineTo(pj.x, pj.y); }
     c.stroke();
     c.restore();
   },
@@ -924,13 +1075,18 @@ export const WorldMap = {
   },
 
   _drawNodes: function(c, dark) {
-    var off = dark ? 10 : 0, maxP = dark ? 15 : 10;
-    for (var idx = 0; idx < 10; idx++) {
+    var isEv = this._isEventAct();
+    var count = this._nodeCount();
+    var off = (!isEv && State.actId === 'dark_forest') ? 10 : 0;
+    var maxP = isEv ? 5 : (State.actId === 'dark_forest' ? 15 : 10);
+    var unl = isEv ? (State.actId === 'police' ? State.policeUnlockedLevel : State.prisonUnlockedLevel) : State.unlockedLevels;
+    for (var idx = 0; idx < count; idx++) {
       var p = this._worldPos(idx), id = idx + 1 + off;
-      var playable = id <= maxP, unlocked = id <= State.unlockedLevels, done = id < State.unlockedLevels;
+      var playable = id <= maxP, unlocked = id <= unl;
+      var done = isEv ? (id < unl || (id === 5 && State.actId === 'prison' && State.prisonCompleted)) : (id < unl);
       var isCurrent = playable && unlocked && !done;
       var isHover = this.hoverIdx === idx && playable && unlocked;
-      var isBoss = !dark && id === 10;
+      var isBoss = isEv ? (id === 5) : (!dark && id === 10);
       var rad = isHover ? 37 : 32;
 
       // Socle en pierre sculptée
@@ -969,7 +1125,7 @@ export const WorldMap = {
       c.fillText(playable && unlocked ? String(id) : '-', p.x, p.y);
       if (done) this._drawStar(c, p.x + 25, p.y - 25, 13, '#ffd449', '#7a4800');
       c.font = '900 14px sans-serif'; c.fillStyle = isBoss ? '#ff9988' : (dark ? '#c8ffe0' : '#122e0c');
-      c.fillText(playable ? (isBoss ? 'BOSS • Lv.10' : ('Level ' + id)) : 'Soon', p.x, p.y + 49);
+      c.fillText(playable ? (isBoss ? (isEv ? 'BOSS • Guardian' : 'BOSS • Lv.10') : ('Level ' + id)) : 'Soon', p.x, p.y + 49);
     }
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   },
@@ -1012,27 +1168,32 @@ export const WorldMap = {
     var sx = e.clientX - r.left, sy = e.clientY - r.top;
     if (this._hitScrollBar(sx, sy)) return;
     var wx = sx + this.camX, wy = sy;
-    var dark = State.actId === 'dark_forest', off = dark ? 10 : 0, maxP = dark ? 15 : 10;
+    var isEv = this._isEventAct();
+    var count = this._nodeCount();
+    var off = (!isEv && State.actId === 'dark_forest') ? 10 : 0;
+    var maxP = isEv ? 5 : (State.actId === 'dark_forest' ? 15 : 10);
+    var unl = isEv ? (State.actId === 'police' ? State.policeUnlockedLevel : State.prisonUnlockedLevel) : State.unlockedLevels;
     var hit = -1;
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < count; i++) {
       var p = this._worldPos(i);
       if (Math.hypot(wx - p.x, wy - p.y) <= 38) { hit = i + 1 + off; break; }
     }
     var tt = document.getElementById('wmTooltip');
     if (hit < 0) { tt.style.display = 'none'; return; }
     if (hit > maxP) { UI.toast('Niveau bientôt disponible !'); return; }
-    if (hit > State.unlockedLevels) { UI.toast('Termine le niveau ' + (hit - 1) + ' d\'abord !'); return; }
+    if (hit > unl) { UI.toast('Termine le niveau ' + (hit - 1) + ' d\'abord !'); return; }
 
     Audio.click();
     State.selectedMapLevel = hit;
-    var cfg = Levels.get(hit);
+    var cfg = isEv ? Levels.getEventConfig(State.actId, hit) : Levels.get(hit);
     var pos = this._worldPos(hit - 1 - off);
     var screenX = pos.x - this.camX;
     document.getElementById('wmTtName').textContent = cfg.name;
     document.getElementById('wmTtDiff').textContent = 'x' + cfg.diffMult.toFixed(1);
     document.getElementById('wmTtDesc').textContent = cfg.desc;
-    document.getElementById('wmTtMeta').textContent =
-      cfg.waves + ' vagues' + (cfg.unlocks ? ' • Débloque : ' + Plants.DATA[cfg.unlocks].name : '');
+    document.getElementById('wmTtMeta').textContent = isEv
+      ? (cfg.waves + ' vagues • +5/vague, +15/niveau' + (cfg.hasGuardian ? ', +30 Guardian' : ''))
+      : (cfg.waves + ' vagues' + (cfg.unlocks ? ' • Débloque : ' + Plants.DATA[cfg.unlocks].name : ''));
     tt.style.left = Math.max(16, Math.min(screenX + 36, this.w - 285)) + 'px';
     tt.style.top = Math.max(pos.y - 84, 72) + 'px';
     tt.style.display = 'block';
