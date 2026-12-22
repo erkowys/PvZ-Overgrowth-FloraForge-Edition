@@ -173,10 +173,10 @@ export const PlantArt = {
       ct.beginPath(); ct.ellipse(0, -r * 1.28, r * 0.36, r * 0.72, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
       ct.restore();
     }
-    var g = ct.createRadialGradient(-2, -3, 1, 0, 0, r);
-    g.addColorStop(0, '#c87228'); g.addColorStop(1, '#682c0a');
-    ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.fillStyle = '#9c4e18'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
     ct.beginPath(); ct.arc(0, 0, r, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = '#c87228';
+    ct.beginPath(); ct.arc(-r * 0.22, -r * 0.22, r * 0.45, 0, Math.PI * 2); ct.fill();
     ct.fillStyle = '#fff';
     ct.beginPath(); ct.arc(-r * 0.34, -1.5, 2.8, 0, Math.PI * 2); ct.fill();
     if (!wink) { ct.beginPath(); ct.arc(r * 0.34, -1.5, 2.8, 0, Math.PI * 2); ct.fill(); }
@@ -219,14 +219,8 @@ export const PlantArt = {
   _nut: function(ct, f, hpRatio, variant, helmetRatio) {
     var bob = Math.sin((f || 0) * 0.07) * 1.5;
     ct.translate(0, bob);
-    var g = ct.createRadialGradient(-8, -34, 4, 0, -25, 32);
-    if (variant === 'metal') {
-      g.addColorStop(0, '#d8e4f0'); g.addColorStop(0.55, '#8494a6'); g.addColorStop(1, '#364250');
-    } else {
-      g.addColorStop(0, '#f2cc74'); g.addColorStop(0.55, '#c28c38'); g.addColorStop(1, '#684010');
-    }
     var biteLvl = (variant === 'wood' && hpRatio !== undefined) ? (hpRatio < 0.33 ? 2 : hpRatio < 0.66 ? 1 : 0) : 0;
-    ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.8;
+    ct.fillStyle = variant === 'metal' ? '#8494a6' : '#c28c38'; ct.strokeStyle = this.INK; ct.lineWidth = 2.8;
     ct.beginPath();
     if (biteLvl === 0) {
       ct.ellipse(0, -25, 24, 27, 0, 0, Math.PI * 2);
@@ -284,9 +278,7 @@ export const PlantArt = {
     ct.strokeStyle = '#248c1c'; ct.lineWidth = 3.2; ct.lineCap = 'round';
     ct.beginPath(); ct.moveTo(-8, -18); ct.quadraticCurveTo(-4, -38, 4, -36); ct.moveTo(9, -18); ct.quadraticCurveTo(10, -36, 4, -36); ct.stroke();
     [[-10, -14, 13.5], [10, -13, 12.5]].forEach(function(c) {
-      var g = ct.createRadialGradient(c[0] - 4, c[1] - 4, 2, c[0], c[1], c[2]);
-      g.addColorStop(0, '#ff9090'); g.addColorStop(0.45, '#e01630'); g.addColorStop(1, '#680410');
-      ct.fillStyle = g; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 2.2;
+      ct.fillStyle = '#d4162e'; ct.strokeStyle = PlantArt.INK; ct.lineWidth = 2.2;
       ct.beginPath(); ct.arc(c[0], c[1] + pulse * 0.2, c[2], 0, Math.PI * 2); ct.fill(); ct.stroke();
     });
     // Yeux fâchés
@@ -335,9 +327,7 @@ export const PlantArt = {
     });
 
     // Tête bulbeuse violette (joues gonflées en digestion)
-    var g = ct.createRadialGradient(gx - 8, gy - 10, 3, gx, gy, R);
-    g.addColorStop(0, '#ee9eff'); g.addColorStop(0.5, '#982cd8'); g.addColorStop(1, '#440c74');
-    ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.5;
+    ct.fillStyle = '#8e28cc'; ct.strokeStyle = this.INK; ct.lineWidth = 2.5;
     ct.beginPath();
     ct.ellipse(gx, gy, R * (digesting ? 1.14 : 1), R * (digesting ? 0.96 : 1), 0, 0, Math.PI * 2);
     ct.fill(); ct.stroke();
@@ -411,9 +401,7 @@ export const PlantArt = {
   _eggplant: function(ct, f) {
     var bob = Math.sin((f || 0) * 0.1) * 2;
     this._baseLeaves(ct, '#4ad224', '#1f7412');
-    var g = ct.createRadialGradient(-6, -42 + bob, 3, 0, -35 + bob, 27);
-    g.addColorStop(0, '#d278ff'); g.addColorStop(0.5, '#7e2cc2'); g.addColorStop(1, '#360a62');
-    ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.3;
+    ct.fillStyle = '#7e2cc2'; ct.strokeStyle = this.INK; ct.lineWidth = 2.3;
     ct.beginPath(); ct.ellipse(0, -35 + bob, 19, 26, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
     ct.fillStyle = '#3ab82c';
     ct.beginPath(); ct.ellipse(0, -58 + bob, 14, 5.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
@@ -428,9 +416,7 @@ export const PlantArt = {
     ct.fillStyle = '#e0eed8'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
     ct.beginPath(); ct.ellipse(0, -9 + bob, 12, 14, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
     ct.beginPath(); ct.ellipse(14, -9 + bob, 5.5, 4.2, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
-    var g = ct.createRadialGradient(-5, -29 + bob, 2, 0, -25 + bob, 23);
-    g.addColorStop(0, '#ec90ff'); g.addColorStop(0.5, '#9a36d2'); g.addColorStop(1, '#4b107a');
-    ct.fillStyle = g;
+    ct.fillStyle = '#9a36d2';
     ct.beginPath(); ct.arc(0, -23 + bob, 22, Math.PI, 0); ct.quadraticCurveTo(0, -11 + bob, -22, -23 + bob); ct.fill(); ct.stroke();
     ct.fillStyle = '#181020';
     ct.beginPath(); ct.arc(-4.5, -10 + bob, 2.4, 0, Math.PI * 2); ct.arc(4.5, -10 + bob, 2.4, 0, Math.PI * 2); ct.fill();
@@ -441,9 +427,7 @@ export const PlantArt = {
     ct.scale(m, m);
     ct.fillStyle = '#f6ecc8'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
     ct.beginPath(); ct.ellipse(0, -8 + bob, 10, 13, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
-    var g = ct.createRadialGradient(-4, -27 + bob, 2, 0, -23 + bob, 21);
-    g.addColorStop(0, '#ffec66'); g.addColorStop(0.55, '#e88e14'); g.addColorStop(1, '#8c4004');
-    ct.fillStyle = g;
+    ct.fillStyle = '#e89618';
     ct.beginPath(); ct.arc(0, -21 + bob, 20, Math.PI, 0); ct.quadraticCurveTo(0, -10 + bob, -20, -21 + bob); ct.fill(); ct.stroke();
     ct.fillStyle = '#2a1804';
     ct.beginPath(); ct.arc(-4, -9 + bob, 2.2, 0, Math.PI * 2); ct.arc(4, -9 + bob, 2.2, 0, Math.PI * 2); ct.fill();
@@ -477,9 +461,7 @@ export const PlantArt = {
       ct.restore();
     });
     // Crâne blindé métallique
-    var g = ct.createRadialGradient(gx - 8, gy - 10, 3, gx, gy, R);
-    g.addColorStop(0, '#eef5fc'); g.addColorStop(0.5, '#8a9cb0'); g.addColorStop(1, '#344252');
-    ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
+    ct.fillStyle = '#8a9cb0'; ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
     ct.beginPath(); ct.ellipse(gx, gy, R * (digesting ? 1.14 : 1), R * (digesting ? 0.96 : 1), 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
     ct.fillStyle = '#fff';
     [[-16, gy - 4], [12, gy - 4], [-14, gy + 10]].forEach(function(rv) {
@@ -550,10 +532,7 @@ export const PlantArt = {
   _solarLotus: function(ct, f) {
     var bob = Math.sin((f || 0) * 0.09) * 2.5;
     // Aura douce de soin autour du Tournesol soigneur
-    var halo = ct.createRadialGradient(0, -45 + bob, 8, 0, -45 + bob, 32);
-    halo.addColorStop(0, 'rgba(90, 255, 150, 0.34)');
-    halo.addColorStop(1, 'rgba(90, 255, 150, 0)');
-    ct.fillStyle = halo; ct.beginPath(); ct.arc(0, -45 + bob, 32, 0, Math.PI * 2); ct.fill();
+    ct.fillStyle = 'rgba(90, 255, 150, 0.20)'; ct.beginPath(); ct.arc(0, -45 + bob, 32, 0, Math.PI * 2); ct.fill();
 
     this._baseLeaves(ct, '#46e278', '#1a843e');
     this._stem(ct, 0, -35 + bob, '#34b448');
@@ -569,9 +548,7 @@ export const PlantArt = {
       ct.restore();
     }
     // Visage de Tournesol chaleureux
-    var g = ct.createRadialGradient(-2, -3, 1, 0, 0, 13);
-    g.addColorStop(0, '#d27c2e'); g.addColorStop(1, '#6e2e0c');
-    ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.fillStyle = '#a8581c'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
     ct.beginPath(); ct.arc(0, 0, 13, 0, Math.PI * 2); ct.fill(); ct.stroke();
     [[-4.5, -2], [4.5, -2]].forEach(function(e) {
       ct.fillStyle = '#fff'; ct.beginPath(); ct.arc(e[0], e[1], 2.9, 0, Math.PI * 2); ct.fill();
@@ -617,12 +594,7 @@ export const PlantArt = {
     ct.beginPath(); ct.moveTo(-2, -64); ct.lineTo(0, -66); ct.lineTo(2, -64); ct.lineTo(0, -57); ct.closePath(); ct.fill();
 
     // Corps ovoïde trapu de Grenade (fruit rouge rubis profond)
-    var g = ct.createRadialGradient(-8, -42, 3, -2, -33, 27);
-    g.addColorStop(0, '#ff6878');
-    g.addColorStop(0.45, '#c91430');
-    g.addColorStop(0.85, '#7a0a1c');
-    g.addColorStop(1, '#440410');
-    ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.5;
+    ct.fillStyle = '#c41630'; ct.strokeStyle = this.INK; ct.lineWidth = 2.5;
     ct.beginPath();
     ct.ellipse(-2, -33, 22, 21, 0, 0, Math.PI * 2);
     ct.fill(); ct.stroke();
@@ -658,9 +630,7 @@ export const PlantArt = {
     });
 
     // Gros canon-mortier organique court et large intégré directement à l'avant du fruit
-    var cg = ct.createLinearGradient(10, -45, 10, -21);
-    cg.addColorStop(0, '#e82844'); cg.addColorStop(0.55, '#a81428'); cg.addColorStop(1, '#580814');
-    ct.fillStyle = cg; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.fillStyle = '#a81428'; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
     ct.beginPath();
     ct.moveTo(12, -42);
     ct.lineTo(29, -46);
@@ -707,11 +677,7 @@ export const PlantArt = {
     ct.translate(0, bob);
 
     // Corps d'aubergine bombé incliné vers l'avant (zéro recyclage de _shooterHead)
-    var eg = ct.createRadialGradient(-9, -42, 3, -3, -32, 28);
-    eg.addColorStop(0, '#df96ff');
-    eg.addColorStop(0.45, '#862ec8');
-    eg.addColorStop(1, '#32085c');
-    ct.fillStyle = eg; ct.strokeStyle = this.INK; ct.lineWidth = 2.5;
+    ct.fillStyle = '#842ec6'; ct.strokeStyle = this.INK; ct.lineWidth = 2.5;
     ct.beginPath();
     ct.ellipse(-4, -31, 19, 25, 0.18, 0, Math.PI * 2);
     ct.fill(); ct.stroke();
@@ -737,9 +703,7 @@ export const PlantArt = {
     ct.beginPath(); ct.moveTo(-2, -57); ct.quadraticCurveTo(-6, -65, -11, -63); ct.stroke();
 
     // Bouche-corolle cristalline de canon (fusion directe avec le Fragment de Pois)
-    var cg = ct.createLinearGradient(8, -46, 28, -22);
-    cg.addColorStop(0, '#58e88a'); cg.addColorStop(0.5, '#26a85c'); cg.addColorStop(1, '#125e34');
-    ct.fillStyle = cg; ct.strokeStyle = this.INK; ct.lineWidth = 2.3;
+    ct.fillStyle = '#28aa5c'; ct.strokeStyle = this.INK; ct.lineWidth = 2.3;
     ct.beginPath();
     ct.moveTo(8, -42);
     ct.quadraticCurveTo(18, -46, 28, -49);
@@ -820,11 +784,7 @@ export const PlantArt = {
     });
 
     // GROSSE TÊTE CARNASSIÈRE VERT ÉMERAUDE À TACHES VIOLETTES (vrai corps fusionné)
-    var g = ct.createRadialGradient(gx - 8, gy - 10, 3, gx, gy, R);
-    g.addColorStop(0, '#a8ff5a');
-    g.addColorStop(0.52, '#3eb824');
-    g.addColorStop(1, '#185e16');
-    ct.fillStyle = g; ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
+    ct.fillStyle = '#3eb824'; ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
     ct.beginPath();
     ct.ellipse(gx, gy, R * (digesting ? 1.14 : 1.04), R * (digesting ? 0.96 : 0.98), 0, 0, Math.PI * 2);
     ct.fill(); ct.stroke();
@@ -952,16 +912,11 @@ export const PlantArt = {
     // Chaîne en acier maillon par maillon
     ct.strokeStyle = '#38424c'; ct.lineWidth = 3.2;
     ct.beginPath(); ct.moveTo(0, -8); ct.quadraticCurveTo(-11, -2, ballX + 4, ballY); ct.stroke();
-    ct.strokeStyle = '#9aa8b8'; ct.lineWidth = 1.4; ct.setLineDash([3, 3]);
+    ct.strokeStyle = '#9aa8b8'; ct.lineWidth = 1.2;
     ct.beginPath(); ct.moveTo(0, -8); ct.quadraticCurveTo(-11, -2, ballX + 4, ballY); ct.stroke();
-    ct.setLineDash([]);
     // Boulet métallique lourd
     if (!deathP || deathP < 0.7) {
-      var bg = ct.createRadialGradient(ballX - 3, ballY - 3, 1.5, ballX, ballY, 10.5);
-      bg.addColorStop(0, charged ? '#ffdd88' : '#b8c4d0');
-      bg.addColorStop(0.5, charged ? '#6a7480' : '#58626e');
-      bg.addColorStop(1, '#1e242b');
-      ct.fillStyle = bg; ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
+      ct.fillStyle = charged ? '#747e8a' : '#545e6a'; ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
       ct.beginPath(); ct.arc(ballX, ballY, 10, 0, Math.PI * 2); ct.fill(); ct.stroke();
       ct.fillStyle = '#dde6f0'; ct.beginPath(); ct.arc(ballX - 3.5, ballY - 3.5, 2.4, 0, Math.PI * 2); ct.fill();
     }
@@ -983,9 +938,7 @@ export const PlantArt = {
     ct.moveTo(hx - 14, hy - 8); ct.lineTo(hx - 27, hy - 14); ct.lineTo(hx - 21, hy - 4);
     ct.lineTo(hx - 25, hy + 4); ct.lineTo(hx - 12, hy + 5); ct.closePath(); ct.fill(); ct.stroke();
 
-    var hg = ct.createRadialGradient(hx - 6, hy - 7, 2, hx, hy, 20);
-    hg.addColorStop(0, '#469e32'); hg.addColorStop(0.55, '#1e6616'); hg.addColorStop(1, '#0b320a');
-    ct.fillStyle = hg; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.fillStyle = '#1e6616'; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
     ct.beginPath();
     ct.ellipse(hx, hy, 18.5, 17, 0, 0, Math.PI * 2);
     ct.fill(); ct.stroke();
@@ -1006,9 +959,7 @@ export const PlantArt = {
     ct.stroke();
 
     // Canon lourd cerclé de métal
-    var cg = ct.createLinearGradient(hx + 10, hy - 10, hx + 10, hy + 10);
-    cg.addColorStop(0, '#2c7e22'); cg.addColorStop(1, '#0f3c0c');
-    ct.fillStyle = cg; ct.strokeStyle = this.INK; ct.lineWidth = 2.3;
+    ct.fillStyle = '#226b1a'; ct.strokeStyle = this.INK; ct.lineWidth = 2.3;
     ct.beginPath();
     ct.moveTo(hx + 12, hy - 7); ct.lineTo(hx + 29, hy - 11);
     ct.lineTo(hx + 29, hy + 11); ct.lineTo(hx + 12, hy + 7);
@@ -1049,9 +1000,7 @@ export const PlantArt = {
     ct.translate(-brace * 3, bob);
 
     // Corps massif de Guard Nut (forme bouclier/coque épaisse)
-    var ng = ct.createRadialGradient(-9, -34, 4, 0, -25, 34);
-    ng.addColorStop(0, '#e8bc66'); ng.addColorStop(0.55, '#b88230'); ng.addColorStop(1, '#5e380e');
-    ct.fillStyle = ng; ct.strokeStyle = this.INK; ct.lineWidth = 2.8;
+    ct.fillStyle = '#b88230'; ct.strokeStyle = this.INK; ct.lineWidth = 2.8;
     ct.beginPath();
     ct.moveTo(-22, -44);
     ct.quadraticCurveTo(0, -54, 22, -44);
@@ -1061,9 +1010,7 @@ export const PlantArt = {
     ct.closePath(); ct.fill(); ct.stroke();
 
     // Uniforme bleu marine + gilet pare-balles tactique couvrant le bas du corps
-    var vg = ct.createLinearGradient(-22, -20, 22, 2);
-    vg.addColorStop(0, '#223e6b'); vg.addColorStop(0.5, '#182c4d'); vg.addColorStop(1, '#0e1a30');
-    ct.fillStyle = vg; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.fillStyle = '#193054'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
     ct.beginPath();
     ct.moveTo(-24, -18); ct.lineTo(24, -18);
     ct.quadraticCurveTo(24, 0, 20, 2);
@@ -1255,9 +1202,7 @@ export const PlantArt = {
     if (reloading) ct.rotate(-0.22); // Penche la tête en arrière pour recharger son barillet !
 
     // Tête végétale hybride vert-or
-    var hg = ct.createRadialGradient(-6, -6, 2, 0, 0, 19);
-    hg.addColorStop(0, '#a6f05e'); hg.addColorStop(0.55, '#46a824'); hg.addColorStop(1, '#1a5610');
-    ct.fillStyle = hg; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.fillStyle = '#48aa26'; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
     ct.beginPath(); ct.ellipse(0, 0, 17.5, 16.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
 
     // CANON-REVOLVER EN ACIER + BARILLET ROTATIF VISIBLE
@@ -1275,9 +1220,7 @@ export const PlantArt = {
       ct.beginPath(); ct.arc(16, 14 - rProg * 6, 3.2, 0, Math.PI * 2); ct.fill();
     }
     // Long canon octogonal de revolver (portée étendue !)
-    var bg = ct.createLinearGradient(22, -7, 22, 7);
-    bg.addColorStop(0, '#dde6f0'); bg.addColorStop(0.5, '#8c9aa8'); bg.addColorStop(1, '#3c4854');
-    ct.fillStyle = bg; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.fillStyle = '#8c9aa8'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
     ct.fillRect(22, -6.5, 22, 11); ct.strokeRect(22, -6.5, 22, 11);
     // Guidon de visée au bout du canon
     ct.fillStyle = '#263038'; ct.fillRect(40, -10.5, 3.5, 4); ct.strokeRect(40, -10.5, 3.5, 4);
@@ -1324,9 +1267,7 @@ export const PlantArt = {
     ct.save(); ct.translate(cx, cy); ct.scale(sc || 1, sc || 1);
     ct.strokeStyle = this.INK; ct.lineWidth = 2;
     if (type === 'bucket') {
-      var g = ct.createLinearGradient(-12, -16, 12, 0);
-      g.addColorStop(0, '#dce6f0'); g.addColorStop(0.5, '#f4f9ff'); g.addColorStop(1, '#7c8c9c');
-      ct.fillStyle = g;
+      ct.fillStyle = '#c4d2e0';
       ct.beginPath(); ct.moveTo(-11, 2); ct.lineTo(-9, -15); ct.lineTo(9, -15); ct.lineTo(11, 2); ct.closePath();
       ct.fill(); ct.stroke();
       ct.beginPath(); ct.ellipse(0, -15, 9, 3, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
@@ -1338,9 +1279,7 @@ export const PlantArt = {
       ct.beginPath(); ct.moveTo(-9, 1); ct.lineTo(9, 1); ct.moveTo(-9, 5); ct.lineTo(9, 5); ct.stroke();
     } else if (type === 'pea_fragment') {
       // Fragment de pierre taillée / tablette rocheuse
-      var sg = ct.createLinearGradient(-13, -15, 13, 15);
-      sg.addColorStop(0, '#9aa4ad'); sg.addColorStop(0.5, '#737d87'); sg.addColorStop(1, '#454d54');
-      ct.fillStyle = sg; ct.strokeStyle = '#181e22'; ct.lineWidth = 2;
+      ct.fillStyle = '#737d87'; ct.strokeStyle = '#181e22'; ct.lineWidth = 2;
       ct.beginPath();
       ct.moveTo(-8, -14); ct.lineTo(6, -15); ct.lineTo(14, -5);
       ct.lineTo(12, 9); ct.lineTo(3, 15); ct.lineTo(-10, 13);

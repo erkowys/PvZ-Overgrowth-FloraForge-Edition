@@ -199,7 +199,7 @@ export const WorldMap = {
     return Math.max(0, Math.min(Math.max(0, this.worldW - this.w), x));
   },
 
-  back: function() { this.stop(); if (this._isEventAct()) UI.openMenu(); else UI.openActs(State.chapterIdx); },
+  back: function() { this.stop(); if (this._isEventAct()) UI.openEventsHub(); else UI.openActs(State.chapterIdx); },
   stop: function() { if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; } },
   resize: function() {
     if (!this.cv) return;
@@ -910,105 +910,321 @@ export const WorldMap = {
   },
 
   // ═══════════════════════════════════════════════════════════
-  // WORLD MAP EVENT PRISON & CAMPAGNE POLICE (v4.1 — 100% INÉDIT)
+  // WORLD MAP EVENT PRISON & CAMPAGNE POLICE — EDITION RÉALISTE (v4.1.1)
   // ═══════════════════════════════════════════════════════════
   _drawPrisonMap: function(c, w, h, isPolice) {
-    var t = this.t, W = this.worldW, horY = h * 0.35;
+    var t = this.t, W = this.worldW, horY = h * 0.36;
 
-    var sky = c.createLinearGradient(0, 0, 0, horY + 24);
+    // 1. CIEL D'ORAGE PÉNITENTIAIRE HYPER-ATMOSPHÉRIQUE + LUNE VOILÉE
+    var sky = c.createLinearGradient(0, 0, 0, horY + 26);
     if (isPolice) {
-      sky.addColorStop(0, '#050b1c'); sky.addColorStop(0.55, '#112448'); sky.addColorStop(1, '#263856');
+      sky.addColorStop(0, '#030816');
+      sky.addColorStop(0.45, '#0b1b38');
+      sky.addColorStop(0.82, '#1c3050');
+      sky.addColorStop(1, '#30425c');
     } else {
-      sky.addColorStop(0, '#10141c'); sky.addColorStop(0.55, '#2a222c'); sky.addColorStop(1, '#583424');
+      sky.addColorStop(0, '#090c14');
+      sky.addColorStop(0.42, '#1e1b26');
+      sky.addColorStop(0.76, '#482824');
+      sky.addColorStop(1, '#7a4228');
     }
-    c.fillStyle = sky; c.fillRect(0, 0, w, horY + 24);
+    c.fillStyle = sky; c.fillRect(0, 0, w, horY + 26);
 
-    c.save(); c.translate(-this.camX * 0.16, 0);
-    c.fillStyle = isPolice ? 'rgba(30, 52, 86, 0.55)' : 'rgba(42, 34, 44, 0.60)';
-    for (var ci = 0; ci < 9; ci++) {
-      var cx = ((ci * 270 + t * 0.25) % (W + 180)) - 90;
-      var cy = h * (0.07 + (ci % 3) * 0.05);
-      c.beginPath(); c.ellipse(cx, cy, 85, 22, 0, 0, Math.PI * 2); c.ellipse(cx + 42, cy + 6, 56, 16, 0, 0, Math.PI * 2); c.fill();
+    // Lune voilée dans la brume orageuse
+    var moonX = w * 0.78 - this.camX * 0.04, moonY = h * 0.11;
+    var mg = c.createRadialGradient(moonX, moonY, 10, moonX, moonY, 125);
+    mg.addColorStop(0, isPolice ? 'rgba(180, 220, 255, 0.38)' : 'rgba(255, 225, 185, 0.34)');
+    mg.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = mg; c.beginPath(); c.arc(moonX, moonY, 125, 0, Math.PI * 2); c.fill();
+    c.fillStyle = isPolice ? '#dcecff' : '#ffe8cc';
+    c.beginPath(); c.arc(moonX, moonY, 24, 0, Math.PI * 2); c.fill();
+
+    // Éclair lointain occasionnel au-dessus du complexe
+    if (Math.sin(t * 0.11) > 0.965) {
+      c.fillStyle = 'rgba(205, 230, 255, 0.12)';
+      c.fillRect(0, 0, w, horY);
+    }
+
+    // Bancs de nuages orageux lourds (parallaxe 0.14)
+    c.save(); c.translate(-this.camX * 0.14, 0);
+    for (var ci = 0; ci < 11; ci++) {
+      var cx = ((ci * 240 + t * 0.22) % (W + 220)) - 110;
+      var cy = h * (0.055 + (ci % 3) * 0.048);
+      c.fillStyle = isPolice ? 'rgba(18, 34, 62, 0.72)' : 'rgba(26, 22, 32, 0.72)';
+      c.beginPath();
+      c.ellipse(cx, cy, 105, 24, 0, 0, Math.PI * 2);
+      c.ellipse(cx + 48, cy + 7, 72, 18, 0, 0, Math.PI * 2);
+      c.ellipse(cx - 46, cy + 6, 62, 16, 0, 0, Math.PI * 2);
+      c.fill();
     }
     c.restore();
 
-    c.save(); c.translate(-this.camX * 0.42, 0);
+    // 2. SKYLINE LOINTAINE + COLLINES SOMBRES (parallaxe 0.24)
+    c.save(); c.translate(-this.camX * 0.24, 0);
+    c.fillStyle = isPolice ? '#0d192e' : '#181822';
+    for (var si = 0; si < 22; si++) {
+      var sx = si * 92;
+      var sh = 38 + ((si * 47) % 68);
+      var sw = 44 + ((si * 29) % 34);
+      c.fillRect(sx, horY - sh + 16, sw, sh);
+      if (si % 3 === 0) {
+        c.fillStyle = 'rgba(255, 215, 130, 0.28)';
+        c.fillRect(sx + 8, horY - sh + 24, 5, 5);
+        c.fillRect(sx + 20, horY - sh + 34, 5, 5);
+        c.fillStyle = isPolice ? '#0d192e' : '#181822';
+      }
+    }
+    c.restore();
+
+    // 3. GRAND COMPLEXE PÉNITENTIAIRE : BLOCS CELLULAIRES, CHÂTEAU D'EAU, ANTENNE RADIO (parallaxe 0.46)
+    c.save(); c.translate(-this.camX * 0.46, 0);
     var blocks = [
-      [0.05, 160, 125], [0.22, 210, 148], [0.43, 185, 132], [0.64, 220, 155], [0.85, 195, 140]
+      { x: 0.03, w: 185, h: 138, label: 'BLOC A' },
+      { x: 0.21, w: 230, h: 162, label: 'BLOC B' },
+      { x: 0.44, w: 205, h: 145, label: 'BLOC C' },
+      { x: 0.65, w: 240, h: 170, label: 'HAUTE SÉC.' },
+      { x: 0.87, w: 205, h: 150, label: 'BLOC X' }
     ];
     blocks.forEach(function(b, bi) {
-      var bx = b[0] * (W * 0.85), bw = b[1], bh = b[2];
-      c.fillStyle = isPolice ? '#1b2638' : '#252a32';
-      c.strokeStyle = '#0d1118'; c.lineWidth = 2;
-      c.fillRect(bx, horY - bh + 22, bw, bh); c.strokeRect(bx, horY - bh + 22, bw, bh);
-      for (var wy = horY - bh + 38; wy < horY - 12; wy += 24) {
-        for (var wx = bx + 16; wx < bx + bw - 22; wx += 26) {
-          var lit = ((wx + wy + bi * 13) % 5 === 0);
-          c.fillStyle = lit ? (isPolice ? '#6ec4ff' : '#ffb848') : '#12161d';
-          c.fillRect(wx, wy, 14, 14);
-          c.strokeStyle = '#1a2028'; c.lineWidth = 1.4;
+      var bx = b.x * (W * 0.84), bw = b.w, bh = b.h, by = horY - bh + 20;
+      // Corps béton du bâtiment
+      c.fillStyle = isPolice ? '#1a2536' : '#262b33';
+      c.strokeStyle = '#0c1016'; c.lineWidth = 2.2;
+      c.fillRect(bx, by, bw, bh); c.strokeRect(bx, by, bw, bh);
+      // Ombre latérale réaliste & corniche de toit
+      c.fillStyle = 'rgba(0,0,0,0.28)'; c.fillRect(bx + bw - 24, by, 24, bh);
+      c.fillStyle = '#38404c'; c.fillRect(bx - 5, by - 7, bw + 10, 9); c.strokeRect(bx - 5, by - 7, bw + 10, 9);
+      // Conduit d'aération sur le toit
+      c.fillStyle = '#2d343e'; c.fillRect(bx + 24, by - 19, 34, 12); c.strokeRect(bx + 24, by - 19, 34, 12);
+      // Panneau d'identification de bloc
+      c.fillStyle = '#12161d'; c.fillRect(bx + 12, by + 10, 74, 15);
+      c.fillStyle = isPolice ? '#78c4ff' : '#ffb84d'; c.font = '900 9.5px sans-serif';
+      c.fillText(b.label, bx + 18, by + 21);
+
+      // Rangées de fenêtres cellulaires à barreaux
+      for (var wy = by + 34; wy < horY - 12; wy += 24) {
+        for (var wx = bx + 16; wx < bx + bw - 28; wx += 26) {
+          var lit = ((wx * 3 + wy + bi * 17) % 5 === 0);
+          c.fillStyle = lit ? (isPolice ? '#6ec4ff' : '#ffba48') : '#10141b';
+          c.fillRect(wx, wy, 15, 14);
+          c.strokeStyle = '#1d242e'; c.lineWidth = 1.5;
+          c.strokeRect(wx, wy, 15, 14);
           c.beginPath(); c.moveTo(wx + 5, wy); c.lineTo(wx + 5, wy + 14); c.moveTo(wx + 10, wy); c.lineTo(wx + 10, wy + 14); c.stroke();
         }
       }
     });
+
+    // Château d'eau métallique de la prison + antenne radio à feu rouge clignotant
+    var wtx = W * 0.34, wty = horY - 138;
+    c.strokeStyle = '#1b222b'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(wtx - 16, horY + 12); c.lineTo(wtx - 10, wty + 26); c.moveTo(wtx + 16, horY + 12); c.lineTo(wtx + 10, wty + 26); c.stroke();
+    c.fillStyle = '#3c4552'; c.strokeStyle = '#10141a'; c.lineWidth = 2;
+    c.fillRect(wtx - 24, wty - 8, 48, 34); c.strokeRect(wtx - 24, wty - 8, 48, 34);
+    c.beginPath(); c.moveTo(wtx - 28, wty - 8); c.lineTo(wtx, wty - 26); c.lineTo(wtx + 28, wty - 8); c.closePath(); c.fill(); c.stroke();
+
+    // Antenne radio haute tension sur le Bloc Haute Sécurité
+    var anx = W * 0.65 * 0.84 + 180, any = horY - 150;
+    c.strokeStyle = '#505b68'; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(anx, any); c.lineTo(anx, any - 56); c.stroke();
+    if (Math.floor(t / 24) % 2 === 0) {
+      c.fillStyle = 'rgba(255, 45, 45, 0.35)'; c.beginPath(); c.arc(anx, any - 58, 12, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ff3838'; c.beginPath(); c.arc(anx, any - 58, 3.5, 0, Math.PI * 2); c.fill();
+    }
     c.restore();
 
+    // 4. MONDE SCROLLABLE 1:1 : MUR D'ENCEINTE ARMÉ, BARBELÉS, COUR EN BÉTON, MIRADORS, VÉHICULES & BOSS GATE
     c.save(); c.translate(-this.camX, 0);
 
+    // Sol de cour en béton armé réaliste (dégradé + dalles en perspective)
     var yd = c.createLinearGradient(0, horY, 0, h);
-    yd.addColorStop(0, isPolice ? '#344050' : '#40464e');
-    yd.addColorStop(0.5, isPolice ? '#283240' : '#323840');
-    yd.addColorStop(1, '#1a1f26');
+    yd.addColorStop(0, isPolice ? '#344152' : '#434a54');
+    yd.addColorStop(0.45, isPolice ? '#283342' : '#353b44');
+    yd.addColorStop(1, '#181d24');
     c.fillStyle = yd; c.fillRect(0, horY, W, h - horY);
 
-    c.strokeStyle = 'rgba(15, 20, 26, 0.35)'; c.lineWidth = 1.6;
-    for (var gx = 0; gx < W; gx += 120) {
-      c.beginPath(); c.moveTo(gx, horY + 34); c.lineTo(gx - 35, h); c.stroke();
+    // Joints de dalles de béton + fissures + flaques d'eau reflétant le ciel
+    c.strokeStyle = 'rgba(12, 16, 22, 0.36)'; c.lineWidth = 1.6;
+    for (var gx = 0; gx < W; gx += 110) {
+      c.beginPath(); c.moveTo(gx, horY + 34); c.lineTo(gx - 42, h); c.stroke();
     }
-    c.fillStyle = '#4e5662'; c.strokeStyle = '#181e24'; c.lineWidth = 2.2;
-    c.fillRect(0, horY - 26, W, 56);
-    for (var mx = 0; mx < W; mx += 95) {
-      c.strokeRect(mx, horY - 26, 95, 56);
-      c.strokeStyle = '#a4b2c0'; c.lineWidth = 1.5;
-      c.beginPath(); c.arc(mx + 24, horY - 32, 9, 0, Math.PI * 2); c.arc(mx + 48, horY - 32, 9, 0, Math.PI * 2); c.arc(mx + 72, horY - 32, 9, 0, Math.PI * 2); c.stroke();
-      c.strokeStyle = '#181e24'; c.lineWidth = 2.2;
+    for (var gy = horY + 68; gy < h; gy += 64) {
+      c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+    }
+    // Flaques d'eau réalistes sur le béton
+    [[0.16, 0.80, 54, 14], [0.42, 0.78, 68, 16], [0.68, 0.84, 58, 14], [0.84, 0.79, 52, 13]].forEach(function(pd) {
+      c.fillStyle = isPolice ? 'rgba(60, 120, 210, 0.22)' : 'rgba(165, 195, 220, 0.16)';
+      c.beginPath(); c.ellipse(pd[0] * W, pd[1] * h, pd[2], pd[3], 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(200, 230, 255, 0.16)'; c.lineWidth = 1.2; c.stroke();
+    });
+
+    // Marquages au sol réalistes : terrain de sport/promenade (Niv. 2) + HÉLIPORT "H" (entre Niv. 4 et 5)
+    c.strokeStyle = 'rgba(238, 200, 72, 0.25)'; c.lineWidth = 3;
+    c.strokeRect(W * 0.24, h * 0.72, 160, 72);
+    c.beginPath(); c.arc(W * 0.24 + 80, h * 0.72 + 36, 22, 0, Math.PI * 2); c.stroke();
+
+    // Héliport "H" peint sur le béton près de la zone haute sécurité
+    var hpx = W * 0.77, hpy = h * 0.77;
+    c.strokeStyle = isPolice ? 'rgba(105, 185, 255, 0.35)' : 'rgba(248, 205, 65, 0.35)';
+    c.lineWidth = 4;
+    c.beginPath(); c.ellipse(hpx, hpy, 72, 30, 0, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = isPolice ? 'rgba(105, 185, 255, 0.30)' : 'rgba(248, 205, 65, 0.30)';
+    c.fillRect(hpx - 18, hpy - 14, 7, 28); c.fillRect(hpx + 11, hpy - 14, 7, 28); c.fillRect(hpx - 18, hpy - 3, 36, 6);
+
+    // HAUT MUR D'ENCEINTE EN BÉTON ARMÉ + CONTREFORTS + SPIRALES DE BARBELÉS
+    c.fillStyle = '#525b66'; c.strokeStyle = '#181e26'; c.lineWidth = 2.2;
+    c.fillRect(0, horY - 28, W, 62);
+    c.fillStyle = '#38404a'; c.fillRect(0, horY + 24, W, 10); // Socle foncé au pied du mur
+    for (var mx = 0; mx < W; mx += 92) {
+      c.strokeStyle = '#181e26'; c.lineWidth = 2;
+      c.strokeRect(mx, horY - 28, 92, 62);
+      // Contrefort béton vertical
+      c.fillStyle = '#646f7d'; c.fillRect(mx - 6, horY - 30, 12, 64); c.strokeRect(mx - 6, horY - 30, 12, 64);
+      // Support en Y + spirales de fil barbelé rasoir
+      c.strokeStyle = '#9aa8b8'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(mx, horY - 30); c.lineTo(mx - 5, horY - 40); c.moveTo(mx, horY - 30); c.lineTo(mx + 5, horY - 40); c.stroke();
+      for (var bi2 = 16; bi2 <= 76; bi2 += 20) {
+        c.beginPath(); c.arc(mx + bi2, horY - 36, 10, 0, Math.PI * 2); c.stroke();
+      }
+      // Panneau jaune HAUTE TENSION tous les 3 pans
+      if ((mx / 92) % 3 === 1) {
+        c.fillStyle = '#f0c428'; c.fillRect(mx + 34, horY - 12, 24, 16);
+        c.strokeStyle = '#14181e'; c.lineWidth = 1.4; c.strokeRect(mx + 34, horY - 12, 24, 16);
+        c.fillStyle = '#14181e'; c.font = '900 10px sans-serif'; c.fillText('⚡', mx + 41, horY);
+      }
     }
 
-    [0.18, 0.44, 0.68, 0.90].forEach(function(tx, idx) {
-      var wx = tx * W, wy = horY - 26;
-      var sweep = Math.sin(t * 0.022 + idx * 1.9) * 140;
-      c.fillStyle = isPolice
-        ? (Math.floor(t / 18 + idx) % 2 === 0 ? 'rgba(65, 165, 255, 0.14)' : 'rgba(255, 55, 65, 0.13)')
-        : 'rgba(255, 238, 168, 0.12)';
+    // 4 MIRADORS MÉTALLIQUES DÉTAILLÉS + PROJECTEURS BALAYANTS VOLUMÉTRIQUES !
+    [0.16, 0.41, 0.65, 0.87].forEach(function(tx, idx) {
+      var wx = tx * W, wy = horY - 28;
+      var sweep = Math.sin(t * 0.020 + idx * 1.7) * 165;
+      // Faisceau lumineux réaliste qui balaye la cour
+      var bGrad = c.createLinearGradient(wx, wy - 48, wx + sweep, h * 0.86);
+      if (isPolice) {
+        var blueOn = Math.floor(t / 16 + idx) % 2 === 0;
+        bGrad.addColorStop(0, blueOn ? 'rgba(80, 175, 255, 0.30)' : 'rgba(255, 65, 75, 0.28)');
+        bGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      } else {
+        bGrad.addColorStop(0, 'rgba(255, 242, 185, 0.26)');
+        bGrad.addColorStop(1, 'rgba(255, 230, 140, 0)');
+      }
+      c.fillStyle = bGrad;
       c.beginPath();
-      c.moveTo(wx, wy - 44);
-      c.lineTo(wx + sweep - 68, h * 0.86);
-      c.lineTo(wx + sweep + 68, h * 0.86);
+      c.moveTo(wx, wy - 48);
+      c.lineTo(wx + sweep - 78, h * 0.88);
+      c.lineTo(wx + sweep + 78, h * 0.88);
       c.closePath(); c.fill();
 
-      c.fillStyle = '#38404c'; c.strokeStyle = '#14181e'; c.lineWidth = 2;
-      c.fillRect(wx - 12, wy - 36, 24, 42); c.strokeRect(wx - 12, wy - 36, 24, 42);
-      c.fillStyle = '#252c36'; c.fillRect(wx - 22, wy - 56, 44, 22); c.strokeRect(wx - 22, wy - 56, 44, 22);
-      c.fillStyle = isPolice ? '#70c4ff' : '#ffe484'; c.fillRect(wx - 15, wy - 50, 30, 8);
-      c.fillStyle = '#1a2028';
-      c.beginPath(); c.moveTo(wx - 26, wy - 56); c.lineTo(wx, wy - 70); c.lineTo(wx + 26, wy - 56); c.closePath(); c.fill(); c.stroke();
+      // Pylône métallique en treillis
+      c.strokeStyle = '#202730'; c.lineWidth = 3.2;
+      c.beginPath();
+      c.moveTo(wx - 15, wy + 8); c.lineTo(wx - 10, wy - 38);
+      c.moveTo(wx + 15, wy + 8); c.lineTo(wx + 10, wy - 38);
+      c.moveTo(wx - 14, wy - 6); c.lineTo(wx + 12, wy - 24);
+      c.moveTo(wx + 14, wy - 6); c.lineTo(wx - 12, wy - 24);
+      c.stroke();
+      // Cabine blindée du mirador + rambarde + vitres éclairées + toit
+      c.fillStyle = '#2d3540'; c.strokeStyle = '#11151b'; c.lineWidth = 2;
+      c.fillRect(wx - 24, wy - 62, 48, 24); c.strokeRect(wx - 24, wy - 62, 48, 24);
+      c.fillStyle = isPolice ? '#7cc8ff' : '#ffe58f'; c.fillRect(wx - 18, wy - 56, 36, 9);
+      c.fillStyle = '#1b212a';
+      c.beginPath(); c.moveTo(wx - 28, wy - 62); c.lineTo(wx, wy - 76); c.lineTo(wx + 28, wy - 62); c.closePath(); c.fill(); c.stroke();
+      // Projecteur brillant sous la cabine
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(wx, wy - 46, 4.2, 0, Math.PI * 2); c.fill();
     });
 
-    var p5 = this._worldPos(4);
-    var bg5 = c.createRadialGradient(p5.x, p5.y, 14, p5.x, p5.y, 145);
-    bg5.addColorStop(0, isPolice ? 'rgba(45, 130, 255, 0.48)' : 'rgba(225, 55, 28, 0.50)');
-    bg5.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = bg5; c.beginPath(); c.ellipse(p5.x, p5.y + 8, 145, 76, 0, 0, Math.PI * 2); c.fill();
+    // VÉHICULES DE POLICE & FOURGON SWAT GARÉS AVEC GYROPHARES CLIGNOTANTS !
+    this._drawPoliceCruiser(c, W * 0.21, horY + 62, t, 0);
+    this._drawSwatVan(c, W * 0.59, horY + 58, t, isPolice);
+    if (isPolice) this._drawPoliceCruiser(c, W * 0.78, horY + 64, t, 14);
 
-    [[0.22, 0.80], [0.60, 0.80], [0.80, 0.78]].forEach(function(br) {
+    // BARRIÈRES JERSEY EN BÉTON & BARRICADES JAUNE/NOIR
+    [[0.13, 0.78], [0.38, 0.76], [0.64, 0.80], [0.82, 0.78]].forEach(function(br) {
       var bx = br[0] * W, by = br[1] * h;
-      c.fillStyle = '#e8b824'; c.strokeStyle = '#14181e'; c.lineWidth = 1.8;
-      c.fillRect(bx - 24, by - 10, 48, 10); c.strokeRect(bx - 24, by - 10, 48, 10);
-      c.fillStyle = '#181c22';
-      c.fillRect(bx - 18, by - 10, 8, 10); c.fillRect(bx - 2, by - 10, 8, 10); c.fillRect(bx + 14, by - 10, 8, 10);
-      c.fillRect(bx - 20, by, 4, 12); c.fillRect(bx + 16, by, 4, 12);
+      c.fillStyle = '#6e7782'; c.strokeStyle = '#181e26'; c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(bx - 28, by + 10); c.lineTo(bx - 22, by - 10); c.lineTo(bx + 22, by - 10); c.lineTo(bx + 28, by + 10); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#e8b824'; c.fillRect(bx - 21, by - 8, 42, 6);
+      c.fillStyle = '#161a20'; c.fillRect(bx - 16, by - 8, 7, 6); c.fillRect(bx - 2, by - 8, 7, 6); c.fillRect(bx + 12, by - 8, 7, 6);
     });
 
+    // GRAND PORTAIL BLINDÉ DU BOSS GUARDIAN (NIVEAU 5) + SIRÈNES ROUGE/BLEU
+    var p5 = this._worldPos(4);
+    var gateX = p5.x, gateY = horY + 32;
+    c.fillStyle = '#1f2630'; c.strokeStyle = '#0c1016'; c.lineWidth = 2.6;
+    c.fillRect(gateX - 58, gateY - 72, 116, 74); c.strokeRect(gateX - 58, gateY - 72, 116, 74);
+    // Barreaux d'acier géants de la porte principale
+    c.strokeStyle = '#485464'; c.lineWidth = 4;
+    for (var gb = -46; gb <= 46; gb += 15) {
+      c.beginPath(); c.moveTo(gateX + gb, gateY - 68); c.lineTo(gateX + gb, gateY); c.stroke();
+    }
+    // Enseigne "MAXIMUM SECURITY" au-dessus du portail
+    c.fillStyle = '#12161e'; c.fillRect(gateX - 66, gateY - 92, 132, 22);
+    c.strokeStyle = isPolice ? '#4ca6ff' : '#ff5533'; c.lineWidth = 2; c.strokeRect(gateX - 66, gateY - 92, 132, 22);
+    c.fillStyle = '#ffffff'; c.font = '900 10.5px sans-serif'; c.textAlign = 'center';
+    c.fillText(isPolice ? 'POLICE HQ • ASSAULT' : 'CELL BLOCK X • BOSS', gateX, gateY - 77);
+    c.textAlign = 'left';
+
+    // Halo d'alerte au sol autour du nœud Boss Guardian
+    var sirenBlue = Math.floor(t / 14) % 2 === 0;
+    var bg5 = c.createRadialGradient(p5.x, p5.y, 16, p5.x, p5.y, 155);
+    bg5.addColorStop(0, sirenBlue ? 'rgba(45, 140, 255, 0.45)' : 'rgba(240, 48, 38, 0.48)');
+    bg5.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = bg5; c.beginPath(); c.ellipse(p5.x, p5.y + 8, 155, 78, 0, 0, Math.PI * 2); c.fill();
+
+    // Pluie fine atmosphérique tombant sur la cour pénitentiaire
+    c.strokeStyle = isPolice ? 'rgba(160, 210, 255, 0.22)' : 'rgba(215, 225, 238, 0.18)';
+    c.lineWidth = 1.3;
+    for (var rn = 0; rn < 55; rn++) {
+      var rx2 = ((rn * 73 + t * 2.2) % W);
+      var ry2 = ((rn * 97 + t * 9.5) % h);
+      c.beginPath(); c.moveTo(rx2, ry2); c.lineTo(rx2 - 4, ry2 + 16); c.stroke();
+    }
+
+    c.restore();
+  },
+
+  _drawPoliceCruiser: function(c, x, y, t, off) {
+    c.save(); c.translate(x, y);
+    var redOn = Math.floor((t + off) / 12) % 2 === 0;
+    // Ombre + carrosserie noir & blanc de voiture de patrouille
+    c.fillStyle = 'rgba(0,0,0,0.42)'; c.beginPath(); c.ellipse(0, 12, 38, 8, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#18202c'; c.strokeStyle = '#090c12'; c.lineWidth = 2;
+    c.fillRect(-34, -4, 68, 16); c.strokeRect(-34, -4, 68, 16);
+    c.fillStyle = '#eef4fa'; c.fillRect(-14, -4, 28, 16); c.strokeRect(-14, -4, 28, 16);
+    // Habitacle + vitres teintées
+    c.fillStyle = '#1e2838';
+    c.beginPath(); c.moveTo(-20, -4); c.lineTo(-12, -16); c.lineTo(14, -16); c.lineTo(22, -4); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#6094c8'; c.fillRect(-10, -14, 22, 8);
+    // Roues
+    [-20, 20].forEach(function(wx) {
+      c.fillStyle = '#101216'; c.beginPath(); c.arc(wx, 12, 7.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#9aa8b8'; c.beginPath(); c.arc(wx, 12, 3, 0, Math.PI * 2); c.fill();
+    });
+    // Gyrophare bleu/rouge clignotant + halo lumineux !
+    c.fillStyle = redOn ? '#ff3344' : '#3399ff';
+    c.fillRect(-6, -20, 12, 4.5);
+    c.fillStyle = redOn ? 'rgba(255, 45, 65, 0.30)' : 'rgba(55, 160, 255, 0.32)';
+    c.beginPath(); c.arc(0, -18, 22, 0, Math.PI * 2); c.fill();
+    c.restore();
+  },
+
+  _drawSwatVan: function(c, x, y, t, isPolice) {
+    c.save(); c.translate(x, y);
+    var blueOn = Math.floor(t / 10) % 2 === 0;
+    c.fillStyle = 'rgba(0,0,0,0.46)'; c.beginPath(); c.ellipse(0, 15, 50, 9.5, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#1b2430'; c.strokeStyle = '#090d12'; c.lineWidth = 2.2;
+    c.fillRect(-44, -22, 72, 36); c.strokeRect(-44, -22, 72, 36);
+    c.fillRect(28, -10, 18, 24); c.strokeRect(28, -10, 18, 24);
+    c.fillStyle = '#5088c4'; c.fillRect(16, -18, 12, 11);
+    c.fillStyle = '#364454'; c.fillRect(-38, -14, 46, 5);
+    [-26, 26].forEach(function(wx) {
+      c.fillStyle = '#0e1116'; c.beginPath(); c.arc(wx, 14, 9.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#8b9aa8'; c.beginPath(); c.arc(wx, 14, 3.8, 0, Math.PI * 2); c.fill();
+    });
+    // Gyrophare sur le toit du fourgon blindé
+    c.fillStyle = blueOn ? '#38a0ff' : '#ff3848';
+    c.fillRect(10, -27, 14, 5);
+    c.fillStyle = blueOn ? 'rgba(55, 165, 255, 0.30)' : 'rgba(255, 50, 65, 0.28)';
+    c.beginPath(); c.arc(17, -25, isPolice ? 30 : 22, 0, Math.PI * 2); c.fill();
     c.restore();
   },
 

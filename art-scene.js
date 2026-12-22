@@ -350,9 +350,7 @@ export const Scene = {
         var lp2 = 0.5 + 0.5 * Math.sin(now * 3.5);
         ctx.strokeStyle = 'rgba(95, 255, 200, ' + (0.42 + lp2 * 0.30).toFixed(2) + ')';
         ctx.lineWidth = 2.2;
-        ctx.setLineDash([8, 6]); ctx.lineDashOffset = -now * 14;
         ctx.beginPath(); ctx.arc(z.x, zy, lr2, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
       } else if (z.type === 'healer_zombie' && z.healerAuraActive) {
         var hr = S.cellW * 2.5;
         var spH = self._getAuraSprite('healer', hr);
@@ -497,10 +495,8 @@ export const Scene = {
         var def = Plants.DATA[pl.type];
 
         if (isNight && (pl.type === 'puf_shroom' || pl.type === 'sun_shroom')) {
-          var g = ctx.createRadialGradient(cx, baseY - sc * 20, 4, cx, baseY - sc * 20, S.cellW * 0.72);
-          g.addColorStop(0, pl.type === 'sun_shroom' ? 'rgba(255,215,70,0.24)' : 'rgba(195,105,255,0.24)');
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, baseY - sc * 20, S.cellW * 0.72, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = pl.type === 'sun_shroom' ? 'rgba(255,215,70,0.14)' : 'rgba(195,105,255,0.14)';
+          ctx.beginPath(); ctx.arc(cx, baseY - sc * 20, S.cellW * 0.56, 0, Math.PI * 2); ctx.fill();
         }
 
         // QoL #5 : Surlignage rouge pulsant si la plante est en danger (<30% HP)
@@ -514,11 +510,8 @@ export const Scene = {
         }
         // Effet visuel Spore Zombie : aura violette de ralentissement
         if ((pl.sporeSlowTimer || 0) > 0) {
-          ctx.save();
-          var sg2 = ctx.createRadialGradient(cx, baseY - sc * 24, 4, cx, baseY - sc * 24, S.cellW * 0.42);
-          sg2.addColorStop(0, 'rgba(180, 70, 255, 0.34)'); sg2.addColorStop(1, 'rgba(110, 20, 180, 0)');
-          ctx.fillStyle = sg2; ctx.beginPath(); ctx.arc(cx, baseY - sc * 24, S.cellW * 0.42, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
+          ctx.fillStyle = 'rgba(180, 70, 255, 0.22)';
+          ctx.beginPath(); ctx.arc(cx, baseY - sc * 24, S.cellW * 0.38, 0, Math.PI * 2); ctx.fill();
         }
         PlantArt.draw(ctx, pl.type, cx, baseY, sc, pl.frame, {
           hpRatio: pl.hp / pl.maxHp,
@@ -667,18 +660,11 @@ export const Scene = {
     }
     ctx.globalAlpha = 1;
     // Halo magique externe
-    var halo = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.9);
-    halo.addColorStop(0, cMid); halo.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2); ctx.fill();
-
-    // Noyau incandescent
-    var core = ctx.createRadialGradient(-r * 0.2, -r * 0.2, 1, 0, 0, r * 1.1);
-    core.addColorStop(0, '#ffffff');
-    core.addColorStop(0.35, cCore);
-    core.addColorStop(0.75, cMid);
-    core.addColorStop(1, cOuter);
-    ctx.fillStyle = core;
-    ctx.beginPath(); ctx.arc(0, 0, r * 1.05 * flick, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.28; ctx.fillStyle = cMid;
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.65, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = cMid; ctx.beginPath(); ctx.arc(0, 0, r * 1.05 * flick, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = cCore; ctx.beginPath(); ctx.arc(-r * 0.15, -r * 0.15, r * 0.62, 0, Math.PI * 2); ctx.fill();
 
     // Étincelles en orbite
     for (var s = 0; s < 2; s++) {
@@ -735,12 +721,8 @@ export const Scene = {
         ctx.beginPath(); ctx.arc(grR * 0.28, grR * 0.22, 1.8, 0, Math.PI * 2); ctx.fill();
       } else if (p.type === 'healer_proj') {
         var hlR = baseR * 1.24;
-        var hHal = ctx.createRadialGradient(0, 0, hlR * 0.3, 0, 0, hlR * 1.85);
-        hHal.addColorStop(0, 'rgba(80, 255, 165, 0.55)'); hHal.addColorStop(1, 'rgba(30, 210, 110, 0)');
-        ctx.fillStyle = hHal; ctx.beginPath(); ctx.arc(0, 0, hlR * 1.85, 0, Math.PI * 2); ctx.fill();
-        var hgP = ctx.createRadialGradient(-hlR * 0.25, -hlR * 0.25, 1, 0, 0, hlR);
-        hgP.addColorStop(0, '#e6fff0'); hgP.addColorStop(0.55, '#38ec88'); hgP.addColorStop(1, '#108844');
-        ctx.fillStyle = hgP; ctx.strokeStyle = '#b4ffd8'; ctx.lineWidth = 1.8;
+        ctx.fillStyle = 'rgba(80, 255, 165, 0.24)'; ctx.beginPath(); ctx.arc(0, 0, hlR * 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38ec88'; ctx.strokeStyle = '#b4ffd8'; ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.arc(0, 0, hlR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(0, -hlR * 0.5); ctx.lineTo(0, hlR * 0.5); ctx.moveTo(-hlR * 0.5, 0); ctx.lineTo(hlR * 0.5, 0); ctx.stroke();
@@ -777,12 +759,8 @@ export const Scene = {
         // GROS orbe curatif magique de l'Aubergine
         var hr = baseR * 1.48;
         var pulse = 1 + Math.sin(Date.now() * 0.012) * 0.1;
-        var halo = ctx.createRadialGradient(0, 0, hr * 0.4, 0, 0, hr * 1.85);
-        halo.addColorStop(0, 'rgba(60, 255, 140, 0.55)'); halo.addColorStop(1, 'rgba(0, 200, 80, 0)');
-        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, hr * 1.85, 0, Math.PI * 2); ctx.fill();
-        var og = ctx.createRadialGradient(-hr * 0.25, -hr * 0.25, 2, 0, 0, hr);
-        og.addColorStop(0, '#d8ffe8'); og.addColorStop(0.5, '#2ee878'); og.addColorStop(1, '#0c883c');
-        ctx.fillStyle = og; ctx.strokeStyle = '#b0ffd0'; ctx.lineWidth = 2;
+        ctx.fillStyle = 'rgba(60, 255, 140, 0.24)'; ctx.beginPath(); ctx.arc(0, 0, hr * 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2ee878'; ctx.strokeStyle = '#b0ffd0'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(0, 0, hr * pulse, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(0, -hr * 0.52); ctx.lineTo(0, hr * 0.52); ctx.moveTo(-hr * 0.52, 0); ctx.lineTo(hr * 0.52, 0); ctx.stroke();
@@ -846,15 +824,9 @@ export const Scene = {
       // Flash d'impact à l'instant exact du claquement des dents
       if (p >= 0.32 && p <= 0.72) {
         var fp = (p - 0.32) / 0.40;
-        var rg = ctx.createRadialGradient(0, 0, 2, 0, 0, 40 * (0.5 + fp * 0.75));
-        if (isRed) {
-          rg.addColorStop(0, 'rgba(255, 38, 48, ' + (0.82 * (1 - fp)).toFixed(2) + ')');
-          rg.addColorStop(1, 'rgba(180, 0, 15, 0)');
-        } else {
-          rg.addColorStop(0, 'rgba(255, 255, 255, ' + (0.85 * (1 - fp)).toFixed(2) + ')');
-          rg.addColorStop(1, 'rgba(180, 225, 255, 0)');
-        }
-        ctx.fillStyle = rg;
+        ctx.fillStyle = isRed
+          ? ('rgba(255, 38, 48, ' + (0.45 * (1 - fp)).toFixed(2) + ')')
+          : ('rgba(255, 255, 255, ' + (0.48 * (1 - fp)).toFixed(2) + ')');
         ctx.beginPath(); ctx.arc(0, 0, 40 * (0.5 + fp * 0.75), 0, Math.PI * 2); ctx.fill();
       }
 

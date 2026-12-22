@@ -1,9 +1,9 @@
-# PvZ: Overgrowth — FloraForge Edition (v4.1 — Prison World Map, Balance & FPS Overhaul)
+# PvZ: Overgrowth — FloraForge Edition (v4.1.1 — Realistic Prison Map, Events Hub & Live FPS)
 
 ## Changelog
-### v4.1 — "Prison World Map, Balance & FPS Overhaul"
-- **World Map dédiée Event Prison & Campagne Police (`ui-worldmap.js`)** : décor pénitentiaire panoramique (murs barbelés, miradors + projecteurs animés, blocs cellulaires, sirènes Police) + accès direct Boutique et compteurs PC / Police Coins.
-- **Vrai terrain de combat Prison / Police (`art-scene.js`)** : dalles béton armé, sas blindé jaune/noir à gauche, clôture barbelée & mirador à droite (zéro recyclage des Plaines).
-- **Équilibrage & Difficulté** : Event Prison & Campagne Police nettement plus difficiles (+35 % zombies, spawns accélérés, Guardian 5500 HP invoque toutes les 12s et ×2 sous 40 % HP). Nerf `Sheriff Shooter` (42 dmg, 0.72s, 3.4s reload).
-- **Corrections visuelles** : `SWAT Zombie` plus gros/imposant (sans texte qui déborde), `Taser Zombie` avec vraie animation de morsure, `Cappuccino` avec 2 bras bien séparés (bouclier main gauche, matraque main droite).
-- **Optimisation FPS** : `{ alpha: false }`, cache offscreen des auras, suppression des gradients recréés par entité par frame, compaction de tableaux in-place (`_compact`).
+### v4.1.1 — "Realistic Prison Map, Events Hub & Live FPS"
+- **World Map Prison & Police réaliste (`ui-worldmap.js`)** : ciel d'orage, lune voilée, éclairs, skyline, blocs cellulaires A/B/C/X, château d'eau, antenne radio clignotante, mur armé à barbelés et panneaux haute tension, 4 miradors en treillis à projecteurs volumétriques, véhicules Police & SWAT à gyrophares clignotants, flaques d'eau, héliport "H", portail blindé Guardian et pluie fine.
+- **Centre des Events extensible (`index.html`, `ui-screens.js`)** : portail `EVENTS_CATALOG` prêt pour accueillir facilement de futurs Events, avec progression par Event et accès direct World Map / Boutique.
+- **Boutique dédiée** : suppression des anciens onglets de niveaux dans la Boutique + retour intelligent vers la World Map exacte ou le Hub Events.
+- **Compteur FPS en direct + vrai boost 60 FPS** : pastille `#hudFps` (vert/orange/rouge) + option Settings, et suppression de tous les `createRadialGradient` / `createLinearGradient` / `setLineDash` dans les boucles de rendu des entités en combat.
+- **Bug fixes** : Guardian immunisé au one-shot Chomper (250 dmg critiques), dégâts Rugby/Gargantuar/Lantern unifiés via `_damagePlant`.

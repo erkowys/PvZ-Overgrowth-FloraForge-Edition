@@ -104,9 +104,7 @@ export const ZombieArt = {
       var lx = -24, ly = -8 - armBob * 0.7;
       var flick = 0.85 + Math.sin(t * 1.6) * 0.15;
       // Halo spectral vert de la lanterne
-      var lg = ct.createRadialGradient(lx, ly + 10, 2, lx, ly + 10, 26 * flick);
-      lg.addColorStop(0, 'rgba(90, 255, 180, 0.65)'); lg.addColorStop(1, 'rgba(30, 180, 110, 0)');
-      ct.fillStyle = lg; ct.beginPath(); ct.arc(lx, ly + 10, 26 * flick, 0, Math.PI * 2); ct.fill();
+      ct.fillStyle = 'rgba(90, 255, 180, 0.24)'; ct.beginPath(); ct.arc(lx, ly + 10, 26 * flick, 0, Math.PI * 2); ct.fill();
       // Chaîne + cage en fer forgé
       ct.strokeStyle = '#1b2622'; ct.lineWidth = 2;
       ct.beginPath(); ct.moveTo(lx, ly - 2); ct.lineTo(lx, ly + 4); ct.stroke();
@@ -390,9 +388,7 @@ export const ZombieArt = {
       ct.save(); ct.translate(sh.x, sh.y); ct.rotate(sh.ang);
       ct.fillStyle = '#dde4c8'; ct.strokeStyle = this.INK; ct.lineWidth = 1.5;
       ct.fillRect(-2.5, 0, 5, 8); ct.strokeRect(-2.5, 0, 5, 8);
-      var sg = ct.createRadialGradient(-sh.r * 0.3, -sh.r * 0.4, 1, 0, 0, sh.r);
-      sg.addColorStop(0, flash ? '#fff' : sh.c1); sg.addColorStop(1, flash ? '#fff' : sh.c2);
-      ct.fillStyle = sg;
+      ct.fillStyle = flash ? '#fff' : sh.c1;
       ct.beginPath(); ct.arc(0, 0, sh.r * pulse, Math.PI, 0); ct.closePath(); ct.fill(); ct.stroke();
       ct.fillStyle = '#b6ff70';
       ct.beginPath(); ct.arc(-sh.r * 0.35, -sh.r * 0.42, 1.8, 0, Math.PI * 2); ct.arc(sh.r * 0.28, -sh.r * 0.50, 1.5, 0, Math.PI * 2); ct.fill();
@@ -410,12 +406,7 @@ export const ZombieArt = {
     ct.beginPath(); ct.arc(-9, -18, 5.5, Math.PI, 0); ct.closePath(); ct.fill(); ct.stroke();
 
     // Tête pâle/infectée
-    if (flash) ct.fillStyle = '#ffffff';
-    else {
-      var hg = ct.createRadialGradient(-5, -40, 2, -1, -37, 15);
-      hg.addColorStop(0, '#9eb48c'); hg.addColorStop(1, '#54644a');
-      ct.fillStyle = hg;
-    }
+    ct.fillStyle = flash ? '#ffffff' : '#859b74';
     ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
     ct.beginPath(); ct.ellipse(-2, -37, 13.5, 13.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
 
@@ -448,9 +439,7 @@ export const ZombieArt = {
       ct.save(); ct.translate(hs.x, hs.y); ct.rotate(hs.ang);
       ct.fillStyle = '#e2ebd2'; ct.strokeStyle = this.INK; ct.lineWidth = 1.6;
       ct.fillRect(-3, 0, 6, 8); ct.strokeRect(-3, 0, 6, 8);
-      var hsg = ct.createRadialGradient(-hs.r * 0.3, -hs.r * 0.4, 1, 0, 0, hs.r);
-      hsg.addColorStop(0, flash ? '#fff' : hs.c1); hsg.addColorStop(1, flash ? '#fff' : hs.c2);
-      ct.fillStyle = hsg;
+      ct.fillStyle = flash ? '#fff' : hs.c1;
       ct.beginPath(); ct.arc(0, 0, hs.r * pulse, Math.PI, 0); ct.closePath(); ct.fill(); ct.stroke();
       ct.fillStyle = '#b6ff70';
       ct.beginPath();
@@ -490,20 +479,13 @@ export const ZombieArt = {
     ct.globalAlpha = phased ? 0.88 : 0.66;
 
     // Halo spectral
-    var halo = ct.createRadialGradient(0, -34 + hover, 6, 0, -34 + hover, 34);
-    halo.addColorStop(0, 'rgba(110, 235, 255, 0.36)');
-    halo.addColorStop(1, 'rgba(50, 140, 220, 0)');
-    ct.fillStyle = halo; ct.beginPath(); ct.arc(0, -34 + hover, 34, 0, Math.PI * 2); ct.fill();
+    ct.fillStyle = 'rgba(110, 235, 255, 0.16)'; ct.beginPath(); ct.arc(0, -34 + hover, 34, 0, Math.PI * 2); ct.fill();
 
     ct.save();
     ct.translate(0, hover);
 
     // Drapé fantomatique déchiré en bas
-    var g = ct.createLinearGradient(0, -56, 0, 2);
-    g.addColorStop(0, flash ? '#ffffff' : '#c8f6ff');
-    g.addColorStop(0.55, flash ? '#ffffff' : '#52b8e8');
-    g.addColorStop(1, 'rgba(30, 90, 160, 0.15)');
-    ct.fillStyle = g; ct.strokeStyle = '#183a54'; ct.lineWidth = 2;
+    ct.fillStyle = flash ? '#ffffff' : '#6cc8f0'; ct.strokeStyle = '#183a54'; ct.lineWidth = 2;
     ct.beginPath();
     ct.moveTo(-14, -44);
     ct.quadraticCurveTo(-16, -20, -18, 0);
@@ -736,12 +718,9 @@ export const ZombieArt = {
     var bx = 26 + walk * 2.5, by = -9;
     ct.strokeStyle = '#242b32'; ct.lineWidth = 5;
     ct.beginPath(); ct.moveTo(5, -5); ct.quadraticCurveTo(15, 2, bx - 6, by + 3); ct.stroke();
-    ct.strokeStyle = '#9aa8b8'; ct.lineWidth = 2; ct.setLineDash([4, 4]);
+    ct.strokeStyle = '#9aa8b8'; ct.lineWidth = 1.6;
     ct.beginPath(); ct.moveTo(5, -5); ct.quadraticCurveTo(15, 2, bx - 6, by + 3); ct.stroke();
-    ct.setLineDash([]);
-    var bg = ct.createRadialGradient(bx - 4, by - 4, 2, bx, by, 13);
-    bg.addColorStop(0, '#c0ccd8'); bg.addColorStop(0.5, '#586470'); bg.addColorStop(1, '#1a2028');
-    ct.fillStyle = bg; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.fillStyle = '#525e6a'; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
     ct.beginPath(); ct.arc(bx, by, 12.5, 0, Math.PI * 2); ct.fill(); ct.stroke();
 
     // Grosses jambes lourdes + manille de fer à la cheville

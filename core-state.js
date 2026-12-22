@@ -30,7 +30,9 @@ export const State = {
   hoverSunCollect: true,
   autoCollectSun: false,
   showSunRate: true,
+  showFPS: true,
   muted: false,
+  shopReturnTo: 'hub',
   lastDeck: [],
   modsInstalled: { dmg_teller: false },
   modsActive: { dmg_teller: false },
@@ -97,6 +99,7 @@ export const State = {
         if (typeof s.hoverSunCollect === 'boolean') this.hoverSunCollect = s.hoverSunCollect;
         if (typeof s.autoCollectSun === 'boolean') this.autoCollectSun = s.autoCollectSun;
         if (typeof s.showSunRate === 'boolean') this.showSunRate = s.showSunRate;
+        if (typeof s.showFPS === 'boolean') this.showFPS = s.showFPS;
         if (typeof s.muted === 'boolean') { this.muted = s.muted; Audio.muted = s.muted; }
         if (Array.isArray(s.lastDeck)) this.lastDeck = s.lastDeck;
         if (s.modsInstalled) this.modsInstalled = Object.assign({ dmg_teller: false }, s.modsInstalled);
@@ -126,6 +129,7 @@ export const State = {
       hoverSunCollect: this.hoverSunCollect,
       autoCollectSun: this.autoCollectSun,
       showSunRate: this.showSunRate,
+      showFPS: this.showFPS,
       muted: this.muted,
       lastDeck: this.lastDeck,
       modsInstalled: this.modsInstalled,

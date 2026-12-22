@@ -73,86 +73,148 @@ export const UI = {
   },
   openChangelog: function() { Audio.click(); this.showScreen('screen-changelog'); },
 
-  eventTab: 'prison',
+  EVENTS_CATALOG: [
+    {
+      id: 'prison',
+      kicker: 'EVENT ACTIF • 5 NIVEAUX + BOSS',
+      title: 'Event Prison — Le Pénitencier',
+      theme: 'prison',
+      desc: 'Évasion déclenchée ! 5 niveaux intenses jusqu\'au Boss Guardian (+5 PC/vague, +15/niveau, +30 Boss). Prisoner Shooter & Guard Nut prêtés gratuitement.',
+      badge: 'ACTIF',
+      isLocked: function() { return false; },
+      progressText: function(S) { return S.prisonCompleted ? 'Terminé (5/5) ✓' : ('Niveau ' + S.prisonUnlockedLevel + ' / 5'); },
+      progressPct: function(S) { return S.prisonCompleted ? 100 : Math.round(((S.prisonUnlockedLevel - 1) / 5) * 100); },
+      action: function() { WorldMap.open('prison'); }
+    },
+    {
+      id: 'police',
+      kicker: 'CAMPAGNE DIFFÉRENTIELLE • MODE BRUTAL',
+      title: 'Campagne Police — Assaut Brutal',
+      theme: 'police',
+      desc: 'PV ×1.55, vitesse ×1.28, +35% de policiers ! Cappuccino & Sheriff Shooter prêtés gratuitement. Récompenses en Police Coins.',
+      badge: 'BRUTAL',
+      isLocked: function(S) { return !S.prisonCompleted; },
+      lockHint: 'Termine le Niveau 5 (Guardian) de l\'Event Prison pour débloquer.',
+      progressText: function(S) { return S.prisonCompleted ? ('Niveau ' + S.policeUnlockedLevel + ' / 5') : 'Verrouillé'; },
+      progressPct: function(S) { return S.prisonCompleted ? Math.round(((S.policeUnlockedLevel - 1) / 5) * 100) : 0; },
+      action: function() { WorldMap.open('police'); }
+    },
+    {
+      id: 'future_s2',
+      kicker: 'PROCHAIN EVENT • SAISON 2',
+      title: 'Nouvel Événement — Bientôt',
+      theme: 'future',
+      desc: 'Emplacement prêt pour le prochain événement majeur de FloraForge (nouvelle World Map, nouveaux zombies, plantes exclusives et boutique dédiée).',
+      badge: 'BIENTÔT',
+      isLocked: function() { return true; },
+      lockHint: 'Prochaine mise à jour majeure.',
+      progressText: function() { return 'À venir'; },
+      progressPct: function() { return 0; },
+      action: null
+    }
+  ],
+
+  openEventsHub: function() {
+    Audio.click();
+    this.showScreen('screen-events-hub');
+    this._renderEventsHub();
+  },
+
+  _renderEventsHub: function() {
+    var S = State;
+    var pc = document.getElementById('hubPrisonCoins');
+    var po = document.getElementById('hubPoliceCoins');
+    if (pc) pc.textContent = S.prisonCoins;
+    if (po) po.textContent = S.policeCoins;
+
+    var grid = document.getElementById('eventsHubGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    this.EVENTS_CATALOG.forEach(function(ev) {
+      var locked = ev.isLocked(S);
+      var card = document.createElement('div');
+      card.className = 'ev-hub-card theme-' + ev.theme + (locked ? ' locked' : '');
+      var pct = ev.progressPct(S);
+      card.innerHTML =
+        '<div class="ev-hub-top">' +
+          '<span class="ev-hub-kicker">' + ev.kicker + '</span>' +
+          '<span class="ev-hub-badge">' + (locked ? 'VERROUILLÉ' : ev.badge) + '</span>' +
+        '</div>' +
+        '<h3 class="ev-hub-title">' + ev.title + '</h3>' +
+        '<p class="ev-hub-desc">' + ev.desc + '</p>' +
+        '<div class="ev-hub-prog-wrap">' +
+          '<div class="ev-hub-prog-meta"><span>Progression</span><strong>' + ev.progressText(S) + '</strong></div>' +
+          '<div class="ev-hub-prog-bar"><div class="ev-hub-prog-fill" style="width:' + pct + '%"></div></div>' +
+        '</div>' +
+        (locked && ev.lockHint ? '<div class="ev-hub-lock-hint">' + ev.lockHint + '</div>' : '');
+
+      var btn = document.createElement('button');
+      if (locked) {
+        btn.className = 'wood-btn small crimson';
+        btn.textContent = ev.id === 'future_s2' ? 'Bientôt disponible' : 'Verrouillé';
+        btn.disabled = true;
+      } else {
+        btn.className = 'wood-btn small ' + (ev.theme === 'police' ? 'teal' : 'primary');
+        btn.textContent = 'Ouvrir la World Map →';
+        btn.onclick = function() { Audio.click(); ev.action(); };
+      }
+      card.appendChild(btn);
+      grid.appendChild(card);
+    });
+  },
 
   openEvents: function(tab) {
     Audio.click();
     if (tab === 'shop') {
+      var fromAct = document.getElementById('screen-worldmap').classList.contains('active')
+        ? State.actId
+        : 'hub';
+      State.shopReturnTo = (fromAct === 'prison' || fromAct === 'police') ? fromAct : 'hub';
       this.showScreen('screen-events');
-      this.setEventTab('shop');
+      this._renderEventShop();
       return;
     }
-    var mode = (tab === 'police' && State.prisonCompleted) ? 'police' : 'prison';
-    if (tab === 'police' && !State.prisonCompleted) {
-      this.toast('Termine le Niveau 5 (Guardian) de l\'Event Prison pour débloquer la Campagne Police !');
+    if (tab === 'prison') { WorldMap.open('prison'); return; }
+    if (tab === 'police') {
+      if (!State.prisonCompleted) {
+        this.toast('Termine le Niveau 5 (Guardian) de l\'Event Prison pour débloquer la Campagne Police !');
+        return;
+      }
+      WorldMap.open('police');
       return;
     }
-    WorldMap.open(mode);
+    this.openEventsHub();
   },
 
-  setEventTab: function(tab) {
-    this.eventTab = tab;
-    document.getElementById('evTabPrison').classList.toggle('active', tab === 'prison');
-    document.getElementById('evTabPolice').classList.toggle('active', tab === 'police');
-    document.getElementById('evTabShop').classList.toggle('active', tab === 'shop');
-    this._renderEvents();
+  closeEventShop: function() {
+    Audio.click();
+    if (State.shopReturnTo === 'prison' || State.shopReturnTo === 'police') {
+      WorldMap.open(State.shopReturnTo);
+    } else {
+      this.openEventsHub();
+    }
   },
 
-  _renderEvents: function() {
+  _renderEventShop: function() {
     var S = State, self = this;
     var pcEl = document.getElementById('evPrisonCoins');
     var poEl = document.getElementById('evPoliceCoins');
     if (pcEl) pcEl.textContent = S.prisonCoins;
     if (poEl) poEl.textContent = S.policeCoins;
+    var backBtn = document.getElementById('evShopBackBtn');
+    if (backBtn) {
+      backBtn.textContent = (S.shopReturnTo === 'prison' || S.shopReturnTo === 'police')
+        ? '← World Map'
+        : '← Hub Events';
+    }
 
     var box = document.getElementById('eventsContent');
     box.innerHTML = '';
 
-    if (this.eventTab === 'prison' || this.eventTab === 'police') {
-      var isPolice = this.eventTab === 'police';
-      if (isPolice && !S.prisonCompleted) {
-        box.innerHTML = '<div class="ev-lock-box"><h3>Campagne Police verrouillée</h3><p>Termine le Niveau 5 (Boss Guardian) de l\'Event Prison pour débloquer la Campagne Police, les Police Coins, Cappuccino et Sheriff Shooter !</p></div>';
-        return;
-      }
-      var maxUnl = isPolice ? S.policeUnlockedLevel : S.prisonUnlockedLevel;
-      var curLabel = isPolice ? 'Police Coins' : 'PC';
-      var intro = document.createElement('div');
-      intro.className = 'ev-banner ' + (isPolice ? 'police' : 'prison');
-      intro.innerHTML = isPolice
-        ? '<strong>CAMPAGNE POLICE (Mode Difficile)</strong> — PV & vitesse augmentés + 25% de policiers en plus ! <b>Cappuccino</b> &amp; <b>Sheriff Shooter</b> prêtés gratuitement. Gains : +5 ' + curLabel + '/vague, +15/niveau, +30 Guardian.'
-        : '<strong>EVENT PRISON</strong> — 5 longs niveaux jusqu\'au Boss Guardian. <b>Prisoner Shooter</b> prêté dès le Niv. 1 et <b>Guard Nut</b> dès le Niv. 3. Gains : +5 ' + curLabel + '/vague, +15/niveau, +30 Guardian.';
-      box.appendChild(intro);
-
-      for (var id = 1; id <= 5; id++) {
-        (function(lvlId) {
-          var cfg = Levels.getEventConfig(isPolice ? 'police' : 'prison', lvlId);
-          var locked = lvlId > maxUnl;
-          var card = document.createElement('div');
-          card.className = 'select-card' + (locked ? ' locked' : '');
-          card.innerHTML =
-            '<div class="card-emblem">' + (lvlId === 5 ? 'BOSS' : ('N' + lvlId)) + '</div>' +
-            '<div class="card-body"><div class="card-title">' + cfg.name + ' <small style="color:#ffd449">(' + cfg.waves + ' vagues)</small></div>' +
-            '<div class="card-desc">' + cfg.desc + '</div></div>' +
-            '<span class="pill-state ' + (locked ? 'closed' : 'open') + '">' + (locked ? 'Verrouillé' : 'Jouer') + '</span>';
-          if (!locked) {
-            card.onclick = function() {
-              Audio.click();
-              S.endlessMode = false;
-              S.eventMode = isPolice ? 'police' : 'prison';
-              S.eventLevelId = lvlId;
-              self.openPick();
-            };
-          }
-          box.appendChild(card);
-        })(id);
-      }
-      return;
-    }
-
-    // BOUTIQUE EVENT (PC & Police Coins)
     var shopIntro = document.createElement('div');
     shopIntro.className = 'ev-banner shop';
-    shopIntro.innerHTML = '<strong>BOUTIQUE FLORAFORGE</strong> — Achète les plantes de l\'Event pour les garder définitivement dans ton deck principal (Aventure &amp; Endless) !';
+    shopIntro.innerHTML = '<strong>BOUTIQUE FLORAFORGE</strong> — Achète les plantes des Events avec tes <b>PC</b> et <b>Police Coins</b> pour les garder définitivement dans ton deck principal (Aventure &amp; Endless) !';
     box.appendChild(shopIntro);
 
     var grid = document.createElement('div');
@@ -192,7 +254,7 @@ export const UI = {
           S.ownedEventPlants.push(pid);
           S.save(); Audio.fusion();
           self.toast(pd.name + ' ajouté à ton deck principal !');
-          self._renderEvents();
+          self._renderEventShop();
         };
       }
       item.appendChild(btn);
@@ -419,6 +481,7 @@ export const UI = {
     if (mp) mp.classList.toggle('active', State.multiPlant);
     var mb = document.getElementById('btnMute');
     if (mb) { mb.textContent = State.muted ? 'MUTE' : 'SFX'; mb.classList.toggle('muted', State.muted); }
+    this.updateFpsHud(60);
   },
 
   syncHeldSlot: function() {
@@ -491,6 +554,15 @@ export const UI = {
     }
   },
 
+  updateFpsHud: function(fps) {
+    var el = document.getElementById('hudFps');
+    if (!el) return;
+    if (!State.showFPS) { el.style.display = 'none'; return; }
+    el.style.display = 'inline-flex';
+    el.textContent = fps + ' FPS';
+    el.className = 'fps-pill ' + (fps >= 50 ? 'fps-good' : fps >= 30 ? 'fps-mid' : 'fps-bad');
+  },
+
   showWavePreview: function(show) {
     var tip = document.getElementById('wavePreviewTip');
     if (!tip) return;
@@ -544,7 +616,7 @@ export const UI = {
     ['easy', 'normal', 'hardcore'].forEach(function(d) {
       document.getElementById('diff-' + d).classList.toggle('selected', S.difficulty === d);
     });
-    [['swHP', S.showHPText], ['swLand', S.landscapeMode], ['swHoverSun', S.hoverSunCollect], ['swAutoSun', S.autoCollectSun], ['swSunRate', S.showSunRate]].forEach(function(m) {
+    [['swHP', S.showHPText], ['swLand', S.landscapeMode], ['swHoverSun', S.hoverSunCollect], ['swAutoSun', S.autoCollectSun], ['swSunRate', S.showSunRate], ['swFPS', S.showFPS]].forEach(function(m) {
       var b = document.getElementById(m[0]);
       b.textContent = m[1] ? 'ON' : 'OFF';
       b.classList.toggle('on', m[1]);

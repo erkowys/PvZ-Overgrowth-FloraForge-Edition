@@ -11,6 +11,7 @@ import { ModsAdmin } from './ui-mods-admin.js';
 
 export const Engine = {
   cv: null, rafId: null, lastTs: 0, _bound: false,
+  _fpsFrames: 0, _fpsLast: 0, currentFps: 60,
 
   start: function() {
     var S = State;
@@ -41,12 +42,23 @@ export const Engine = {
     else ModsAdmin.hideModMenu();
 
     this.lastTs = performance.now();
+    this._fpsLast = this.lastTs;
+    this._fpsFrames = 0;
+    this.currentFps = 60;
     this.stop();
     var self2 = this;
     function loop(ts) {
       self2.rafId = requestAnimationFrame(loop);
       var rawDt = Math.min((ts - self2.lastTs) / 1000, 0.05);
       self2.lastTs = ts;
+      self2._fpsFrames++;
+      var fElapsed = ts - self2._fpsLast;
+      if (fElapsed >= 450) {
+        self2.currentFps = Math.round((self2._fpsFrames * 1000) / fElapsed);
+        self2._fpsFrames = 0;
+        self2._fpsLast = ts;
+        UI.updateFpsHud(self2.currentFps);
+      }
       if (!S.paused) self2.step(rawDt * S.speedMult);
       Scene.draw();
     }
@@ -303,7 +315,7 @@ export const Engine = {
 
   _tickWaves: function(dtMs) {
     var S = State, cfg = this._activeCfg();
-    var alive = S.zombies.filter(function(z) { return !z.dead; }).length;
+    var alive = 0; for (var ai = 0; ai < S.zombies.length; ai++) if (!S.zombies[ai].dead) alive++;
 
     if (S.waveState === 'frozen') {
       S.waveTimer -= dtMs;
@@ -991,7 +1003,7 @@ export const Engine = {
       }
 
       // Gargantuar Smash : animation de 2 secondes (levée + impact au sol à 72% + onde de choc)
-      if (z.type === 'gargantuar') {
+      if (z.type === 'gargantuar' || z.type === 'guardian') {
         if (z.hp / z.maxHp < 0.5 && z.gargPhase === 1) {
           z.gargPhase = 2; z.originalSpeed = z.baseSpeed * 2; spd = z.originalSpeed;
           this.spawnShockwave(z.x, zy, S.cellW * 1.8, '#ff2200', 0.45);
@@ -1011,8 +1023,8 @@ export const Engine = {
             this.triggerShake(13, 0.38);
             for (var r2 = 0; r2 < S.ROWS; r2++) for (var c2 = 0; c2 < S.COLS; c2++) {
               if (S.grid[r2][c2] && Math.hypot(this.cx(c2) - hitX, this.cy(r2) - zy) < rad) {
-                S.grid[r2][c2].hp -= 480; this.spawnBurst(this.cx(c2), this.cy(r2), '#ff4400', 10);
-                if (S.grid[r2][c2].hp <= 0) S.grid[r2][c2] = null;
+                this.spawnBurst(this.cx(c2), this.cy(r2), '#ff4400', 10);
+                this._damagePlant(S.grid[r2][c2], r2, c2, 480, '#ff4400');
               }
             }
             Audio.boom(); UI.toast('SMASH ! 480 dégâts !');
@@ -1124,8 +1136,7 @@ export const Engine = {
       if (plAt && z.type !== 'sorcier_zombie' && z.type !== 'healer_zombie') {
         if (z.type === 'rugby_zombie' && z.charging) {
           var isTank = !!Plants.DATA[plAt.type].isTank;
-          plAt.hp -= isTank ? 100 : (plAt.maxHp + 10);
-          if (plAt.hp <= 0) S.grid[z.row][colAt] = null;
+          this._damagePlant(plAt, z.row, colAt, isTank ? 100 : (plAt.maxHp + 10), '#ff4444');
           z.charging = false; z.hasCharged = true; z.originalSpeed = z.baseSpeed;
           this.triggerShake(7, 0.24);
           this.spawnBurst(this.cx(colAt), this.cy(z.row), '#ff3300', 12); Audio.boom();
@@ -1182,7 +1193,7 @@ export const Engine = {
   _triggerChomperSwallow: function(pl, z, r, c) {
     var S = State, cDef = Plants.DATA[pl.type];
     var isIron = pl.type === 'iron_chomper';
-    if (z.type === 'gargantuar') {
+    if (z.type === 'gargantuar' || z.type === 'guardian') {
       // Le Boss ne peut pas être one-shot : énorme morsure critique 250 dmg !
       pl.chomperGauge = 0; pl.biteAnim = 1; pl.recoil = 1;
       this.spawnBiteFx(z.x, this.cy(r) - 14, true, isIron);
@@ -1284,9 +1295,7 @@ export const Engine = {
           if (d2 < bestD) { bestD = d2; bestP = { r: pr2, c: pc2, pl: cand }; }
         }
         if (bestP) {
-          bestP.pl.hp -= 35;
-          if (S.modsActive.dmg_teller) this.addFloat(this.cx(bestP.c), this.cy(bestP.r) - 20, '-35', '#55ffaa');
-          if (bestP.pl.hp <= 0) S.grid[bestP.r][bestP.c] = null;
+          this._damagePlant(bestP.pl, bestP.r, bestP.c, 35, '#55ffaa');
         }
         UI.toast('Lanterne explosée !');
       }

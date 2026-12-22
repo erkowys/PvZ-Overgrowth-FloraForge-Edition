@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PvZ: Overgrowth — FloraForge Edition v4.1 — Prison World Map, Balance & 60 FPS Boost</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v4.1.1 — Realistic Prison Map, Events Hub & Live FPS</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,13 +21,13 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">PRISON WORLD MAP &bull; v4.1</div>
+        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENTS HUB &amp; 60 FPS &bull; v4.1.1</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
             <span class="nav-title">Adventure</span>
           </button>
-          <button class="nav-btn crimson" onclick="OG.UI.openEvents()">
+          <button class="nav-btn crimson" onclick="OG.UI.openEventsHub()">
             <span class="nav-kicker">WORLD MAP &bull; PRISON &amp; POLICE</span>
             <span class="nav-title">Events</span>
           </button>
@@ -41,7 +41,7 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">PATCH NOTES</span>
-            <span class="nav-title">Changelog v4.1</span>
+            <span class="nav-title">Changelog v4.1.1</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
@@ -54,7 +54,7 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.1</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.1.1</span></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
@@ -91,9 +91,22 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v4.1.1</span>
+            <strong>&laquo; Realistic Prison Map, Events Hub &amp; True 60 FPS &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>World Map Prison &amp; Police ultra-r&eacute;aliste :</b> ciel d'orage avec lune voil&eacute;e et &eacute;clairs, skyline lointaine, blocs cellulaires nomm&eacute;s (Bloc A/B/C/X), ch&acirc;teau d'eau, antenne radio clignotante, mur d'enceinte arm&eacute; &agrave; barbel&eacute;s et panneaux haute tension, 4 miradors en treillis &agrave; projecteurs volum&eacute;triques, voitures de police &amp; fourgon SWAT &agrave; gyrophares clignotants, flaques d'eau, h&eacute;liport &laquo; H &raquo;, grand portail blind&eacute; du Boss Guardian et pluie fine anim&eacute;e.</li>
+            <li><b>Nouveau Centre des Events (pr&ecirc;t pour de futurs Events) :</b> portail extensible pr&eacute;sentant les campagnes actives (Prison &amp; Police) avec barres de progression et cartes extensibles pour les prochains Events.</li>
+            <li><b>Boutique 100% nettoy&eacute;e :</b> suppression des anciens onglets de niveaux dans la Boutique + retour intelligent vers la World Map exacte (Prison ou Police) ou le Hub Events.</li>
+            <li><b>Compteur FPS en direct + vrai boost fluidit&eacute; :</b> pastille <b>FPS</b> color&eacute;e dans le HUD (activable/d&eacute;sactivable dans Settings) + suppression totale des <code>createRadialGradient</code> / <code>createLinearGradient</code> et <code>setLineDash</code> dans les boucles de rendu en combat.</li>
+            <li><b>Correctifs de bugs :</b> Boss <b>Guardian</b> immunis&eacute; au one-shot du Chomper (250 dmg critiques comme Gargantuar) et gestion unifi&eacute;e des d&eacute;g&acirc;ts/boucliers sur Rugby, Gargantuar et Lantern Zombie.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v4.1</span>
             <strong>&laquo; Prison World Map, Balance &amp; FPS Overhaul &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>Vraie World Map Event Prison &amp; Campagne Police :</b> carte panoramique d&eacute;di&eacute;e (murs d'enceinte &agrave; barbel&eacute;s, blocs cellulaires, miradors avec projecteurs balayants, gyrophares en Campagne Police) + acc&egrave;s direct Boutique &amp; monnaies dans la barre sup&eacute;rieure.</li>
@@ -326,25 +339,39 @@
     </div>
   </section>
 
-  <!-- HUB EVENTS (PRISON, POLICE & BOUTIQUE v4.0) -->
+  <!-- PORTAIL DES EVENTS (EXTENSIBLE MULTI-EVENTS v4.1.1) -->
+  <section id="screen-events-hub" class="screen modal-bg">
+    <div class="stone-frame wide">
+      <header class="frame-head">
+        <div>
+          <div class="frame-kicker">PORTAIL SAISONNIER &bull; FLORAFORGE EVENTS</div>
+          <h2>Centre des Events</h2>
+        </div>
+        <div class="ev-currencies">
+          <span class="ev-coin prison">PC : <strong id="hubPrisonCoins">0</strong></span>
+          <span class="ev-coin police">Police Coins : <strong id="hubPoliceCoins">0</strong></span>
+          <button class="wood-btn amber small" onclick="OG.UI.openEvents('shop')">Boutique</button>
+        </div>
+        <button class="ghost-btn" onclick="OG.UI.openMenu()">&larr; Menu</button>
+      </header>
+      <div id="eventsHubGrid" class="ev-hub-grid"></div>
+    </div>
+  </section>
+
+  <!-- BOUTIQUE EVENT UNIQUEMENT (ZERO NIVEAUX DEDANS) -->
   <section id="screen-events" class="screen modal-bg">
     <div class="stone-frame wide">
       <header class="frame-head">
         <div>
-          <div class="frame-kicker">EVENTS &bull; v4.0</div>
-          <h2>Boutique &amp; Events</h2>
+          <div class="frame-kicker">BOUTIQUE EXCLUSIVE &bull; EVENTS</div>
+          <h2>Boutique FloraForge</h2>
         </div>
         <div class="ev-currencies">
           <span class="ev-coin prison">PC : <strong id="evPrisonCoins">0</strong></span>
           <span class="ev-coin police">Police Coins : <strong id="evPoliceCoins">0</strong></span>
         </div>
-        <button class="ghost-btn" onclick="OG.UI.openEvents('prison')">&larr; World Map</button>
+        <button id="evShopBackBtn" class="ghost-btn" onclick="OG.UI.closeEventShop()">&larr; Retour</button>
       </header>
-      <div class="tab-pills">
-        <button class="tab-pill active" id="evTabPrison" onclick="OG.UI.setEventTab('prison')">Event Prison</button>
-        <button class="tab-pill" id="evTabPolice" onclick="OG.UI.setEventTab('police')">Campagne Police</button>
-        <button class="tab-pill" id="evTabShop" onclick="OG.UI.setEventTab('shop')">Boutique</button>
-      </div>
       <div id="eventsContent" class="card-stack"></div>
     </div>
   </section>
@@ -525,6 +552,10 @@
           <button class="switch-btn on" id="swSunRate" onclick="OG.UI.toggleOpt('showSunRate')">ON</button>
         </div>
         <div class="set-row">
+          <span>Afficher le compteur FPS en direct en jeu</span>
+          <button class="switch-btn on" id="swFPS" onclick="OG.UI.toggleOpt('showFPS')">ON</button>
+        </div>
+        <div class="set-row">
           <span>Mode Paysage (HUD lat&eacute;ral)</span>
           <button class="switch-btn" id="swLand" onclick="OG.UI.toggleOpt('landscapeMode')">OFF</button>
         </div>
@@ -564,6 +595,7 @@
         </button>
       </div>
       <div class="hud-controls">
+        <span id="hudFps" class="fps-pill fps-good" title="Images par seconde en direct">60 FPS</span>
         <button id="btnMute" class="hud-icon-btn" onclick="OG.Engine.toggleMute()" title="Son (Touche Q)">SFX</button>
         <button id="btnSpeed" class="hud-icon-btn" onclick="OG.Engine.toggleSpeed()" title="Vitesse de jeu (Touche S)">1x</button>
         <button id="btnPause" class="hud-icon-btn" onclick="OG.Engine.togglePause()" title="Pause (Espace)">&#10074;&#10074;</button>
