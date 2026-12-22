@@ -168,6 +168,14 @@ export const ModsAdmin = {
     this.closeAdminPanel();
   },
 
+  async resetProgress() {
+    if (!confirm('Réinitialiser TOUTE la progression (niveaux, plantes, Events, pièces) ?')) return;
+    await State.resetSave();
+    this.closeAdminPanel();
+    UI.openMenu();
+    UI.toast('Progression entièrement réinitialisée !');
+  },
+
   showModMenu() {
     document.getElementById('modMenu').style.display = 'block';
     document.getElementById('modDrawerBody').style.display = 'block';

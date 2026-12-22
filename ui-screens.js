@@ -76,43 +76,49 @@ export const UI = {
   EVENTS_CATALOG: [
     {
       id: 'prison',
-      kicker: 'EVENT ACTIF • 5 NIVEAUX + BOSS',
-      title: 'Event Prison — Le Pénitencier',
+      kicker: 'EVENT ACTIF • 2 CAMPAGNES + BOSS',
+      title: 'Event Prison',
       theme: 'prison',
-      desc: 'Évasion déclenchée ! 5 niveaux intenses jusqu\'au Boss Guardian (+5 PC/vague, +15/niveau, +30 Boss). Prisoner Shooter & Guard Nut prêtés gratuitement.',
+      desc: 'Regroupe la campagne Event Prison (5 niveaux + Boss Guardian) et la Campagne Police (Mode Brutal), avec sa boutique exclusive et 4 plantes dédiées.',
       badge: 'ACTIF',
       isLocked: function() { return false; },
-      progressText: function(S) { return S.prisonCompleted ? 'Terminé (5/5) ✓' : ('Niveau ' + S.prisonUnlockedLevel + ' / 5'); },
-      progressPct: function(S) { return S.prisonCompleted ? 100 : Math.round(((S.prisonUnlockedLevel - 1) / 5) * 100); },
-      action: function() { WorldMap.open('prison'); }
-    },
-    {
-      id: 'police',
-      kicker: 'CAMPAGNE DIFFÉRENTIELLE • MODE BRUTAL',
-      title: 'Campagne Police — Assaut Brutal',
-      theme: 'police',
-      desc: 'PV ×1.55, vitesse ×1.28, +35% de policiers ! Cappuccino & Sheriff Shooter prêtés gratuitement. Récompenses en Police Coins.',
-      badge: 'BRUTAL',
-      isLocked: function(S) { return !S.prisonCompleted; },
-      lockHint: 'Termine le Niveau 5 (Guardian) de l\'Event Prison pour débloquer.',
-      progressText: function(S) { return S.prisonCompleted ? ('Niveau ' + S.policeUnlockedLevel + ' / 5') : 'Verrouillé'; },
-      progressPct: function(S) { return S.prisonCompleted ? Math.round(((S.policeUnlockedLevel - 1) / 5) * 100) : 0; },
-      action: function() { WorldMap.open('police'); }
+      progressText: function(S) {
+        var pDone = S.prisonCompleted ? 5 : Math.max(0, S.prisonUnlockedLevel - 1);
+        var poDone = S.prisonCompleted ? Math.max(0, S.policeUnlockedLevel - 1) : 0;
+        return 'Prison ' + pDone + '/5 • Police ' + poDone + '/5';
+      },
+      progressPct: function(S) {
+        var pDone = S.prisonCompleted ? 5 : Math.max(0, S.prisonUnlockedLevel - 1);
+        var poDone = S.prisonCompleted ? Math.max(0, S.policeUnlockedLevel - 1) : 0;
+        return Math.round(((pDone + poDone) / 10) * 100);
+      },
+      openMenu: function(ui) { ui.openEventMenu('prison'); }
     },
     {
       id: 'future_s2',
       kicker: 'PROCHAIN EVENT • SAISON 2',
       title: 'Nouvel Événement — Bientôt',
       theme: 'future',
-      desc: 'Emplacement prêt pour le prochain événement majeur de FloraForge (nouvelle World Map, nouveaux zombies, plantes exclusives et boutique dédiée).',
+      desc: 'Emplacement prêt pour le prochain événement majeur de FloraForge, avec son propre menu dédié, ses propres campagnes, pièces et boutique.',
       badge: 'BIENTÔT',
       isLocked: function() { return true; },
       lockHint: 'Prochaine mise à jour majeure.',
       progressText: function() { return 'À venir'; },
       progressPct: function() { return 0; },
-      action: null
+      openMenu: null
     }
   ],
+
+  renderCoinIcons: function(root) {
+    var scope = root || document;
+    scope.querySelectorAll('canvas.coin-icon').forEach(function(cv) {
+      var kind = cv.getAttribute('data-coin') || 'prison';
+      var ct = cv.getContext('2d');
+      ct.clearRect(0, 0, cv.width, cv.height);
+      var sc = Math.min(cv.width / 32, cv.height / 34);
+      PlantArt.coinIcon(ct, kind, cv.width / 2, cv.height / 2 + 1, sc);
+    });
+  },
 
   openEventsHub: function() {
     Audio.click();
@@ -121,12 +127,7 @@ export const UI = {
   },
 
   _renderEventsHub: function() {
-    var S = State;
-    var pc = document.getElementById('hubPrisonCoins');
-    var po = document.getElementById('hubPoliceCoins');
-    if (pc) pc.textContent = S.prisonCoins;
-    if (po) po.textContent = S.policeCoins;
-
+    var S = State, self = this;
     var grid = document.getElementById('eventsHubGrid');
     if (!grid) return;
     grid.innerHTML = '';
@@ -139,12 +140,12 @@ export const UI = {
       card.innerHTML =
         '<div class="ev-hub-top">' +
           '<span class="ev-hub-kicker">' + ev.kicker + '</span>' +
-          '<span class="ev-hub-badge">' + (locked ? 'VERROUILLÉ' : ev.badge) + '</span>' +
+          '<span class="ev-hub-badge">' + (locked ? 'BIENTÔT' : ev.badge) + '</span>' +
         '</div>' +
         '<h3 class="ev-hub-title">' + ev.title + '</h3>' +
         '<p class="ev-hub-desc">' + ev.desc + '</p>' +
         '<div class="ev-hub-prog-wrap">' +
-          '<div class="ev-hub-prog-meta"><span>Progression</span><strong>' + ev.progressText(S) + '</strong></div>' +
+          '<div class="ev-hub-prog-meta"><span>Progression globale</span><strong>' + ev.progressText(S) + '</strong></div>' +
           '<div class="ev-hub-prog-bar"><div class="ev-hub-prog-fill" style="width:' + pct + '%"></div></div>' +
         '</div>' +
         (locked && ev.lockHint ? '<div class="ev-hub-lock-hint">' + ev.lockHint + '</div>' : '');
@@ -152,12 +153,91 @@ export const UI = {
       var btn = document.createElement('button');
       if (locked) {
         btn.className = 'wood-btn small crimson';
-        btn.textContent = ev.id === 'future_s2' ? 'Bientôt disponible' : 'Verrouillé';
+        btn.textContent = 'Bientôt disponible';
         btn.disabled = true;
       } else {
-        btn.className = 'wood-btn small ' + (ev.theme === 'police' ? 'teal' : 'primary');
+        btn.className = 'wood-btn small primary';
+        btn.textContent = 'Entrer dans l\'Event →';
+        btn.onclick = function() { Audio.click(); ev.openMenu(self); };
+      }
+      card.appendChild(btn);
+      grid.appendChild(card);
+    });
+  },
+
+  openEventMenu: function(eventId) {
+    Audio.click();
+    if (eventId === 'prison') {
+      this.showScreen('screen-event-prison');
+      this._renderEventPrisonMenu();
+    } else {
+      this.openEventsHub();
+    }
+  },
+
+  _renderEventPrisonMenu: function() {
+    var S = State;
+    var pc = document.getElementById('epPrisonCoins');
+    var po = document.getElementById('epPoliceCoins');
+    if (pc) pc.textContent = S.prisonCoins;
+    if (po) po.textContent = S.policeCoins;
+    this.renderCoinIcons(document.getElementById('screen-event-prison'));
+
+    var grid = document.getElementById('eventPrisonCampaigns');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    var campaigns = [
+      {
+        id: 'prison',
+        kicker: 'CAMPAGNE 1 • 5 NIVEAUX + BOSS GUARDIAN',
+        title: 'Event Prison — L\'Évasion',
+        theme: 'prison',
+        badge: S.prisonCompleted ? 'TERMINÉ ✓' : 'ACTIF',
+        desc: '5 niveaux intenses jusqu\'au Boss Guardian. Prisoner Shooter & Guard Nut prêtés gratuitement. Récompenses en Prison Coins.',
+        locked: false,
+        progText: S.prisonCompleted ? 'Terminé (5/5) ✓' : ('Niveau ' + S.prisonUnlockedLevel + ' / 5'),
+        progPct: S.prisonCompleted ? 100 : Math.round(((S.prisonUnlockedLevel - 1) / 5) * 100)
+      },
+      {
+        id: 'police',
+        kicker: 'CAMPAGNE 2 • MODE BRUTAL',
+        title: 'Campagne Police — Assaut Brutal',
+        theme: 'police',
+        badge: 'BRUTAL',
+        desc: 'PV ×1.55, vitesse ×1.28, +35% de policiers ! Cappuccino & Sheriff Shooter prêtés gratuitement. Récompenses en Police Coins.',
+        locked: !S.prisonCompleted,
+        lockHint: 'Termine le Niveau 5 (Boss Guardian) de la Campagne Prison pour débloquer.',
+        progText: S.prisonCompleted ? ('Niveau ' + S.policeUnlockedLevel + ' / 5') : 'Verrouillé',
+        progPct: S.prisonCompleted ? Math.round(((S.policeUnlockedLevel - 1) / 5) * 100) : 0
+      }
+    ];
+
+    campaigns.forEach(function(cp) {
+      var card = document.createElement('div');
+      card.className = 'ev-hub-card theme-' + cp.theme + (cp.locked ? ' locked' : '');
+      card.innerHTML =
+        '<div class="ev-hub-top">' +
+          '<span class="ev-hub-kicker">' + cp.kicker + '</span>' +
+          '<span class="ev-hub-badge">' + (cp.locked ? 'VERROUILLÉ' : cp.badge) + '</span>' +
+        '</div>' +
+        '<h3 class="ev-hub-title">' + cp.title + '</h3>' +
+        '<p class="ev-hub-desc">' + cp.desc + '</p>' +
+        '<div class="ev-hub-prog-wrap">' +
+          '<div class="ev-hub-prog-meta"><span>Progression</span><strong>' + cp.progText + '</strong></div>' +
+          '<div class="ev-hub-prog-bar"><div class="ev-hub-prog-fill" style="width:' + cp.progPct + '%"></div></div>' +
+        '</div>' +
+        (cp.locked && cp.lockHint ? '<div class="ev-hub-lock-hint">' + cp.lockHint + '</div>' : '');
+
+      var btn = document.createElement('button');
+      if (cp.locked) {
+        btn.className = 'wood-btn small crimson';
+        btn.textContent = 'Verrouillé';
+        btn.disabled = true;
+      } else {
+        btn.className = 'wood-btn small ' + (cp.theme === 'police' ? 'teal' : 'primary');
         btn.textContent = 'Ouvrir la World Map →';
-        btn.onclick = function() { Audio.click(); ev.action(); };
+        btn.onclick = function() { Audio.click(); WorldMap.open(cp.id); };
       }
       card.appendChild(btn);
       grid.appendChild(card);
@@ -167,10 +247,10 @@ export const UI = {
   openEvents: function(tab) {
     Audio.click();
     if (tab === 'shop') {
-      var fromAct = document.getElementById('screen-worldmap').classList.contains('active')
+      var fromMap = document.getElementById('screen-worldmap').classList.contains('active');
+      State.shopReturnTo = (fromMap && (State.actId === 'prison' || State.actId === 'police'))
         ? State.actId
-        : 'hub';
-      State.shopReturnTo = (fromAct === 'prison' || fromAct === 'police') ? fromAct : 'hub';
+        : 'event_prison';
       this.showScreen('screen-events');
       this._renderEventShop();
       return;
@@ -192,7 +272,7 @@ export const UI = {
     if (State.shopReturnTo === 'prison' || State.shopReturnTo === 'police') {
       WorldMap.open(State.shopReturnTo);
     } else {
-      this.openEventsHub();
+      this.openEventMenu('prison');
     }
   },
 
@@ -206,15 +286,16 @@ export const UI = {
     if (backBtn) {
       backBtn.textContent = (S.shopReturnTo === 'prison' || S.shopReturnTo === 'police')
         ? '← World Map'
-        : '← Hub Events';
+        : '← Menu Event Prison';
     }
+    this.renderCoinIcons(document.getElementById('screen-events'));
 
     var box = document.getElementById('eventsContent');
     box.innerHTML = '';
 
     var shopIntro = document.createElement('div');
     shopIntro.className = 'ev-banner shop';
-    shopIntro.innerHTML = '<strong>BOUTIQUE FLORAFORGE</strong> — Achète les plantes des Events avec tes <b>PC</b> et <b>Police Coins</b> pour les garder définitivement dans ton deck principal (Aventure &amp; Endless) !';
+    shopIntro.innerHTML = '<strong>BOUTIQUE EVENT PRISON</strong> — Débloque définitivement les plantes de l\'Event pour ton deck principal (Aventure &amp; Endless) !';
     box.appendChild(shopIntro);
 
     var grid = document.createElement('div');
@@ -224,7 +305,8 @@ export const UI = {
       var owned = S.ownedEventPlants.indexOf(pid) >= 0;
       var isPol = pd.shopCurrency === 'police';
       var bal = isPol ? S.policeCoins : S.prisonCoins;
-      var curName = isPol ? 'Police Coins' : 'PC';
+      var curKind = isPol ? 'police' : 'prison';
+      var curName = isPol ? 'Police Coins' : 'Prison Coins';
       var reqLocked = (pid === 'guard_nut' && S.prisonUnlockedLevel < 3 && !S.prisonCompleted) || (isPol && !S.prisonCompleted);
 
       var item = document.createElement('div');
@@ -247,7 +329,7 @@ export const UI = {
         btn.disabled = true;
       } else {
         btn.className = 'wood-btn small ' + (bal >= pd.shopPrice ? 'primary' : 'amber');
-        btn.textContent = 'Acheter : ' + pd.shopPrice + ' ' + curName;
+        btn.innerHTML = 'Acheter : ' + pd.shopPrice + ' <canvas class="coin-icon" data-coin="' + curKind + '" width="22" height="22"></canvas>';
         btn.onclick = function() {
           if (bal < pd.shopPrice) { Audio.error(); self.toast('Pas assez de ' + curName + ' !'); return; }
           if (isPol) S.policeCoins -= pd.shopPrice; else S.prisonCoins -= pd.shopPrice;
@@ -261,6 +343,7 @@ export const UI = {
       grid.appendChild(item);
     });
     box.appendChild(grid);
+    this.renderCoinIcons(box);
   },
 
   _getAvailablePlantsForPick: function() {

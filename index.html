@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PvZ: Overgrowth — FloraForge Edition v4.1.1 — Realistic Prison Map, Events Hub & Live FPS</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v4.1.2 — Dedicated Event Menus, Coin Sprites & Admin Reset</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,7 +21,7 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENTS HUB &amp; 60 FPS &bull; v4.1.1</div>
+        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENT PRISON &bull; v4.1.2</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
@@ -41,7 +41,7 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">PATCH NOTES</span>
-            <span class="nav-title">Changelog v4.1.1</span>
+            <span class="nav-title">Changelog v4.1.2</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
@@ -54,7 +54,7 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.1.1</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.1.2</span></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
@@ -91,9 +91,21 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v4.1.2</span>
+            <strong>&laquo; Dedicated Event Menus, Coin Sprites &amp; Balance &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>S&eacute;lecteur d'Events &eacute;pur&eacute; + Menu d&eacute;di&eacute; par Event :</b> le s&eacute;lecteur d'Events n'affiche plus de boutique ni de pi&egrave;ces de Prison. Cliquer sur <b>Event Prison</b> ouvre son propre menu d&eacute;di&eacute; regroupant les <b>2 campagnes (Prison &amp; Police)</b> ainsi que sa Boutique.</li>
+            <li><b>Sprites custom pour les pi&egrave;ces (fini le texte &laquo; PC &raquo;) :</b> les <b>Prison Coins</b> affichent un vrai sprite de pi&egrave;ce avec <b>boulet de prison &amp; cha&icirc;ne</b>, et les <b>Police Coins</b> affichent une pi&egrave;ce coiff&eacute;e d'un <b>k&eacute;pi de policier</b>.</li>
+            <li><b><code>Prisoner Shooter</code> r&eacute;&eacute;quilibr&eacute; :</b> lance d&eacute;sormais son gros boulet m&eacute;tallique tous les <b>5 tirs</b> (au lieu de 3).</li>
+            <li><b>Panneau Admin &amp; Fix Guardian :</b> ajout du bouton <b>R&eacute;initialiser la progression</b> dans le Panneau Admin + correctif emp&ecirc;chant le Boss Guardian de d&eacute;clencher le Smash du Gargantuar.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v4.1.1</span>
             <strong>&laquo; Realistic Prison Map, Events Hub &amp; True 60 FPS &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>World Map Prison &amp; Police ultra-r&eacute;aliste :</b> ciel d'orage avec lune voil&eacute;e et &eacute;clairs, skyline lointaine, blocs cellulaires nomm&eacute;s (Bloc A/B/C/X), ch&acirc;teau d'eau, antenne radio clignotante, mur d'enceinte arm&eacute; &agrave; barbel&eacute;s et panneaux haute tension, 4 miradors en treillis &agrave; projecteurs volum&eacute;triques, voitures de police &amp; fourgon SWAT &agrave; gyrophares clignotants, flaques d'eau, h&eacute;liport &laquo; H &raquo;, grand portail blind&eacute; du Boss Guardian et pluie fine anim&eacute;e.</li>
@@ -339,18 +351,13 @@
     </div>
   </section>
 
-  <!-- PORTAIL DES EVENTS (EXTENSIBLE MULTI-EVENTS v4.1.1) -->
+  <!-- SELECTEUR D'EVENTS (ZERO BOUTIQUE PRISON, ZERO PIECES) -->
   <section id="screen-events-hub" class="screen modal-bg">
     <div class="stone-frame wide">
       <header class="frame-head">
         <div>
-          <div class="frame-kicker">PORTAIL SAISONNIER &bull; FLORAFORGE EVENTS</div>
-          <h2>Centre des Events</h2>
-        </div>
-        <div class="ev-currencies">
-          <span class="ev-coin prison">PC : <strong id="hubPrisonCoins">0</strong></span>
-          <span class="ev-coin police">Police Coins : <strong id="hubPoliceCoins">0</strong></span>
-          <button class="wood-btn amber small" onclick="OG.UI.openEvents('shop')">Boutique</button>
+          <div class="frame-kicker">S&Eacute;LECTEUR D'&Eacute;V&Eacute;NEMENTS &bull; FLORAFORGE</div>
+          <h2>Choisir un Event</h2>
         </div>
         <button class="ghost-btn" onclick="OG.UI.openMenu()">&larr; Menu</button>
       </header>
@@ -358,17 +365,36 @@
     </div>
   </section>
 
-  <!-- BOUTIQUE EVENT UNIQUEMENT (ZERO NIVEAUX DEDANS) -->
-  <section id="screen-events" class="screen modal-bg">
-    <div class="stone-frame wide">
+  <!-- MENU DEDIE : EVENT PRISON (REGROUPE CAMPAGNE PRISON + CAMPAGNE POLICE + BOUTIQUE) -->
+  <section id="screen-event-prison" class="screen modal-bg">
+    <div class="stone-frame wide prison-menu-frame">
       <header class="frame-head">
         <div>
-          <div class="frame-kicker">BOUTIQUE EXCLUSIVE &bull; EVENTS</div>
-          <h2>Boutique FloraForge</h2>
+          <div class="frame-kicker" style="color:#ff9e4a;">EVENT SAISONNIER &bull; LE P&Eacute;NITENCIER</div>
+          <h2>Event Prison</h2>
         </div>
         <div class="ev-currencies">
-          <span class="ev-coin prison">PC : <strong id="evPrisonCoins">0</strong></span>
-          <span class="ev-coin police">Police Coins : <strong id="evPoliceCoins">0</strong></span>
+          <span class="ev-coin prison" title="Prison Coins"><canvas class="coin-icon" data-coin="prison" width="26" height="26"></canvas><strong id="epPrisonCoins">0</strong></span>
+          <span class="ev-coin police" title="Police Coins"><canvas class="coin-icon" data-coin="police" width="26" height="26"></canvas><strong id="epPoliceCoins">0</strong></span>
+          <button class="wood-btn amber small" onclick="OG.UI.openEvents('shop')">Boutique</button>
+        </div>
+        <button class="ghost-btn" onclick="OG.UI.openEventsHub()">&larr; Events</button>
+      </header>
+      <div id="eventPrisonCampaigns" class="ev-hub-grid"></div>
+    </div>
+  </section>
+
+  <!-- BOUTIQUE EVENT PRISON (ZERO NIVEAUX DEDANS) -->
+  <section id="screen-events" class="screen modal-bg">
+    <div class="stone-frame wide prison-menu-frame">
+      <header class="frame-head">
+        <div>
+          <div class="frame-kicker" style="color:#ff9e4a;">BOUTIQUE EXCLUSIVE &bull; EVENT PRISON</div>
+          <h2>Boutique de la Prison</h2>
+        </div>
+        <div class="ev-currencies">
+          <span class="ev-coin prison" title="Prison Coins"><canvas class="coin-icon" data-coin="prison" width="26" height="26"></canvas><strong id="evPrisonCoins">0</strong></span>
+          <span class="ev-coin police" title="Police Coins"><canvas class="coin-icon" data-coin="police" width="26" height="26"></canvas><strong id="evPoliceCoins">0</strong></span>
         </div>
         <button id="evShopBackBtn" class="ghost-btn" onclick="OG.UI.closeEventShop()">&larr; Retour</button>
       </header>
@@ -415,8 +441,8 @@
         <button id="wmBtnPrison" class="ghost-btn dark active" onclick="OG.UI.openEvents('prison')">Prison</button>
         <button id="wmBtnPolice" class="ghost-btn dark" onclick="OG.UI.openEvents('police')">Police</button>
         <button class="wood-btn amber small" onclick="OG.UI.openEvents('shop')">Boutique</button>
-        <span class="ev-coin prison">PC : <strong id="wmPC">0</strong></span>
-        <span class="ev-coin police">Police : <strong id="wmPoliceC">0</strong></span>
+        <span class="ev-coin prison" title="Prison Coins"><canvas class="coin-icon" data-coin="prison" width="24" height="24"></canvas><strong id="wmPC">0</strong></span>
+        <span class="ev-coin police" title="Police Coins"><canvas class="coin-icon" data-coin="police" width="24" height="24"></canvas><strong id="wmPoliceC">0</strong></span>
       </div>
     </div>
     <div id="wmTooltip" class="wm-tooltip">
@@ -672,6 +698,7 @@
         <button class="wood-btn primary small" onclick="OG.ModsAdmin.unlockAllPlants()">D&eacute;bloquer toutes les Plantes</button>
         <button class="wood-btn teal small" onclick="OG.ModsAdmin.unlockAllLevels()">D&eacute;bloquer Niveaux + Acte 2</button>
         <button class="wood-btn amber small" onclick="OG.ModsAdmin.enableModMenu()">Activer le Mod Menu en jeu</button>
+        <button class="wood-btn crimson small" onclick="OG.ModsAdmin.resetProgress()">R&eacute;initialiser la progression</button>
       </div>
     </div>
   </div>

@@ -894,7 +894,7 @@ export const PlantArt = {
     var t = f || 0;
     var bob = Math.sin(t * 0.09) * 2.0;
     var attack = fx.recoil || 0;
-    var charged = (fx.shotCount || 0) === 2; // Prochain tir = boulet !
+    var charged = (fx.shotCount || 0) === 4; // Prochain tir (5e) = boulet !
     var deathP = fx.deathP || 0;
     var blink = (t % 230) < 6;
 
@@ -1304,6 +1304,55 @@ export const PlantArt = {
       ct.beginPath(); ct.moveTo(-7, -3); ct.lineTo(-10.5, -5.5); ct.lineTo(-8.5, -0.5); ct.closePath(); ct.fill();
       ct.fillStyle = '#14380c'; ct.beginPath(); ct.arc(-1.2, -2, 1.3, 0, Math.PI * 2); ct.fill();
       ct.restore();
+    }
+    ct.restore();
+  },
+
+  coinIcon: function(ct, kind, cx, cy, sc) {
+    ct.save();
+    ct.translate(cx, cy);
+    ct.scale(sc || 1, sc || 1);
+    if (kind === 'police') {
+      // Pièce dorée/bleue Police + Képi de policier coiffant la pièce !
+      ct.fillStyle = '#205298'; ct.strokeStyle = '#101824'; ct.lineWidth = 2;
+      ct.beginPath(); ct.arc(0, 3, 12, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.strokeStyle = '#ffd449'; ct.lineWidth = 1.6;
+      ct.beginPath(); ct.arc(0, 3, 9.2, 0, Math.PI * 2); ct.stroke();
+      // Étoile de shérif / police au centre de la pièce
+      ct.fillStyle = '#ffe066';
+      ct.beginPath();
+      for (var i = 0; i < 10; i++) {
+        var a = -Math.PI / 2 + i * Math.PI / 5;
+        var rad = i % 2 === 0 ? 5.2 : 2.3;
+        if (i === 0) ct.moveTo(Math.cos(a) * rad, 3 + Math.sin(a) * rad);
+        else ct.lineTo(Math.cos(a) * rad, 3 + Math.sin(a) * rad);
+      }
+      ct.closePath(); ct.fill();
+      // Képi de policier au sommet de la pièce
+      ct.fillStyle = '#183058'; ct.strokeStyle = '#0e141e'; ct.lineWidth = 1.6;
+      ct.beginPath();
+      ct.moveTo(-11, -6); ct.lineTo(-13, -13); ct.quadraticCurveTo(0, -17, 13, -13); ct.lineTo(11, -6);
+      ct.closePath(); ct.fill(); ct.stroke();
+      ct.fillStyle = '#ffd449'; ct.fillRect(-10.5, -8, 21, 2.2);
+      ct.fillStyle = '#0d1218';
+      ct.beginPath(); ct.ellipse(0, -5.5, 11.5, 2.4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#ffe878'; ct.beginPath(); ct.arc(0, -11.5, 2.1, 0, Math.PI * 2); ct.fill();
+    } else {
+      // Pièce cuivrée/orange Prison ornée d'un boulet de prison + chaîne !
+      ct.fillStyle = '#d96b1c'; ct.strokeStyle = '#181412'; ct.lineWidth = 2;
+      ct.beginPath(); ct.arc(0, 1, 13, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#383f48'; ct.strokeStyle = '#f8a852'; ct.lineWidth = 1.5;
+      ct.beginPath(); ct.arc(0, 1, 9.8, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      // Chaîne en acier vers le haut droit
+      ct.strokeStyle = '#c4d0dc'; ct.lineWidth = 1.8;
+      ct.beginPath(); ct.moveTo(1, -1); ct.quadraticCurveTo(6, -6, 9, -8); ct.stroke();
+      ct.fillStyle = '#9aa8b8';
+      ct.beginPath(); ct.arc(7, -6, 1.8, 0, Math.PI * 2); ct.fill();
+      // Gros boulet métallique de prison au centre de la pièce
+      ct.fillStyle = '#586470'; ct.strokeStyle = '#101418'; ct.lineWidth = 1.6;
+      ct.beginPath(); ct.arc(-1.5, 3, 6.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#d4e0ec';
+      ct.beginPath(); ct.arc(-3.5, 1, 1.8, 0, Math.PI * 2); ct.fill();
     }
     ct.restore();
   },

@@ -163,11 +163,11 @@ export const Plants = {
     // ── PLANTES EVENT PRISON & CAMPAGNE POLICE (v4.0) ──
     prisoner_shooter: {
       id: 'prisoner_shooter', name: 'Prisoner Shooter', role: 'Event Prison',
-      cost: 100, hp: 110, dmg: 20, chargedDmg: 60, rate: '2.3s (3e tir = 60)', cooldown: 7500,
+      cost: 100, hp: 110, dmg: 20, chargedDmg: 60, rate: '2.3s (5e tir = 60)', cooldown: 7500,
       shootInterval: 2300, projSpeed: 315, topPx: 68,
       isEventPlant: true, eventCamp: 'prison', shopCurrency: 'prison', shopPrice: 300, unlockAtLevel: 1,
-      ability: { name: 'Boulet Enchaîné', desc: 'Tire des pois vert foncé (20 dmg). Tous les 3 tirs, lance son gros boulet métallique qui inflige 3× les dégâts (60 dmg).' },
-      desc: 'Un vétéran balafré vert foncé enchaîné à un lourd boulet métallique. Redoutable tous les 3 tirs.'
+      ability: { name: 'Boulet Enchaîné', desc: 'Tire des pois vert foncé (20 dmg). Tous les 5 tirs, lance son gros boulet métallique qui inflige 3× les dégâts (60 dmg).' },
+      desc: 'Un vétéran balafré vert foncé enchaîné à un lourd boulet métallique. Redoutable tous les 5 tirs.'
     },
     guard_nut: {
       id: 'guard_nut', name: 'Guard Nut', role: 'Tank Event Prison',

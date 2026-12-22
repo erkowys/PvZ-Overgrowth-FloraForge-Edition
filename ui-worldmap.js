@@ -64,6 +64,7 @@ export const WorldMap = {
       var pcE = document.getElementById('wmPC'), poE = document.getElementById('wmPoliceC');
       if (pcE) pcE.textContent = State.prisonCoins;
       if (poE) poE.textContent = State.policeCoins;
+      UI.renderCoinIcons(evBar);
     }
     document.getElementById('wmTooltip').style.display = 'none';
     this.cv = document.getElementById('worldMapCanvas');
@@ -199,7 +200,7 @@ export const WorldMap = {
     return Math.max(0, Math.min(Math.max(0, this.worldW - this.w), x));
   },
 
-  back: function() { this.stop(); if (this._isEventAct()) UI.openEventsHub(); else UI.openActs(State.chapterIdx); },
+  back: function() { this.stop(); if (this._isEventAct()) UI.openEventMenu('prison'); else UI.openActs(State.chapterIdx); },
   stop: function() { if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; } },
   resize: function() {
     if (!this.cv) return;

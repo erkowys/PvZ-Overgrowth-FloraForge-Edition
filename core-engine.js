@@ -171,7 +171,7 @@ export const Engine = {
       if (label) UI.toast('+' + amount + ' Police Coins (' + label + ')');
     } else if (S.eventMode === 'prison' || S.endlessMode) {
       S.prisonCoins += amount; S.save();
-      if (label) UI.toast('+' + amount + ' PC (' + label + ')');
+      if (label) UI.toast('+' + amount + ' Prison Coins (' + label + ')');
     }
   },
 
@@ -643,7 +643,7 @@ export const Engine = {
                 Audio.shoot();
               } else if (pl.type === 'prisoner_shooter') {
                 pl.shotCount = (pl.shotCount || 0) + 1;
-                if (pl.shotCount >= 3) {
+                if (pl.shotCount >= 5) {
                   pl.shotCount = 0;
                   S.projectiles.push({ x: px, y: py, row: r, dmg: pDef.chargedDmg || 60, speed: (pDef.projSpeed || 315) * 0.92, type: 'iron_ball' });
                   Audio.boom();
@@ -1003,7 +1003,7 @@ export const Engine = {
       }
 
       // Gargantuar Smash : animation de 2 secondes (levée + impact au sol à 72% + onde de choc)
-      if (z.type === 'gargantuar' || z.type === 'guardian') {
+      if (z.type === 'gargantuar') {
         if (z.hp / z.maxHp < 0.5 && z.gargPhase === 1) {
           z.gargPhase = 2; z.originalSpeed = z.baseSpeed * 2; spd = z.originalSpeed;
           this.spawnShockwave(z.x, zy, S.cellW * 1.8, '#ff2200', 0.45);
@@ -1660,9 +1660,9 @@ export const Engine = {
       if (S.eventLevelId >= S.prisonUnlockedLevel) S.prisonUnlockedLevel = Math.min(5, S.eventLevelId + 1);
       if (S.eventLevelId === 5) {
         S.prisonCompleted = true;
-        subTxt = '+15 PC ! Campagne Police débloquée !';
+        subTxt = '+15 Prison Coins ! Campagne Police débloquée !';
       } else if (S.eventLevelId === 2) {
-        subTxt = '+15 PC ! Guard Nut disponible dès le Niveau 3 !';
+        subTxt = '+15 Prison Coins ! Guard Nut disponible dès le Niveau 3 !';
       } else {
         subTxt = '+15 Prison Coins gagnés !';
       }
