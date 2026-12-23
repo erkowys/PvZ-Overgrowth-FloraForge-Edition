@@ -1342,7 +1342,7 @@ export const WorldMap = {
       c.fillText(playable && unlocked ? String(id) : '-', p.x, p.y);
       if (done) this._drawStar(c, p.x + 25, p.y - 25, 13, '#ffd449', '#7a4800');
       c.font = '900 14px sans-serif'; c.fillStyle = isBoss ? '#ff9988' : (dark ? '#c8ffe0' : '#122e0c');
-      c.fillText(playable ? (isBoss ? (isEv ? 'BOSS • Guardian' : 'BOSS • Lv.10') : ('Level ' + id)) : 'Soon', p.x, p.y + 49);
+      c.fillText(playable ? (isBoss ? (State.actId === 'prison' ? 'BOSS • Kingpin' : State.actId === 'police' ? 'BOSS • Guardian' : 'BOSS • Lv.10') : ('Level ' + id)) : 'Soon', p.x, p.y + 49);
     }
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   },
@@ -1409,7 +1409,7 @@ export const WorldMap = {
     document.getElementById('wmTtDiff').textContent = 'x' + cfg.diffMult.toFixed(1);
     document.getElementById('wmTtDesc').textContent = cfg.desc;
     document.getElementById('wmTtMeta').textContent = isEv
-      ? (cfg.waves + ' vagues • +5/vague, +15/niveau' + (cfg.hasGuardian ? ', +30 Guardian' : ''))
+      ? (cfg.waves + ' vagues • +5/vague, +15/niveau' + (cfg.hasKingpin ? ', +30 Kingpin' : cfg.hasGuardian ? ', +30 Guardian' : ''))
       : (cfg.waves + ' vagues' + (cfg.unlocks ? ' • Débloque : ' + Plants.DATA[cfg.unlocks].name : ''));
     tt.style.left = Math.max(16, Math.min(screenX + 36, this.w - 285)) + 'px';
     tt.style.top = Math.max(pos.y - 84, 72) + 'px';

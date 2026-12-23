@@ -15,6 +15,9 @@ export const ZombieArt = {
     };
     if (def.isGargantuar) { this._drawGargantuar(ct, frame, ratio, z); return; }
     if (def.isGuardian) { this._drawGuardian(ct, frame, ratio, z); return; }
+    if (def.isKingpin) { this._drawKingpin(ct, frame, ratio, z); return; }
+    if (def.isBrawlerPrisoner) { this._drawBrawlerPrisoner(ct, frame, ratio, z); return; }
+    if (def.isRiot) { this._drawRiotZombie(ct, frame, ratio, z); return; }
     if (def.isPrisoner) { this._drawPrisoner(ct, frame, ratio, z); return; }
     if (def.isChained) { this._drawChained(ct, frame, ratio, z); return; }
     if (def.isRunner) { this._drawRunner(ct, frame, ratio, z); return; }
@@ -1122,11 +1125,224 @@ export const ZombieArt = {
     ct.restore(); ct.restore();
   },
 
+
+  // ── 8. BRAWLER PRISONNIER (v4.2) : détenu bagarreur avec plateau de cantine en bouclier -> Furie quand brisé ! ──
+  _drawBrawlerPrisoner: function(ct, frame, ratio, z) {
+    var t = frame || 0, flash = (z.hitFlash || 0) > 0, dead = !!z.dead, dp = z.deathProgress || 0;
+    var eating = !!z.eating;
+    var enraged = !!z.enraged;
+    var hasTray = (z.shieldHp === undefined) ? true : (z.shieldHp > 0);
+    var walk = (t === 0 || eating || dead) ? 0 : Math.sin(t * (enraged ? 1.25 : 0.72));
+    var bob = eating ? Math.sin(t * (enraged ? 3.2 : 2.1)) * 2.4 : -Math.abs(walk) * 2.5;
+    var skin = flash ? '#ffffff' : (enraged ? '#a2b86e' : '#89ad6e');
+    var suit = flash ? '#ffffff' : (enraged ? '#d83814' : '#eb6a18');
+
+    ct.save();
+    if (dead) { ct.globalAlpha = Math.max(0, 1 - dp); ct.translate(dp * 14, dp * 8); ct.rotate(dp * 1.25); }
+    ct.fillStyle = 'rgba(0,0,0,0.32)'; ct.beginPath(); ct.ellipse(0, 1, 18, 4.8, 0, 0, Math.PI * 2); ct.fill();
+
+    // Jambes musclées
+    [[-4, walk * 0.36], [4, -walk * 0.36]].forEach(function(lg) {
+      ct.save(); ct.translate(lg[0], -16); ct.rotate(lg[1]);
+      ct.fillStyle = flash ? '#fff' : '#a8440c'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 2;
+      ct.fillRect(-4.2, 0, 8.4, 13); ct.strokeRect(-4.2, 0, 8.4, 13);
+      ct.fillStyle = '#221c18'; ct.beginPath(); ct.ellipse(-2, 14, 6.8, 3.2, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+    });
+
+    ct.save(); ct.translate(0, -15 + bob); ct.rotate(enraged ? -0.20 : (eating ? -0.15 : -0.07));
+
+    // Torse débardeur orange déchiré + bandage aux avant-bras
+    ct.fillStyle = suit; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.fillRect(-13, -26, 26, 26); ct.strokeRect(-13, -26, 26, 26);
+    ct.fillStyle = '#f2ede0'; ct.fillRect(-10, -25, 20, 4);
+
+    // Tête de bagarreur + cicatrice + bandeau
+    ct.fillStyle = skin; ct.strokeStyle = this.INK; ct.lineWidth = 2.1;
+    ct.beginPath(); ct.ellipse(-1, -39, 13.5, 13, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = enraged ? '#ff2424' : '#2a221e';
+    ct.fillRect(-14, -46, 26, 4);
+    [[-8, -40], [1, -40]].forEach(function(e) {
+      ct.fillStyle = enraged ? '#ff3838' : '#fff8e8'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.4;
+      ct.beginPath(); ct.arc(e[0], e[1], 4.2, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.fillStyle = '#140808'; ct.beginPath(); ct.arc(e[0] - 1.3, e[1], 1.8, 0, Math.PI * 2); ct.fill();
+    });
+    ct.strokeStyle = this.INK; ct.lineWidth = 2.5;
+    ct.beginPath(); ct.moveTo(-13, -45); ct.lineTo(-4, -43); ct.moveTo(6, -45); ct.lineTo(-3, -43); ct.stroke();
+
+    // Bras musclé avec bandages blancs de bagarreur (frappe rapide en furie !)
+    var punch = eating ? Math.sin(t * (enraged ? 4.2 : 2.5)) * 8 : 0;
+    ct.strokeStyle = this.INK; ct.lineWidth = 9.5; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(2, -18); ct.lineTo(-22 - punch * 0.4, -14 + punch * 0.5); ct.stroke();
+    ct.strokeStyle = skin; ct.lineWidth = 5.5;
+    ct.beginPath(); ct.moveTo(2, -18); ct.lineTo(-22 - punch * 0.4, -14 + punch * 0.5); ct.stroke();
+    ct.fillStyle = '#f2f0e6'; ct.strokeStyle = this.INK; ct.lineWidth = 1.6;
+    ct.beginPath(); ct.arc(-23 - punch * 0.4, -14 + punch * 0.5, 4.8, 0, Math.PI * 2); ct.fill(); ct.stroke();
+
+    // PLATEAU DE CANTINE MÉTALLIQUE TENU EN BOUCLIER DEVANT LUI (disparaît quand brisé -> Furie !)
+    if (hasTray) {
+      ct.save(); ct.translate(-21, -22);
+      ct.fillStyle = flash ? '#fff' : '#9aa8b6'; ct.strokeStyle = '#1b222a'; ct.lineWidth = 2.2;
+      ct.fillRect(-6, -18, 12, 36); ct.strokeRect(-6, -18, 12, 36);
+      // Compartiments emboutis du plateau de cantine
+      ct.strokeStyle = '#5e6b78'; ct.lineWidth = 1.4;
+      ct.strokeRect(-3.5, -14, 7, 10);
+      ct.strokeRect(-3.5, -1, 7, 14);
+      ct.fillStyle = 'rgba(255,255,255,0.45)'; ct.fillRect(-4, -15, 2, 30);
+      ct.restore();
+    }
+    ct.restore(); ct.restore();
+  },
+
+  // ── 9. RIOT ZOMBIE (v4.2) : unité anti-émeute avec lance-grenades flash (étourdit 3s) ──
+  _drawRiotZombie: function(ct, frame, ratio, z) {
+    var t = frame || 0, flash = (z.hitFlash || 0) > 0, dead = !!z.dead, dp = z.deathProgress || 0;
+    var eating = !!z.eating;
+    var firing = (z.shootAnim || 0) > 0;
+    var walk = (t === 0 || eating || z.rangedHold || dead) ? 0 : Math.sin(t * 0.70);
+    var bob = -Math.abs(walk) * 2.2;
+    var skin = flash ? '#ffffff' : '#84a86e';
+
+    ct.save();
+    if (dead) { ct.globalAlpha = Math.max(0, 1 - dp); ct.translate(dp * 14, dp * 8); ct.rotate(dp * 1.25); }
+    ct.fillStyle = 'rgba(0,0,0,0.32)'; ct.beginPath(); ct.ellipse(0, 1, 17, 4.6, 0, 0, Math.PI * 2); ct.fill();
+
+    // Pantalon tactique bleu-gris + bottes
+    [[-3.8, walk * 0.30], [3.8, -walk * 0.30]].forEach(function(lg) {
+      ct.save(); ct.translate(lg[0], -16); ct.rotate(lg[1]);
+      ct.fillStyle = flash ? '#fff' : '#1b2b44'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.9;
+      ct.fillRect(-4, 0, 8, 13); ct.strokeRect(-4, 0, 8, 13);
+      ct.fillStyle = '#10141a'; ct.beginPath(); ct.ellipse(-2, 14, 6.8, 3.2, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+    });
+
+    ct.save(); ct.translate(0, -15 + bob); ct.rotate(eating ? -0.14 : -0.05);
+
+    // Gilet tactique garni de grenades flash jaunes/grises
+    ct.fillStyle = flash ? '#fff' : '#1e3254'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.fillRect(-12.5, -26, 25, 26); ct.strokeRect(-12.5, -26, 25, 26);
+    ct.fillStyle = '#2d4672'; ct.fillRect(-10, -23, 20, 14);
+    // 3 petites grenades flash accrochées sur la poitrine
+    [-6, 0, 6].forEach(function(gx) {
+      ct.fillStyle = '#ffd844'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.2;
+      ct.fillRect(gx - 2, -16, 4, 7); ct.strokeRect(gx - 2, -16, 4, 7);
+    });
+
+    // Casque tactique avec visière ambre/orange distinctive
+    ct.fillStyle = skin; ct.strokeStyle = this.INK; ct.lineWidth = 2;
+    ct.beginPath(); ct.ellipse(-1, -39, 13, 13, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = '#172438';
+    ct.beginPath(); ct.arc(-1, -43, 14.5, Math.PI * 0.92, Math.PI * 2.08); ct.closePath(); ct.fill(); ct.stroke();
+    ct.fillStyle = '#ffaa28'; ct.strokeStyle = this.INK; ct.lineWidth = 1.6;
+    ct.fillRect(-14, -44, 15, 7.5); ct.strokeRect(-14, -44, 15, 7.5);
+    ct.fillStyle = 'rgba(255,250,210,0.6)'; ct.fillRect(-12, -42.5, 6, 2.5);
+
+    // Bras + LANCE-GRENADES FLASH épais
+    var rec = firing ? 4 : 0;
+    ct.strokeStyle = this.INK; ct.lineWidth = 8.5; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(2, -17); ct.lineTo(-18 + rec, -17); ct.stroke();
+    ct.strokeStyle = '#1e3254'; ct.lineWidth = 5;
+    ct.beginPath(); ct.moveTo(2, -17); ct.lineTo(-18 + rec, -17); ct.stroke();
+    // Corps du lance-grenades
+    ct.fillStyle = '#36404c'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+    ct.fillRect(-35 + rec, -22, 20, 8.5); ct.strokeRect(-35 + rec, -22, 20, 8.5);
+    ct.fillStyle = '#ffd844'; ct.fillRect(-26 + rec, -22, 5, 8.5);
+    if (firing) {
+      ct.fillStyle = '#ffffff'; ct.beginPath(); ct.arc(-38, -18, 8.5, 0, Math.PI * 2); ct.fill();
+      ct.fillStyle = '#ffe866'; ct.beginPath(); ct.arc(-38, -18, 5, 0, Math.PI * 2); ct.fill();
+    }
+
+    ct.restore(); ct.restore();
+  },
+
+  // ── 10. BOSS THE KINGPIN (v4.2) : Boss final de la Campagne Prison (4800 HP, détenu géant + boulet-massue) ──
+  _drawKingpin: function(ct, frame, ratio, z) {
+    var t = frame || 0, flash = (z.hitFlash || 0) > 0, dead = !!z.dead, dp = z.deathProgress || 0;
+    var eating = !!z.eating;
+    var summoning = (z.summonAnim || 0) > 0;
+    var wrecking = (z.shootAnim || 0) > 0;
+    var walk = (t === 0 || eating || summoning || dead) ? 0 : Math.sin(t * 0.42);
+    var bob = -Math.abs(walk) * 3.2;
+    var skin = flash ? '#ffffff' : '#7ea664';
+
+    ct.save();
+    if (dead) { ct.globalAlpha = Math.max(0, 1 - dp); ct.translate(dp * 18, dp * 14); ct.rotate(dp * 1.1); }
+    ct.scale(1.42, 1.42);
+
+    if (summoning) {
+      ct.fillStyle = 'rgba(255, 130, 35, 0.34)';
+      ct.beginPath(); ct.ellipse(0, -24, 40, 46, 0, 0, Math.PI * 2); ct.fill();
+    }
+    ct.fillStyle = 'rgba(0,0,0,0.40)'; ct.beginPath(); ct.ellipse(0, 2, 30, 7.5, 0, 0, Math.PI * 2); ct.fill();
+
+    // Grosses jambes pantalon orange déchiré + chaînes aux chevilles
+    [[-8, walk * 0.24], [8, -walk * 0.24]].forEach(function(lg) {
+      ct.save(); ct.translate(lg[0], -20); ct.rotate(lg[1]);
+      ct.fillStyle = flash ? '#fff' : '#b8480c'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 2.2;
+      ct.fillRect(-6.5, 0, 13, 16); ct.strokeRect(-6.5, 0, 13, 16);
+      ct.fillStyle = '#5c6874'; ct.fillRect(-7, 10, 14, 4); ct.strokeRect(-7, 10, 14, 4);
+      ct.fillStyle = '#181412'; ct.beginPath(); ct.ellipse(-3, 17, 9, 4, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+      ct.restore();
+    });
+
+    ct.save(); ct.translate(0, -18 + bob); ct.rotate(eating ? -0.15 : -0.06);
+
+    // Torse géant ultra-baraqué : combinaison orange déchirée à la taille + grosses chaînes en bandoulière
+    ct.fillStyle = skin; ct.strokeStyle = this.INK; ct.lineWidth = 2.6;
+    ct.beginPath();
+    ct.moveTo(-24, -40); ct.quadraticCurveTo(0, -48, 24, -40);
+    ct.lineTo(18, 2); ct.lineTo(-18, 2); ct.closePath();
+    ct.fill(); ct.stroke();
+    // Bas de combinaison orange noué à la taille + bretelle unique
+    ct.fillStyle = flash ? '#fff' : '#e86614'; ct.strokeStyle = this.INK; ct.lineWidth = 2.2;
+    ct.fillRect(-18, -14, 36, 16); ct.strokeRect(-18, -14, 36, 16);
+    ct.beginPath(); ct.moveTo(-16, -14); ct.lineTo(-20, -40); ct.lineTo(-11, -40); ct.lineTo(-8, -14); ct.closePath(); ct.fill(); ct.stroke();
+    // Grosses chaînes d'acier croisées sur le torse
+    ct.strokeStyle = '#5c6874'; ct.lineWidth = 5;
+    ct.beginPath(); ct.moveTo(-18, -36); ct.lineTo(16, -12); ct.moveTo(18, -36); ct.lineTo(-16, -12); ct.stroke();
+    ct.strokeStyle = '#aebcc8'; ct.lineWidth = 1.6;
+    ct.beginPath(); ct.moveTo(-18, -36); ct.lineTo(16, -12); ct.moveTo(18, -36); ct.lineTo(-16, -12); ct.stroke();
+
+    // Tête balafrée de Caïd + couronne de fortune en barreaux tordus / bandeau rouge
+    ct.fillStyle = skin; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.beginPath(); ct.ellipse(-3, -52, 14, 13.5, 0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    // Couronne de caïd dorée/métal sur le crâne
+    ct.fillStyle = '#d49a24'; ct.strokeStyle = this.INK; ct.lineWidth = 1.8;
+    ct.beginPath();
+    ct.moveTo(-14, -62); ct.lineTo(-12, -73); ct.lineTo(-6, -66); ct.lineTo(-2, -75); ct.lineTo(3, -66); ct.lineTo(9, -73); ct.lineTo(11, -62);
+    ct.closePath(); ct.fill(); ct.stroke();
+    // Yeux enragés orange/rouge + grosse cicatrice
+    [[-10, -53], [-1, -53]].forEach(function(e) {
+      ct.fillStyle = summoning ? '#ffaa28' : '#ff3224'; ct.strokeStyle = ZombieArt.INK; ct.lineWidth = 1.5;
+      ct.beginPath(); ct.arc(e[0], e[1], 4.0, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    });
+    ct.strokeStyle = '#6e1418'; ct.lineWidth = 2;
+    ct.beginPath(); ct.moveTo(2, -59); ct.lineTo(6, -46); ct.stroke();
+
+    // Bras massif + GROS BOULET-MASSUE ENCHAÎNÉ (se lève pour invoquer ou balance en avant pour le tir boulet !)
+    ct.save(); ct.translate(6, -32);
+    var armAng = summoning ? 1.1 : wrecking ? -1.1 : (eating ? (-0.75 + Math.sin(t * 2.4) * 0.95) : -0.40);
+    ct.rotate(armAng);
+    ct.strokeStyle = this.INK; ct.lineWidth = 14; ct.lineCap = 'round';
+    ct.beginPath(); ct.moveTo(0, 0); ct.lineTo(-20, 4); ct.stroke();
+    ct.strokeStyle = skin; ct.lineWidth = 9;
+    ct.beginPath(); ct.moveTo(0, 0); ct.lineTo(-20, 4); ct.stroke();
+    // Manille de fer + chaîne + énorme boulet de démolition à pointes
+    ct.strokeStyle = '#6c7a88'; ct.lineWidth = 4;
+    ct.beginPath(); ct.moveTo(-20, 4); ct.lineTo(-22, -26); ct.stroke();
+    ct.fillStyle = '#3c4652'; ct.strokeStyle = this.INK; ct.lineWidth = 2.4;
+    ct.beginPath(); ct.arc(-22, -36, 12.5, 0, Math.PI * 2); ct.fill(); ct.stroke();
+    ct.fillStyle = '#c4d2e0'; ct.beginPath(); ct.arc(-26, -40, 3.2, 0, Math.PI * 2); ct.fill();
+    ct.restore();
+
+    ct.restore(); ct.restore();
+  },
+
   drawPreview: function(ct, type, w, h, frame) {
     ct.clearRect(0, 0, w, h);
     var def = Zombies.DATA[type] || Zombies.DATA.basic;
     ct.save();
-    var sc = (def.isGargantuar || def.isGuardian) ? Math.min(w / 128, h / 145) : Math.min(w / 78, h / 96);
+    var sc = (def.isGargantuar || def.isGuardian || def.isKingpin) ? Math.min(w / 128, h / 145) : Math.min(w / 78, h / 96);
     ct.translate(w / 2 + 4, h * 0.90);
     ct.scale(sc, sc);
     this.draw(ct, type, frame || 0, 1, null);

@@ -156,62 +156,111 @@ export const Levels = {
 
   EVENT_PRISON_CONFIG: [
     { id: 1, act: 'prison', name: 'Prison — Niveau 1', waves: 5, spawnMs: 5100, diffMult: 0.96, sun: 175, isPrison: true,
-      desc: 'Évasion déclenchée ! 5 vagues soutenues de Prisoner Zombies. Prisoner Shooter prêté gratuitement !' },
+      desc: 'Évasion déclenchée ! Majorité de détenus (Prisoner & Brawler Prisonnier) avec quelques policiers. Prisoner Shooter prêté !' },
     { id: 2, act: 'prison', name: 'Prison — Niveau 2', waves: 6, spawnMs: 4350, diffMult: 1.08, sun: 175, isPrison: true,
-      desc: 'Percée éclair : meutes de Runners et détenus sur 6 longues vagues.' },
+      desc: 'Percée éclair : meutes de Runners, Brawlers et détenus soutenus par quelques unités Police.' },
     { id: 3, act: 'prison', name: 'Prison — Niveau 3', waves: 7, spawnMs: 3900, diffMult: 1.20, sun: 200, isPrison: true,
-      desc: 'Chained Zombies (1500 HP, 115 dmg) ! Guard Nut débloqué en soutien temporaire et en boutique (150 PC).' },
+      desc: 'Chained Zombies (1500 HP) et Brawlers en nombre ! Guard Nut débloqué en soutien temporaire et en boutique (150 PC).' },
     { id: 4, act: 'prison', name: 'Prison — Niveau 4', waves: 8, spawnMs: 3500, diffMult: 1.32, sun: 225, isPrison: true,
-      desc: 'Escouades Police & Taser à 5 cases sur 8 vagues très intenses !' },
-    { id: 5, act: 'prison', name: 'Prison — Niveau 5 (BOSS)', waves: 9, spawnMs: 3150, diffMult: 1.45, sun: 250, isPrison: true, hasGuardian: true,
-      desc: 'Assaut total (SWAT 1000 BLC, Taser, Chained) sur 9 vagues + Boss Guardian (5500 HP, +30 PC) !' }
+      desc: 'Émeute générale : vagues massives de détenus + renforts Riot Zombie & Taser !' },
+    { id: 5, act: 'prison', name: 'Prison — Niveau 5 (BOSS)', waves: 9, spawnMs: 3150, diffMult: 1.45, sun: 250, isPrison: true, hasKingpin: true,
+      desc: 'Assaut total de la prison sur 9 vagues + Boss final The Kingpin (4800 HP, +30 Prison Coins) !' }
   ],
 
   EVENT_PRISON_WAVES: {
     1: [
       [{ type: 'prisoner_zombie', n: 5 }],
-      [{ type: 'prisoner_zombie', n: 7 }],
-      [{ type: 'prisoner_zombie', n: 9 }],
-      [{ type: 'prisoner_zombie', n: 10 }],
-      [{ type: 'prisoner_zombie', n: 13 }]
+      [{ type: 'prisoner_zombie', n: 5 }, { type: 'brawler_prisoner', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 6 }, { type: 'brawler_prisoner', n: 2 }, { type: 'police_zombie', n: 1 }],
+      [{ type: 'prisoner_zombie', n: 7 }, { type: 'brawler_prisoner', n: 3 }, { type: 'police_zombie', n: 1 }],
+      [{ type: 'prisoner_zombie', n: 8 }, { type: 'brawler_prisoner', n: 3 }, { type: 'police_zombie', n: 2 }]
     ],
     2: [
-      [{ type: 'prisoner_zombie', n: 6 }, { type: 'runner', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 5 }],
-      [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 6 }],
-      [{ type: 'prisoner_zombie', n: 9 }, { type: 'runner', n: 7 }],
-      [{ type: 'prisoner_zombie', n: 11 }, { type: 'runner', n: 9 }],
-      [{ type: 'prisoner_zombie', n: 13 }, { type: 'runner', n: 11 }]
+      [{ type: 'prisoner_zombie', n: 5 }, { type: 'runner', n: 3 }],
+      [{ type: 'prisoner_zombie', n: 5 }, { type: 'runner', n: 4 }, { type: 'brawler_prisoner', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 6 }, { type: 'runner', n: 4 }, { type: 'brawler_prisoner', n: 2 }, { type: 'police_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 5 }, { type: 'brawler_prisoner', n: 3 }, { type: 'police_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 6 }, { type: 'brawler_prisoner', n: 3 }, { type: 'riot_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 9 }, { type: 'runner', n: 7 }, { type: 'brawler_prisoner', n: 4 }, { type: 'police_zombie', n: 2 }, { type: 'riot_zombie', n: 1 }]
     ],
     3: [
-      [{ type: 'prisoner_zombie', n: 6 }, { type: 'runner', n: 4 }],
-      [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 4 }, { type: 'chained_zombie', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 5 }, { type: 'chained_zombie', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 9 }, { type: 'runner', n: 6 }, { type: 'chained_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 10 }, { type: 'runner', n: 7 }, { type: 'chained_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 12 }, { type: 'runner', n: 8 }, { type: 'chained_zombie', n: 4 }],
-      [{ type: 'prisoner_zombie', n: 14 }, { type: 'runner', n: 9 }, { type: 'chained_zombie', n: 5 }]
+      [{ type: 'prisoner_zombie', n: 5 }, { type: 'runner', n: 3 }, { type: 'brawler_prisoner', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 6 }, { type: 'runner', n: 3 }, { type: 'chained_zombie', n: 2 }, { type: 'police_zombie', n: 1 }],
+      [{ type: 'prisoner_zombie', n: 6 }, { type: 'runner', n: 4 }, { type: 'brawler_prisoner', n: 3 }, { type: 'chained_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 5 }, { type: 'chained_zombie', n: 3 }, { type: 'riot_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 5 }, { type: 'brawler_prisoner', n: 4 }, { type: 'chained_zombie', n: 3 }, { type: 'police_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 9 }, { type: 'runner', n: 6 }, { type: 'brawler_prisoner', n: 4 }, { type: 'chained_zombie', n: 4 }, { type: 'riot_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 10 }, { type: 'runner', n: 7 }, { type: 'brawler_prisoner', n: 5 }, { type: 'chained_zombie', n: 4 }, { type: 'police_zombie', n: 2 }, { type: 'riot_zombie', n: 2 }]
     ],
     4: [
-      [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 4 }, { type: 'police_zombie', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 5 }, { type: 'police_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 8 }, { type: 'chained_zombie', n: 2 }, { type: 'police_zombie', n: 3 }, { type: 'taser_zombie', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 9 }, { type: 'runner', n: 6 }, { type: 'police_zombie', n: 4 }, { type: 'taser_zombie', n: 2 }],
-      [{ type: 'prisoner_zombie', n: 10 }, { type: 'chained_zombie', n: 3 }, { type: 'police_zombie', n: 5 }, { type: 'taser_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 11 }, { type: 'runner', n: 7 }, { type: 'chained_zombie', n: 3 }, { type: 'police_zombie', n: 5 }, { type: 'taser_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 12 }, { type: 'runner', n: 7 }, { type: 'chained_zombie', n: 4 }, { type: 'police_zombie', n: 6 }, { type: 'taser_zombie', n: 4 }],
-      [{ type: 'prisoner_zombie', n: 14 }, { type: 'runner', n: 8 }, { type: 'chained_zombie', n: 5 }, { type: 'police_zombie', n: 7 }, { type: 'taser_zombie', n: 4 }]
+      [{ type: 'prisoner_zombie', n: 6 }, { type: 'runner', n: 4 }, { type: 'brawler_prisoner', n: 2 }, { type: 'police_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 4 }, { type: 'brawler_prisoner', n: 3 }, { type: 'riot_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 7 }, { type: 'chained_zombie', n: 2 }, { type: 'brawler_prisoner', n: 3 }, { type: 'police_zombie', n: 2 }, { type: 'taser_zombie', n: 1 }],
+      [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 5 }, { type: 'brawler_prisoner', n: 4 }, { type: 'riot_zombie', n: 2 }, { type: 'taser_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 9 }, { type: 'chained_zombie', n: 3 }, { type: 'brawler_prisoner', n: 4 }, { type: 'police_zombie', n: 3 }, { type: 'taser_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 9 }, { type: 'runner', n: 6 }, { type: 'chained_zombie', n: 3 }, { type: 'brawler_prisoner', n: 5 }, { type: 'riot_zombie', n: 3 }, { type: 'taser_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 10 }, { type: 'runner', n: 6 }, { type: 'chained_zombie', n: 4 }, { type: 'brawler_prisoner', n: 5 }, { type: 'police_zombie', n: 3 }, { type: 'taser_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 12 }, { type: 'runner', n: 7 }, { type: 'chained_zombie', n: 5 }, { type: 'brawler_prisoner', n: 6 }, { type: 'riot_zombie', n: 3 }, { type: 'taser_zombie', n: 3 }]
     ],
     5: [
-      [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 4 }, { type: 'police_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 5 }, { type: 'swat_zombie', n: 2 }, { type: 'police_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 8 }, { type: 'chained_zombie', n: 3 }, { type: 'police_zombie', n: 4 }, { type: 'taser_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 9 }, { type: 'runner', n: 7 }, { type: 'swat_zombie', n: 3 }, { type: 'police_zombie', n: 4 }],
-      [{ type: 'prisoner_zombie', n: 10 }, { type: 'chained_zombie', n: 3 }, { type: 'swat_zombie', n: 3 }, { type: 'taser_zombie', n: 4 }],
-      [{ type: 'prisoner_zombie', n: 11 }, { type: 'runner', n: 8 }, { type: 'police_zombie', n: 5 }, { type: 'swat_zombie', n: 3 }, { type: 'taser_zombie', n: 3 }],
-      [{ type: 'prisoner_zombie', n: 12 }, { type: 'chained_zombie', n: 4 }, { type: 'police_zombie', n: 6 }, { type: 'swat_zombie', n: 4 }, { type: 'taser_zombie', n: 4 }],
-      [{ type: 'prisoner_zombie', n: 13 }, { type: 'runner', n: 8 }, { type: 'chained_zombie', n: 5 }, { type: 'police_zombie', n: 7 }, { type: 'swat_zombie', n: 5 }, { type: 'taser_zombie', n: 4 }],
-      [{ type: 'prisoner_zombie', n: 14 }, { type: 'runner', n: 9 }, { type: 'chained_zombie', n: 5 }, { type: 'police_zombie', n: 7 }, { type: 'swat_zombie', n: 6 }, { type: 'taser_zombie', n: 5 }]
+      [{ type: 'prisoner_zombie', n: 6 }, { type: 'runner', n: 4 }, { type: 'brawler_prisoner', n: 3 }, { type: 'police_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 7 }, { type: 'runner', n: 5 }, { type: 'brawler_prisoner', n: 3 }, { type: 'swat_zombie', n: 1 }, { type: 'riot_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 8 }, { type: 'chained_zombie', n: 3 }, { type: 'brawler_prisoner', n: 4 }, { type: 'police_zombie', n: 2 }, { type: 'taser_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 8 }, { type: 'runner', n: 6 }, { type: 'brawler_prisoner', n: 4 }, { type: 'swat_zombie', n: 2 }, { type: 'riot_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 9 }, { type: 'chained_zombie', n: 4 }, { type: 'brawler_prisoner', n: 5 }, { type: 'swat_zombie', n: 2 }, { type: 'taser_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 10 }, { type: 'runner', n: 7 }, { type: 'brawler_prisoner', n: 5 }, { type: 'police_zombie', n: 3 }, { type: 'riot_zombie', n: 3 }],
+      [{ type: 'prisoner_zombie', n: 11 }, { type: 'chained_zombie', n: 4 }, { type: 'brawler_prisoner', n: 6 }, { type: 'swat_zombie', n: 3 }, { type: 'taser_zombie', n: 2 }],
+      [{ type: 'prisoner_zombie', n: 12 }, { type: 'runner', n: 8 }, { type: 'chained_zombie', n: 5 }, { type: 'brawler_prisoner', n: 6 }, { type: 'riot_zombie', n: 3 }, { type: 'swat_zombie', n: 3 }],
+      [{ type: 'prisoner_zombie', n: 13 }, { type: 'runner', n: 8 }, { type: 'chained_zombie', n: 6 }, { type: 'brawler_prisoner', n: 7 }, { type: 'police_zombie', n: 3 }, { type: 'riot_zombie', n: 3 }, { type: 'swat_zombie', n: 3 }]
+    ]
+  },
+
+  // Campagne Police : 75-80% de mobs Police (Police, Riot, Taser, SWAT) + 20-25% de mobs Prison + Boss GUARDIAN !
+  EVENT_POLICE_WAVES: {
+    1: [
+      [{ type: 'police_zombie', n: 4 }, { type: 'prisoner_zombie', n: 2 }],
+      [{ type: 'police_zombie', n: 5 }, { type: 'riot_zombie', n: 2 }, { type: 'prisoner_zombie', n: 2 }],
+      [{ type: 'police_zombie', n: 6 }, { type: 'riot_zombie', n: 2 }, { type: 'brawler_prisoner', n: 2 }],
+      [{ type: 'police_zombie', n: 7 }, { type: 'riot_zombie', n: 3 }, { type: 'taser_zombie', n: 2 }, { type: 'prisoner_zombie', n: 2 }],
+      [{ type: 'police_zombie', n: 8 }, { type: 'riot_zombie', n: 3 }, { type: 'taser_zombie', n: 2 }, { type: 'brawler_prisoner', n: 2 }]
+    ],
+    2: [
+      [{ type: 'police_zombie', n: 5 }, { type: 'riot_zombie', n: 2 }, { type: 'runner', n: 2 }],
+      [{ type: 'police_zombie', n: 6 }, { type: 'riot_zombie', n: 3 }, { type: 'taser_zombie', n: 2 }, { type: 'runner', n: 2 }],
+      [{ type: 'police_zombie', n: 6 }, { type: 'riot_zombie', n: 3 }, { type: 'taser_zombie', n: 2 }, { type: 'brawler_prisoner', n: 3 }],
+      [{ type: 'police_zombie', n: 7 }, { type: 'riot_zombie', n: 4 }, { type: 'taser_zombie', n: 3 }, { type: 'runner', n: 3 }],
+      [{ type: 'police_zombie', n: 8 }, { type: 'riot_zombie', n: 4 }, { type: 'swat_zombie', n: 2 }, { type: 'brawler_prisoner', n: 3 }],
+      [{ type: 'police_zombie', n: 9 }, { type: 'riot_zombie', n: 5 }, { type: 'taser_zombie', n: 3 }, { type: 'swat_zombie', n: 2 }, { type: 'runner', n: 3 }]
+    ],
+    3: [
+      [{ type: 'police_zombie', n: 5 }, { type: 'riot_zombie', n: 3 }, { type: 'taser_zombie', n: 2 }, { type: 'prisoner_zombie', n: 2 }],
+      [{ type: 'police_zombie', n: 6 }, { type: 'riot_zombie', n: 3 }, { type: 'swat_zombie', n: 2 }, { type: 'chained_zombie', n: 1 }],
+      [{ type: 'police_zombie', n: 7 }, { type: 'riot_zombie', n: 4 }, { type: 'taser_zombie', n: 3 }, { type: 'brawler_prisoner', n: 3 }],
+      [{ type: 'police_zombie', n: 7 }, { type: 'riot_zombie', n: 4 }, { type: 'swat_zombie', n: 3 }, { type: 'chained_zombie', n: 2 }],
+      [{ type: 'police_zombie', n: 8 }, { type: 'riot_zombie', n: 5 }, { type: 'taser_zombie', n: 3 }, { type: 'swat_zombie', n: 3 }, { type: 'runner', n: 3 }],
+      [{ type: 'police_zombie', n: 9 }, { type: 'riot_zombie', n: 5 }, { type: 'taser_zombie', n: 4 }, { type: 'swat_zombie', n: 3 }, { type: 'chained_zombie', n: 2 }],
+      [{ type: 'police_zombie', n: 10 }, { type: 'riot_zombie', n: 6 }, { type: 'taser_zombie', n: 4 }, { type: 'swat_zombie', n: 4 }, { type: 'brawler_prisoner', n: 3 }, { type: 'chained_zombie', n: 2 }]
+    ],
+    4: [
+      [{ type: 'police_zombie', n: 6 }, { type: 'riot_zombie', n: 4 }, { type: 'taser_zombie', n: 2 }, { type: 'brawler_prisoner', n: 2 }],
+      [{ type: 'police_zombie', n: 7 }, { type: 'riot_zombie', n: 4 }, { type: 'swat_zombie', n: 3 }, { type: 'runner', n: 3 }],
+      [{ type: 'police_zombie', n: 7 }, { type: 'riot_zombie', n: 5 }, { type: 'taser_zombie', n: 3 }, { type: 'swat_zombie', n: 3 }, { type: 'chained_zombie', n: 2 }],
+      [{ type: 'police_zombie', n: 8 }, { type: 'riot_zombie', n: 5 }, { type: 'taser_zombie', n: 4 }, { type: 'swat_zombie', n: 3 }, { type: 'brawler_prisoner', n: 3 }],
+      [{ type: 'police_zombie', n: 9 }, { type: 'riot_zombie', n: 6 }, { type: 'taser_zombie', n: 4 }, { type: 'swat_zombie', n: 4 }, { type: 'chained_zombie', n: 2 }],
+      [{ type: 'police_zombie', n: 10 }, { type: 'riot_zombie', n: 6 }, { type: 'taser_zombie', n: 5 }, { type: 'swat_zombie', n: 4 }, { type: 'runner', n: 4 }],
+      [{ type: 'police_zombie', n: 11 }, { type: 'riot_zombie', n: 7 }, { type: 'taser_zombie', n: 5 }, { type: 'swat_zombie', n: 5 }, { type: 'brawler_prisoner', n: 3 }, { type: 'chained_zombie', n: 2 }],
+      [{ type: 'police_zombie', n: 12 }, { type: 'riot_zombie', n: 7 }, { type: 'taser_zombie', n: 6 }, { type: 'swat_zombie', n: 6 }, { type: 'chained_zombie', n: 3 }, { type: 'runner', n: 3 }]
+    ],
+    5: [
+      [{ type: 'police_zombie', n: 7 }, { type: 'riot_zombie', n: 4 }, { type: 'taser_zombie', n: 3 }, { type: 'brawler_prisoner', n: 2 }],
+      [{ type: 'police_zombie', n: 8 }, { type: 'riot_zombie', n: 5 }, { type: 'swat_zombie', n: 3 }, { type: 'runner', n: 3 }],
+      [{ type: 'police_zombie', n: 8 }, { type: 'riot_zombie', n: 5 }, { type: 'taser_zombie', n: 4 }, { type: 'swat_zombie', n: 3 }, { type: 'chained_zombie', n: 2 }],
+      [{ type: 'police_zombie', n: 9 }, { type: 'riot_zombie', n: 6 }, { type: 'taser_zombie', n: 4 }, { type: 'swat_zombie', n: 4 }, { type: 'brawler_prisoner', n: 3 }],
+      [{ type: 'police_zombie', n: 10 }, { type: 'riot_zombie', n: 6 }, { type: 'taser_zombie', n: 5 }, { type: 'swat_zombie', n: 5 }, { type: 'chained_zombie', n: 3 }],
+      [{ type: 'police_zombie', n: 11 }, { type: 'riot_zombie', n: 7 }, { type: 'taser_zombie', n: 5 }, { type: 'swat_zombie', n: 5 }, { type: 'runner', n: 4 }],
+      [{ type: 'police_zombie', n: 11 }, { type: 'riot_zombie', n: 7 }, { type: 'taser_zombie', n: 6 }, { type: 'swat_zombie', n: 6 }, { type: 'brawler_prisoner', n: 4 }],
+      [{ type: 'police_zombie', n: 12 }, { type: 'riot_zombie', n: 8 }, { type: 'taser_zombie', n: 6 }, { type: 'swat_zombie', n: 7 }, { type: 'chained_zombie', n: 3 }],
+      [{ type: 'police_zombie', n: 13 }, { type: 'riot_zombie', n: 8 }, { type: 'taser_zombie', n: 7 }, { type: 'swat_zombie', n: 8 }, { type: 'brawler_prisoner', n: 4 }, { type: 'chained_zombie', n: 3 }]
     ]
   },
 
@@ -225,22 +274,17 @@ export const Levels = {
       diffMult: +(base.diffMult * 1.22).toFixed(2),
       policeHpMult: 1.55,
       policeSpeedMult: 1.28,
-      desc: 'MODE POLICE (BRUTAL) : PV ×1.55, vitesse ×1.28, spawns rapides + 35% de policiers en plus ! Récompenses en Police Coins.'
+      hasKingpin: false,
+      hasGuardian: id === 5,
+      desc: id === 5
+        ? 'MODE POLICE (BRUTAL) : 9 vagues majoritairement Police (SWAT, Riot, Taser) + Boss final Guardian (5500 HP, +30 Police Coins) !'
+        : 'MODE POLICE (BRUTAL) : PV ×1.55, vitesse ×1.28, majorité d\'escouades Police (Police, Riot, Taser, SWAT) ! Récompenses en Police Coins.'
     });
   },
 
   getEventWaves: function(mode, id) {
-    var baseWaves = this.EVENT_PRISON_WAVES[id] || this.EVENT_PRISON_WAVES[1];
-    if (mode !== 'police') return baseWaves;
-    var policeTypes = { police_zombie: true, swat_zombie: true, taser_zombie: true };
-    return baseWaves.map(function(wave) {
-      return wave.map(function(entry) {
-        if (policeTypes[entry.type]) {
-          return { type: entry.type, n: Math.max(entry.n + 1, Math.round(entry.n * 1.35)) };
-        }
-        return { type: entry.type, n: entry.n };
-      });
-    });
+    if (mode === 'police') return this.EVENT_POLICE_WAVES[id] || this.EVENT_POLICE_WAVES[1];
+    return this.EVENT_PRISON_WAVES[id] || this.EVENT_PRISON_WAVES[1];
   },
 
   getMaxLevel: function() {

@@ -3,7 +3,7 @@ export const Zombies = {
     'basic', 'wave_zombie', 'cone_zombie', 'fat_zombie', 'bucket_zombie',
     'rugby_zombie', 'sorcier_zombie', 'vieux_zombie', 'healer_zombie',
     'sonnambul', 'phantom_zombie', 'lantern_zombie', 'spore_zombie', 'gargantuar',
-    'prisoner_zombie', 'chained_zombie', 'runner', 'police_zombie', 'swat_zombie', 'taser_zombie', 'guardian'
+    'prisoner_zombie', 'brawler_prisoner', 'chained_zombie', 'runner', 'kingpin', 'police_zombie', 'riot_zombie', 'swat_zombie', 'taser_zombie', 'guardian'
   ],
 
   DATA: {
@@ -151,13 +151,35 @@ export const Zombies = {
       ability: { name: 'Électrisation (10s)', desc: 'À 5 cases, électrise une plante pendant 10s : elle ne peut plus attaquer et perd 5 HP/s. Non cumulable. Recharge de 6s.' },
       desc: 'Policier muni d\'un Taser (280 HP) : neutralise et draine vos plantes à distance.'
     },
+    brawler_prisoner: {
+      id: 'brawler_prisoner', name: 'Brawler Prisonnier', role: 'Bagarreur Prison v4.2',
+      hp: 360, shieldHp: 300, speed: 22, dmg: 28, eatInterval: 500, speedTxt: 'Normale -> Furie', topPx: 72,
+      isBrawlerPrisoner: true,
+      ability: { name: 'Plateau & Furie', desc: 'Protégé par un plateau de cantine en métal (300 BLC). Une fois brisé, il passe en furie : vitesse ×1.85 et morsures plus rapides !' },
+      desc: 'Détenu bagarreur muni d\'un plateau de cantine (300 BLC). Devient furieux dès qu\'on brise son plateau !'
+    },
+    riot_zombie: {
+      id: 'riot_zombie', name: 'Riot Zombie', role: 'Grenadier Police v4.2',
+      hp: 400, speed: 20, dmg: 24, shootRange: 5, flashCooldown: 7000, speedTxt: 'Normale', topPx: 78,
+      isRiot: true,
+      ability: { name: 'Grenade Flash (3s)', desc: 'À 5 cases, lance une grenade flash qui inflige 15 dmg et étourdit la plante ciblée pendant 3 secondes (bloque tir & production). Recharge de 7s.' },
+      desc: 'Unité anti-émeute armée d\'un lance-grenades flash (400 HP). Étourdit tes défenses à distance.'
+    },
+    kingpin: {
+      id: 'kingpin', name: 'The Kingpin', role: 'Boss Campagne Prison v4.2',
+      hp: 4800, speed: 8.5, dmg: 145, eatInterval: 900, summonCooldown: 13000, wreckCooldown: 9000,
+      speedTxt: 'Lourde', topPx: 128,
+      isKingpin: true,
+      ability: { name: 'Émeute & Boulet de Démolition', desc: 'Boss final de la Campagne Prison (4800 HP). Invoque des détenus toutes les 13s (×2 sous 40% HP) et lance son gros boulet enchaîné (160 dmg) à courte portée. Récompense : +30 Prison Coins.' },
+      desc: 'Le caïd géant du bloc pénitentiaire (4800 HP). Commande l\'évasion et détruit les défenses au boulet.'
+    },
     guardian: {
-      id: 'guardian', name: 'Guardian', role: 'Boss Event Prison v4.1',
+      id: 'guardian', name: 'Guardian', role: 'Boss Campagne Police v4.2',
       hp: 5500, speed: 8.5, dmg: 160, eatInterval: 900, summonCooldown: 12000,
       speedTxt: 'Lourde', topPx: 126,
       isGuardian: true,
       ability: { name: 'Renforts Policiers (12s)', desc: 'Colosse armé d\'une matraque géante (5500 HP). Invoque des renforts policiers toutes les 12s (et 2 d\'un coup sous 40% HP !). Récompense : +30 Coins.' },
-      desc: 'Le Gardien-Chef de la prison (5500 HP). Très grand, très résistant, appelle des escouades policières.'
+      desc: 'Boss final de la Campagne Police (5500 HP). Très grand, très résistant, appelle des escouades policières.'
     }
   }
 };

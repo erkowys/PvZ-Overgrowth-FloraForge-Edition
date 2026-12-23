@@ -171,10 +171,10 @@ export const Plants = {
     },
     guard_nut: {
       id: 'guard_nut', name: 'Guard Nut', role: 'Tank Event Prison',
-      cost: 50, hp: 1200, dmg: 0, rate: '—', cooldown: 18000, isTank: true, topPx: 66,
+      cost: 125, hp: 900, dmg: 0, rate: '—', cooldown: 20000, isTank: true, topPx: 66,
       isEventPlant: true, eventCamp: 'prison', shopCurrency: 'prison', shopPrice: 150, unlockAtLevel: 3,
-      ability: { name: 'Rempart Blindé', desc: 'Version policière ultra-renforcée de la Noix : 1200 HP (3× la Noix classique) pour bloquer les Chained Zombies et le Guardian.' },
-      desc: 'Noix en uniforme de gardien de prison avec képi et gilet pare-balles. Encaisse 1200 HP.'
+      ability: { name: 'Rempart Blindé', desc: 'Version policière renforcée de la Noix : 900 HP pour 125 soleils, idéale pour bloquer les Chained Zombies, The Kingpin et le Guardian.' },
+      desc: 'Noix en uniforme de gardien de prison avec képi et gilet pare-balles. Coût rééquilibré (125 soleils, 900 HP).'
     },
     cappuccino: {
       id: 'cappuccino', name: 'Cappuccino', role: 'Mêlée Campagne Police',

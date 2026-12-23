@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PvZ: Overgrowth — FloraForge Edition v4.1.3 — Combat Performance Mode (60 FPS Chromebook)</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v4.2 — The Kingpin, Brawler & Riot Zombies, Grimoire Discovery</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,7 +21,7 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENT PRISON &bull; v4.1.3</div>
+        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENT PRISON &bull; v4.2</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
@@ -41,7 +41,7 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">PATCH NOTES</span>
-            <span class="nav-title">Changelog v4.1.3</span>
+            <span class="nav-title">Changelog v4.2</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
@@ -54,7 +54,7 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.1.3</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.2</span></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
@@ -91,9 +91,21 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v4.2</span>
+            <strong>&laquo; The Kingpin, Riot &amp; Brawler Update + Grimoire Discovery &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Grimoire &agrave; d&eacute;couverte progressive :</b> les <b>Plantes</b> restent cach&eacute;es en <code>???</code> tant que tu ne les as pas d&eacute;bloqu&eacute;es ou pos&eacute;es au moins une fois ; les <b>Zombies</b> restent cach&eacute;s tant que tu ne les as pas tu&eacute;s au moins une fois.</li>
+            <li><b>Nouveau Boss Campagne Prison &mdash; <code>The Kingpin</code> (4800 HP) :</b> ca&iuml;d g&eacute;ant du p&eacute;nitencier qui invoque des d&eacute;tenus et lance son <b>boulet de d&eacute;molition</b> (160 dmg) &agrave; courte port&eacute;e. <b><code>Guardian</code></b> reste le Boss final de la <b>Campagne Police</b> !</li>
+            <li><b>2 nouveaux Zombies + ratios Prison/Police :</b> <b><code>Brawler Prisonnier</code></b> (plateau de cantine 300 BLC &rarr; passe en furie quand bris&eacute;) et <b><code>Riot Zombie</code></b> (lance des grenades flash qui &eacute;tourdissent 3s). La Campagne Prison contient d&eacute;sormais une grosse majorit&eacute; de mobs Prison (+ quelques policiers), et inversement pour la Campagne Police.</li>
+            <li><b>R&eacute;&eacute;quilibrage <code>Guard Nut</code> :</b> co&ucirc;te maintenant <b>125 soleils</b> pour <b>900 HP</b> (recharge 20s) au lieu de 50 soleils / 1200 HP.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v4.1.3</span>
             <strong>&laquo; Combat Performance Mode (60 FPS Chromebook) &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>Nouvelle option <code>Mode Performance en combat</code> (Settings, <code>OFF</code> par d&eacute;faut) :</b> d&eacute;sactiv&eacute; au premier lancement pour les PC puissants, activable en 1 clic pour les Chromebook / PC faibles et sauvegard&eacute; automatiquement.</li>

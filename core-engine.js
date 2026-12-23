@@ -355,11 +355,11 @@ export const Engine = {
           if (S.wave > S.endlessBestWave) { S.endlessBestWave = S.wave; S.save(); }
           this._awardEventCoins(5, 'Vague Endless');
           S.waveState = 'cooldown'; S.waveTimer = 3800;
-        } else if ((cfg.hasBoss || cfg.hasGuardian) && S.wave >= S.totalWaves && !S.bossSpawned) {
+        } else if ((cfg.hasBoss || cfg.hasGuardian || cfg.hasKingpin) && S.wave >= S.totalWaves && !S.bossSpawned) {
           if (S.eventMode) this._awardEventCoins(5, 'Vague ' + S.wave);
           S.bossSpawned = true; S.waveState = 'boss'; S.gaugeProgress = 1;
-          var bossType = cfg.hasGuardian ? 'guardian' : 'gargantuar';
-          Audio.boom(); UI.toast(cfg.hasGuardian ? 'BOSS : GUARDIAN EN APPROCHE !' : 'BOSS : GARGANTUAR EN APPROCHE !');
+          var bossType = cfg.hasKingpin ? 'kingpin' : (cfg.hasGuardian ? 'guardian' : 'gargantuar');
+          Audio.boom(); UI.toast(cfg.hasKingpin ? 'BOSS : THE KINGPIN EN APPROCHE !' : (cfg.hasGuardian ? 'BOSS : GUARDIAN EN APPROCHE !' : 'BOSS : GARGANTUAR EN APPROCHE !'));
           var self = this;
           setTimeout(function() { if (S.running && !S.gameOver && !S.gameWon) self.spawnZombie(bossType, 2); }, 1800);
         } else if (S.wave >= S.totalWaves) {
@@ -432,6 +432,12 @@ export const Engine = {
         if (pl.healFlash > 0) pl.healFlash = Math.max(0, pl.healFlash - dtMs / 450);
         if (pl.displayHp > pl.hp) pl.displayHp = Math.max(pl.hp, pl.displayHp - pl.maxHp * 0.9 * dt);
         else pl.displayHp = pl.hp;
+
+        // Étourdissement Flash (Riot Zombie) : 3s sans attaquer ni produire
+        if ((pl.stunTimer || 0) > 0) {
+          pl.stunTimer = Math.max(0, pl.stunTimer - dtMs);
+          continue;
+        }
 
         // Électrisation (Taser Zombie) : 10s sans attaquer + 5 HP/s
         if ((pl.electrifiedTimer || 0) > 0) {
@@ -832,7 +838,16 @@ export const Engine = {
         if (col >= 0 && col < S.COLS && S.grid[p.row][col]) {
           var pl = S.grid[p.row][col];
           this.spawnBurst(this.cx(col), this.cy(p.row), p.col || '#cc55ff', 6);
-          this._damagePlant(pl, p.row, col, p.dmg, '#ff44ff');
+          if (p.type === 'flash_grenade') {
+            pl.stunTimer = Math.max(pl.stunTimer || 0, 3000);
+            this.spawnShockwave(this.cx(col), this.cy(p.row), S.cellW * 0.75, '#fff6aa', 0.30);
+            Audio.taser();
+          } else if (p.type === 'wreck_ball') {
+            this.spawnShockwave(this.cx(col), this.cy(p.row), S.cellW * 1.1, '#ff8828', 0.36);
+            this.triggerShake(7, 0.22);
+            Audio.boom();
+          }
+          this._damagePlant(pl, p.row, col, p.dmg, p.type === 'flash_grenade' ? '#ffe866' : '#ff44ff');
           p.gone = true;
         }
         continue;
@@ -1092,6 +1107,48 @@ export const Engine = {
         }
       }
 
+      // Riot Zombie : à 5 cases, lance une grenade flash (15 dmg + 3s étourdissement), recharge 7s
+      if (z.type === 'riot_zombie') {
+        if ((z.flashTimer || 0) > 0) z.flashTimer = Math.max(0, z.flashTimer - dtMs);
+        var fCol = this._rightmostColInRange(z.row, z.x, S.cellW * 5.1);
+        if (fCol >= 0 && (z.flashTimer || 0) <= 0) {
+          z.flashTimer = 7000;
+          z.shootAnim = 0.35;
+          S.projectiles.push({ x: z.x - 24, y: zy - 12, row: z.row, dmg: 15, speed: -310, isMagic: true, type: 'flash_grenade', col: '#fff088' });
+          Audio.gunshot();
+        }
+      }
+
+      // Boss The Kingpin (Campagne Prison) : invoque des détenus (13s) + Boulet de Démolition à courte portée (9s)
+      if (z.type === 'kingpin') {
+        z.summonTimer = (z.summonTimer !== undefined ? z.summonTimer : 13000) - dtMs;
+        if (z.summonTimer <= 0) {
+          z.summonTimer = 13000;
+          z.summonAnim = 0.95;
+          var prisPool = ['prisoner_zombie', 'brawler_prisoner', 'runner', 'chained_zombie'];
+          var countPris = (z.hp / z.maxHp < 0.40) ? 2 : 1;
+          for (var kpI = 0; kpI < countPris; kpI++) {
+            var pickPris = prisPool[Math.floor(Math.random() * prisPool.length)];
+            var kRow = Math.max(0, Math.min(S.ROWS - 1, z.row + (kpI === 0 ? -1 : 1) * (Math.random() < 0.5 ? 1 : 0)));
+            var spawnedPris = this.spawnZombie(pickPris, kRow);
+            spawnedPris.x = Math.min(S.W - 10, z.x + 24 + kpI * 22);
+            this.spawnBurst(spawnedPris.x, this.cy(kRow), '#ff9838', 10);
+          }
+          this.spawnShockwave(z.x, zy, S.cellW * 1.5, '#ff7824', 0.45);
+          Audio.wave();
+          UI.toast(countPris > 1 ? 'The Kingpin déclenche une émeute (×2) !' : 'The Kingpin appelle des détenus !');
+        }
+        z.wreckTimer = (z.wreckTimer !== undefined ? z.wreckTimer : 9000) - dtMs;
+        var wCol = this._rightmostColInRange(z.row, z.x, S.cellW * 2.6);
+        if (wCol >= 0 && z.wreckTimer <= 0) {
+          z.wreckTimer = 9000;
+          z.shootAnim = 0.45;
+          S.projectiles.push({ x: z.x - 28, y: zy - 14, row: z.row, dmg: 160, speed: -290, isMagic: true, type: 'wreck_ball', col: '#8a98a8' });
+          Audio.boom();
+          UI.toast('The Kingpin lance son boulet !');
+        }
+      }
+
       // Boss Guardian : invoque 1 policier toutes les 12s (et 2 d'un coup sous 40% HP !)
       if (z.type === 'guardian') {
         z.summonTimer = (z.summonTimer !== undefined ? z.summonTimer : 12000) - dtMs;
@@ -1201,7 +1258,7 @@ export const Engine = {
   _triggerChomperSwallow: function(pl, z, r, c) {
     var S = State, cDef = Plants.DATA[pl.type];
     var isIron = pl.type === 'iron_chomper';
-    if (z.type === 'gargantuar' || z.type === 'guardian') {
+    if (z.type === 'gargantuar' || z.type === 'guardian' || z.type === 'kingpin') {
       // Le Boss ne peut pas être one-shot : énorme morsure critique 250 dmg !
       pl.chomperGauge = 0; pl.biteAnim = 1; pl.recoil = 1;
       this.spawnBiteFx(z.x, this.cy(r) - 14, true, isIron);
@@ -1219,6 +1276,7 @@ export const Engine = {
     pl.chomperGauge = 1.0;
     z.dead = true; z.deathProgress = 0.6;
     S.matchStats.kills++;
+    S.discoverZombie(z.type);
     this.spawnBiteFx(z.x, this.cy(r) - 10, true, isIron);
     this.spawnBurst(z.x, this.cy(r), isIron ? '#aaccff' : '#d866ff', 16);
     this.triggerShake(5, 0.18);
@@ -1268,7 +1326,15 @@ export const Engine = {
       }
     } else if ((z.shieldHp || 0) > 0) {
       var osw = Math.max(0, dmg - z.shieldHp); z.shieldHp = Math.max(0, z.shieldHp - dmg); if (osw > 0) z.hp -= osw;
-      if (z.shieldHp <= 0) this._spawnDebris(z.x, this.cy(z.row) - 18, '#283644', 7);
+      if (z.shieldHp <= 0) {
+        this._spawnDebris(z.x, this.cy(z.row) - 18, z.type === 'brawler_prisoner' ? '#9aa8b6' : '#283644', 7);
+        if (z.type === 'brawler_prisoner' && !z.enraged) {
+          z.enraged = true;
+          z.originalSpeed = z.baseSpeed * 1.85;
+          z.eatInterval = 340;
+          UI.toast('Brawler Prisonnier en FURIE !');
+        }
+      }
     } else if ((z.coneHp || 0) > 0) {
       var oc = Math.max(0, dmg - z.coneHp); z.coneHp = Math.max(0, z.coneHp - dmg); if (oc > 0) z.hp -= oc;
       if (z.coneHp <= 0) this._spawnDebris(z.x, this.cy(z.row) - 24, '#ff7e14', 6);
@@ -1284,10 +1350,13 @@ export const Engine = {
 
     if (!isPoison) { z.hitFlash = 0.09; Audio.hit(); }
     if (z.hp <= 0 && !z.dead) {
-      z.dead = true; z.deathProgress = 0; S.matchStats.kills++; Audio.die();
+      z.dead = true; z.deathProgress = 0; S.matchStats.kills++; S.discoverZombie(z.type); Audio.die();
       this.spawnBurst(z.x, this.cy(z.row), '#8cb070', 8);
       if (z.type === 'guardian') {
         this._awardEventCoins(30, 'Guardian vaincu !');
+        this.triggerShake(10, 0.35);
+      } else if (z.type === 'kingpin') {
+        this._awardEventCoins(30, 'The Kingpin vaincu !');
         this.triggerShake(10, 0.35);
       }
       if (z.type === 'lantern_zombie') {
@@ -1319,13 +1388,13 @@ export const Engine = {
     var maxHp = Math.round(def.hp * hpMult);
     var maxSh = def.shieldHp ? Math.round(def.shieldHp * hpMult) : 0;
     var base = def.speed * eDiffMult * diff.speedMult * spMult;
-    var haste = !def.isFat && !def.isGargantuar && !def.isGuardian && Math.random() < diff.hastChance;
+    var haste = !def.isFat && !def.isGargantuar && !def.isGuardian && !def.isKingpin && Math.random() < diff.hastChance;
     var z = {
       type: type, row: forceRow !== undefined ? forceRow : Math.floor(Math.random() * S.ROWS),
       x: S.W + 30, hp: maxHp, displayHp: maxHp, maxHp: maxHp,
       shieldHp: maxSh, shieldMaxHp: maxSh,
       eatInterval: def.eatInterval || 600,
-      ammo: def.magSize || 6, reloadTimer: 0, shootAnim: 0, taserTimer: 1200,
+      ammo: def.magSize || 6, reloadTimer: 0, shootAnim: 0, taserTimer: 1200, flashTimer: 1600, wreckTimer: def.wreckCooldown || 9000,
       summonTimer: def.summonCooldown || 15000, summonAnim: 0, rangedHold: false,
       coneHp: def.hptType === 'cone' ? def.hpt : 0, coneMaxHp: def.hpt || 0,
       bucketHp: def.hptType === 'bucket' ? def.hpt : 0, bucketMaxHp: def.hpt || 0,
@@ -1396,7 +1465,7 @@ export const Engine = {
     return {
       type: type, hp: d.hp, displayHp: d.hp, maxHp: d.hp,
       helmetHpT: d.helmetHpT || 0, helmetMaxHpT: d.helmetHpT || 0, helmetLaunched: false,
-      shieldHp: d.shieldHp || 0, shieldMaxHp: d.shieldHp || 0, shotCount: 0, ammo: d.magSize || 6, reloadTimer: 0, electrifiedTimer: 0, electrifiedTick: 1000,
+      shieldHp: d.shieldHp || 0, shieldMaxHp: d.shieldHp || 0, shotCount: 0, ammo: d.magSize || 6, reloadTimer: 0, electrifiedTimer: 0, electrifiedTick: 1000, stunTimer: 0,
       frame: 0, recoil: 0, pop: 1, healFlash: 0, sporeSlowTimer: 0,
       shootTimer: d.shootInterval ? Math.min(700, d.shootInterval) : 1500, peaTimer: d.peaInterval ? Math.min(1200, d.peaInterval) : 3200,
       sunTimer: d.sunInterval || 9200, growTimer: d.growMs || 30000, sunShroomPhase: 1,
@@ -1478,6 +1547,7 @@ export const Engine = {
         if (!upg) { Audio.error(); UI.toast('Case déjà occupée !'); return; }
         S.sun -= def.cost; S.cooldowns[S.selectedPlant] = def.cooldown;
         S.grid[r][c] = this._makePlant(upg.result);
+        S.discoverPlant(S.selectedPlant);
         S.lastPlantedType = S.selectedPlant;
         S.matchStats.fusions++;
         this.spawnBurst(this.cx(c), this.cy(r), '#88ff66', 20);
@@ -1489,6 +1559,7 @@ export const Engine = {
       } else {
         S.sun -= def.cost; S.cooldowns[S.selectedPlant] = def.cooldown;
         S.grid[r][c] = this._makePlant(S.selectedPlant);
+        S.discoverPlant(S.selectedPlant);
         S.lastPlantedType = S.selectedPlant;
         S.matchStats.planted++;
         Audio.plant();
@@ -1692,7 +1763,7 @@ export const Engine = {
 
     var ov = document.getElementById('battleOverlay');
     document.getElementById('resKicker').textContent = cfg.name.toUpperCase();
-    var t = document.getElementById('resTitle'); t.textContent = (cfg.hasBoss || cfg.hasGuardian) ? 'BOSS VAINCU !' : 'VICTOIRE !'; t.style.color = '#78f048';
+    var t = document.getElementById('resTitle'); t.textContent = (cfg.hasBoss || cfg.hasGuardian || cfg.hasKingpin) ? 'BOSS VAINCU !' : 'VICTOIRE !'; t.style.color = '#78f048';
     document.getElementById('resSub').textContent = subTxt;
 
     if (S.eventMode) {

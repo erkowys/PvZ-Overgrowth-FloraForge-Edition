@@ -4,6 +4,7 @@ import { Audio } from './core-audio.js';
 import { PlantArt } from './art-plants.js';
 import { ZombieArt } from './art-zombies.js';
 import { UI } from './ui-screens.js';
+import { State } from './core-state.js';
 
 export const Grimoire = {
   tab: 'plants',
@@ -45,21 +46,41 @@ export const Grimoire = {
 
     list.forEach(function(id) {
       var data = tab === 'plants' ? Plants.DATA[id] : Zombies.DATA[id];
+      var unlocked = tab === 'plants'
+        ? (State.unlockedPlants.indexOf(id) >= 0 || State.ownedEventPlants.indexOf(id) >= 0 || (State.discoveredPlants && State.discoveredPlants.indexOf(id) >= 0))
+        : (State.discoveredZombies && State.discoveredZombies.indexOf(id) >= 0);
+
       var tile = document.createElement('div');
-      tile.className = 'grim-tile';
+      tile.className = 'grim-tile' + (unlocked ? '' : ' locked');
       var cv = document.createElement('canvas'); cv.width = 72; cv.height = 76;
       if (tab === 'plants') PlantArt.drawPreview(cv.getContext('2d'), id, 72, 76, 0);
       else ZombieArt.drawPreview(cv.getContext('2d'), id, 72, 76, 0);
-      var sp = document.createElement('span'); sp.textContent = data.name;
+      var sp = document.createElement('span'); sp.textContent = unlocked ? data.name : '???';
       tile.appendChild(cv); tile.appendChild(sp);
       tile.onclick = function() {
         Audio.click();
         grid.querySelectorAll('.grim-tile').forEach(function(t) { t.classList.remove('active'); });
         tile.classList.add('active');
-        self._renderDetail(id, tab);
+        if (!unlocked) self._renderLocked(tab);
+        else self._renderDetail(id, tab);
       };
       grid.appendChild(tile);
     });
+  },
+
+  _renderLocked: function(tab) {
+    this._stopAnim();
+    this.hideTooltip();
+    var box = document.getElementById('grimDetail');
+    box.innerHTML =
+      '<div class="grim-empty">' +
+        '<div style="font-size:34px;font-weight:900;color:#8e78b8;margin-bottom:10px;">???</div>' +
+        '<p style="color:#d6dce8;font-size:14.5px;line-height:1.5;">' +
+          (tab === 'plants'
+            ? 'Entrée verrouillée.<br><b>Débloque cette plante</b> ou <b>pose-la au moins une fois</b> en combat pour révéler sa fiche !'
+            : 'Entrée verrouillée.<br><b>Élimine ce zombie au moins une fois</b> en combat pour révéler sa fiche !') +
+        '</p>' +
+      '</div>';
   },
 
   _renderDetail: function(id, tab) {

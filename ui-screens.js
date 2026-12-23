@@ -79,7 +79,7 @@ export const UI = {
       kicker: 'EVENT ACTIF • 2 CAMPAGNES + BOSS',
       title: 'Event Prison',
       theme: 'prison',
-      desc: 'Regroupe la campagne Event Prison (5 niveaux + Boss Guardian) et la Campagne Police (Mode Brutal), avec sa boutique exclusive et 4 plantes dédiées.',
+      desc: 'Regroupe la campagne Event Prison (5 niveaux + Boss The Kingpin) et la Campagne Police (Mode Brutal + Boss Guardian), avec sa boutique exclusive et 4 plantes dédiées.',
       badge: 'ACTIF',
       isLocked: function() { return false; },
       progressText: function(S) {
@@ -190,24 +190,24 @@ export const UI = {
     var campaigns = [
       {
         id: 'prison',
-        kicker: 'CAMPAGNE 1 • 5 NIVEAUX + BOSS GUARDIAN',
+        kicker: 'CAMPAGNE 1 • 5 NIVEAUX + BOSS THE KINGPIN',
         title: 'Event Prison — L\'Évasion',
         theme: 'prison',
         badge: S.prisonCompleted ? 'TERMINÉ ✓' : 'ACTIF',
-        desc: '5 niveaux intenses jusqu\'au Boss Guardian. Prisoner Shooter & Guard Nut prêtés gratuitement. Récompenses en Prison Coins.',
+        desc: '5 niveaux majoritairement Prison jusqu\'au Boss The Kingpin. Prisoner Shooter & Guard Nut prêtés gratuitement. Récompenses en Prison Coins.',
         locked: false,
         progText: S.prisonCompleted ? 'Terminé (5/5) ✓' : ('Niveau ' + S.prisonUnlockedLevel + ' / 5'),
         progPct: S.prisonCompleted ? 100 : Math.round(((S.prisonUnlockedLevel - 1) / 5) * 100)
       },
       {
         id: 'police',
-        kicker: 'CAMPAGNE 2 • MODE BRUTAL',
+        kicker: 'CAMPAGNE 2 • MODE BRUTAL + BOSS GUARDIAN',
         title: 'Campagne Police — Assaut Brutal',
         theme: 'police',
         badge: 'BRUTAL',
-        desc: 'PV ×1.55, vitesse ×1.28, +35% de policiers ! Cappuccino & Sheriff Shooter prêtés gratuitement. Récompenses en Police Coins.',
+        desc: 'Majorité d\'escouades Police (PV ×1.55, vitesse ×1.28) jusqu\'au Boss Guardian ! Cappuccino & Sheriff Shooter prêtés gratuitement. Récompenses en Police Coins.',
         locked: !S.prisonCompleted,
-        lockHint: 'Termine le Niveau 5 (Boss Guardian) de la Campagne Prison pour débloquer.',
+        lockHint: 'Termine le Niveau 5 (The Kingpin) de la Campagne Prison pour débloquer.',
         progText: S.prisonCompleted ? ('Niveau ' + S.policeUnlockedLevel + ' / 5') : 'Verrouillé',
         progPct: S.prisonCompleted ? Math.round(((S.policeUnlockedLevel - 1) / 5) * 100) : 0
       }
@@ -258,7 +258,7 @@ export const UI = {
     if (tab === 'prison') { WorldMap.open('prison'); return; }
     if (tab === 'police') {
       if (!State.prisonCompleted) {
-        this.toast('Termine le Niveau 5 (Guardian) de l\'Event Prison pour débloquer la Campagne Police !');
+        this.toast('Termine le Niveau 5 (The Kingpin) de l\'Event Prison pour débloquer la Campagne Police !');
         return;
       }
       WorldMap.open('police');
@@ -498,7 +498,7 @@ export const UI = {
     } else if (S.eventMode) {
       var evW = Levels.getEventWaves(S.eventMode, S.eventLevelId);
       evW.forEach(function(w) { w.forEach(function(e) { seen[e.type] = true; }); });
-      if (Levels.getEventConfig(S.eventMode, S.eventLevelId).hasGuardian) seen.guardian = true;
+      var eCfg = Levels.getEventConfig(S.eventMode, S.eventLevelId); if (eCfg.hasKingpin) seen.kingpin = true; if (eCfg.hasGuardian) seen.guardian = true;
     } else {
       (Levels.WAVES[S.levelId] || []).forEach(function(w) { w.forEach(function(e) { seen[e.type] = true; }); });
       if (Levels.get(S.levelId).hasBoss) seen.gargantuar = true;
@@ -613,7 +613,7 @@ export const UI = {
     var wf = Math.round(S.gaugeProgress * 100);
     if (hc.wf !== wf) { hc.wf = wf; document.getElementById('hudWaveFill').style.width = wf + '%'; }
     var wt = S.waveState === 'frozen' ? 'Préparation...'
-      : S.waveState === 'boss' ? (S.eventMode ? 'BOSS : GUARDIAN !' : 'BOSS : GARGANTUAR !')
+      : S.waveState === 'boss' ? (S.eventMode === 'prison' ? 'BOSS : THE KINGPIN !' : S.eventMode === 'police' ? 'BOSS : GUARDIAN !' : 'BOSS : GARGANTUAR !')
       : S.endlessMode ? ('ENDLESS — Wave ' + S.wave)
       : (S.wave >= S.totalWaves ? 'Vague FINALE !' : 'Vague ' + S.wave + '/' + S.totalWaves);
     if (hc.wt !== wt) { hc.wt = wt; document.getElementById('hudWaveText').textContent = wt; }
@@ -659,7 +659,7 @@ export const UI = {
     var cfg = S.eventMode ? Levels.getEventConfig(S.eventMode, S.eventLevelId) : Levels.get(S.levelId);
     var nextIdx = S.waveState === 'frozen' ? 0 : S.wave;
     if (!plan || !plan[nextIdx]) {
-      tip.innerHTML = cfg.hasGuardian ? '<b>Boss Final :</b> Guardian !' : (cfg.hasBoss ? '<b>Boss Final :</b> Gargantuar !' : '<b>Dernière vague en cours !</b>');
+      tip.innerHTML = cfg.hasKingpin ? '<b>Boss Final :</b> The Kingpin !' : cfg.hasGuardian ? '<b>Boss Final :</b> Guardian !' : (cfg.hasBoss ? '<b>Boss Final :</b> Gargantuar !' : '<b>Dernière vague en cours !</b>');
       tip.style.display = 'block'; return;
     }
     var items = plan[nextIdx].map(function(e) {

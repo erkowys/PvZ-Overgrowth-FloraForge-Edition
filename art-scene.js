@@ -41,7 +41,7 @@ export const Scene = {
     var key = 'Z|' + type + '|' + Math.round(sc * 100) + '|' + Math.round(rs * 100) + '|' + stateKey;
     if (this._spriteCache[key]) return this._spriteCache[key];
     if (this._spriteCacheCount > 180) this.clearSpriteCache();
-    var isBoss = (type === 'gargantuar' || type === 'guardian');
+    var isBoss = (type === 'gargantuar' || type === 'guardian' || type === 'kingpin');
     var wBase = isBoss ? 160 : 120, hBase = isBoss ? 170 : 126;
     var axBase = isBoss ? 86 : 60, ayBase = isBoss ? 150 : 106;
     var dw = wBase * sc, dh = hBase * sc;
@@ -566,6 +566,13 @@ export const Scene = {
           ctx.strokeRect(S.gridOffX + c * S.cellW + 4, S.gridOffY + r * S.cellH + 4, S.cellW - 8, S.cellH - 8);
           ctx.restore();
         }
+        // Effet visuel Étourdissement (Riot Zombie Flash Grenade)
+        if ((pl.stunTimer || 0) > 0) {
+          ctx.fillStyle = 'rgba(255, 245, 160, 0.28)';
+          ctx.beginPath(); ctx.arc(cx, baseY - sc * 30, S.cellW * 0.36, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fff080'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(cx, baseY - sc * 58, sc * 15, sc * 5, 0, 0, Math.PI * 2); ctx.stroke();
+        }
         // Effet visuel Spore Zombie : aura violette de ralentissement
         if ((pl.sporeSlowTimer || 0) > 0) {
           ctx.fillStyle = 'rgba(180, 70, 255, 0.22)';
@@ -737,7 +744,7 @@ export const Scene = {
       }
 
       // Position exacte AU-DESSUS du sommet réel du zombie (y compris cône/seau/chapeau/Gargantuar)
-      var bw = (def.isGargantuar || def.isGuardian) ? Math.max(105, S.cellW * 1.15) : Math.max(66, S.cellW * 0.72);
+      var bw = (def.isGargantuar || def.isGuardian || def.isKingpin) ? Math.max(105, S.cellW * 1.15) : Math.max(66, S.cellW * 0.72);
       var spriteTop = baseY - (def.topPx || 68) * sc;
       var extras = [];
       if ((z.journalHp || 0) > 0) extras.push([z.journalHp, z.journalMaxHp, '#3888ff', 'HPT']);
@@ -796,6 +803,8 @@ export const Scene = {
           : p.type === 'prisoner_pea' ? '#1e6e16'
           : p.type === 'sheriff_bullet' ? '#ffe055'
           : p.type === 'police_bullet' ? '#ff9944'
+          : p.type === 'flash_grenade' ? '#fff488'
+          : p.type === 'wreck_ball' ? '#586472'
           : p.type === 'grenade_proj' ? '#d41834'
           : (p.type === 'healer_proj' || p.isHeal) ? '#38ec88'
           : p.type === 'sun_shooter_proj' ? '#ffd449'
@@ -835,6 +844,18 @@ export const Scene = {
         ctx.fillRect(0, -2.5, baseR * 1.8, 5);
         ctx.fillStyle = '#ff9944'; ctx.strokeStyle = '#381004'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.ellipse(0, 0, baseR * 0.95, baseR * 0.45, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (p.type === 'flash_grenade') {
+        ctx.rotate((Date.now() * 0.015) % 6.28);
+        ctx.fillStyle = '#ffd844'; ctx.strokeStyle = '#181c22'; ctx.lineWidth = 1.8;
+        ctx.fillRect(-baseR * 0.65, -baseR * 0.95, baseR * 1.3, baseR * 1.9);
+        ctx.strokeRect(-baseR * 0.65, -baseR * 0.95, baseR * 1.3, baseR * 1.9);
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, baseR * 0.42, 0, Math.PI * 2); ctx.fill();
+      } else if (p.type === 'wreck_ball') {
+        var wbR = baseR * 1.75;
+        ctx.rotate((Date.now() * 0.014) % 6.28);
+        ctx.fillStyle = '#485460'; ctx.strokeStyle = '#12161c'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(0, 0, wbR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#c8d6e4'; ctx.beginPath(); ctx.arc(-wbR * 0.32, -wbR * 0.32, wbR * 0.28, 0, Math.PI * 2); ctx.fill();
       } else if (p.type === 'grenade_proj') {
         var grR = baseR * 1.20;
         ctx.fillStyle = 'rgba(255, 55, 85, 0.34)';

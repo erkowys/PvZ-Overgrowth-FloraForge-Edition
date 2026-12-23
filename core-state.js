@@ -15,6 +15,8 @@ export const State = {
   endlessBestWave: 0,
   endlessMode: false,
   unlockedPlants: ['sunflower', 'peashooter'],
+  discoveredPlants: ['sunflower', 'peashooter'],
+  discoveredZombies: [],
   // v4.0 Event Prison & Campagne Police
   prisonCoins: 0,
   policeCoins: 0,
@@ -89,6 +91,8 @@ export const State = {
         }
         if (typeof s.endlessBestWave === 'number') this.endlessBestWave = Math.max(0, s.endlessBestWave);
         if (Array.isArray(s.unlockedPlants)) this.unlockedPlants = s.unlockedPlants;
+        if (Array.isArray(s.discoveredPlants)) this.discoveredPlants = s.discoveredPlants;
+        if (Array.isArray(s.discoveredZombies)) this.discoveredZombies = s.discoveredZombies;
         if (typeof s.prisonCoins === 'number') this.prisonCoins = Math.max(0, s.prisonCoins);
         if (typeof s.policeCoins === 'number') this.policeCoins = Math.max(0, s.policeCoins);
         if (typeof s.prisonUnlockedLevel === 'number') this.prisonUnlockedLevel = Math.max(1, Math.min(5, s.prisonUnlockedLevel));
@@ -120,6 +124,8 @@ export const State = {
       unlockedLevels: this.unlockedLevels,
       endlessBestWave: this.endlessBestWave,
       unlockedPlants: this.unlockedPlants,
+      discoveredPlants: this.discoveredPlants,
+      discoveredZombies: this.discoveredZombies,
       prisonCoins: this.prisonCoins,
       policeCoins: this.policeCoins,
       prisonUnlockedLevel: this.prisonUnlockedLevel,
@@ -150,6 +156,8 @@ export const State = {
     this.unlockedLevels = 1;
     this.endlessBestWave = 0;
     this.unlockedPlants = ['sunflower', 'peashooter'];
+    this.discoveredPlants = ['sunflower', 'peashooter'];
+    this.discoveredZombies = [];
     this.prisonCoins = 0;
     this.policeCoins = 0;
     this.prisonUnlockedLevel = 1;
@@ -173,6 +181,28 @@ export const State = {
         this.unlockedPlants.push(rules[i][1]);
       }
     }
+    for (let j = 0; j < this.unlockedPlants.length; j++) {
+      if (this.discoveredPlants.indexOf(this.unlockedPlants[j]) < 0) this.discoveredPlants.push(this.unlockedPlants[j]);
+    }
+    for (let k = 0; k < this.ownedEventPlants.length; k++) {
+      if (this.discoveredPlants.indexOf(this.ownedEventPlants[k]) < 0) this.discoveredPlants.push(this.ownedEventPlants[k]);
+    }
     Levels.CHAPTERS[0].acts[1].locked = !(this.unlockedLevels > 10);
+  },
+
+  discoverPlant(id) {
+    if (!id) return;
+    if (this.discoveredPlants.indexOf(id) < 0) {
+      this.discoveredPlants.push(id);
+      this.save();
+    }
+  },
+
+  discoverZombie(type) {
+    if (!type) return;
+    if (this.discoveredZombies.indexOf(type) < 0) {
+      this.discoveredZombies.push(type);
+      this.save();
+    }
   }
 };
