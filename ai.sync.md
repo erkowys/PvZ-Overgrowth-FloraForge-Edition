@@ -1,9 +1,8 @@
-# PvZ: Overgrowth — FloraForge Edition (v4.1.2 — Dedicated Event Menus, Coin Sprites & Balance)
+# PvZ: Overgrowth — FloraForge Edition (v4.1.3 — Combat Performance Mode)
 
 ## Changelog
-### v4.1.2 — "Dedicated Event Menus, Coin Sprites & Balance"
-- **Sélecteur d'Events (`screen-events-hub`)** : uniquement la sélection d'Event (zéro boutique de Prison, zéro compteur de pièces), avec une carte unique **Event Prison** regroupant les campagnes Prison + Police.
-- **Menu dédié Event Prison (`screen-event-prison`)** : interface dédiée à l'Event Prison réunissant les deux campagnes (Prison & Police), la boutique exclusive de l'Event et les compteurs de pièces.
-- **Sprites custom pour les pièces (`PlantArt.coinIcon`)** : fini le texte `PC`, remplacé partout par des sprites `<canvas>` (boulet de prison + chaîne pour Prison Coins, képi de policier pour Police Coins).
-- **Équilibrage `Prisoner Shooter`** : lance son gros boulet métallique tous les **5 tirs** (`shotCount >= 5`, charge visuelle au 4e tir).
-- **Panneau Admin + Fix Boss** : bouton **Réinitialiser la progression** dans le Panneau Admin (`OG.ModsAdmin.resetProgress`) + correctif Guardian (ne déclenche plus le Smash du Gargantuar).
+### v4.1.3 — "Combat Performance Mode (60 FPS Chromebook)"
+- **Nouvelle option `perfMode` dans Settings (`OFF` par défaut, sauvegardée en IndexedDB)** : n'affecte **que le combat** (le menu principal et toutes les World Maps restent 100% intacts).
+- **Cache de sprites hors-écran (`Scene._getPlantSprite`, `Scene._getZombieSprite`)** : pré-rendu en mémoire des sprites custom de plantes et zombies (selon leur état visuel) pour un affichage `drawImage` ultra-rapide même quand des rangées entières sont pleines.
+- **Résolution interne du canvas de combat à 75 % (`State.renderScale = 0.75`)** : quasi-division par deux des pixels à rasteriser sans casser aucune hitbox ni coordonnée souris/tactile.
+- **Coupure des effets cosmétiques lourds en combat** : particules, débris, ondes de choc, tremblement d'écran, traînées de projectiles et animations de mort de plantes coupés quand `perfMode` est actif.

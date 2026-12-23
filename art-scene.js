@@ -11,7 +11,53 @@ export const Scene = {
   _lawnCache: null,
   _lawnCacheKey: '',
   _auraCache: {},
+  _spriteCache: {},
+  _spriteCacheCount: 0,
+  clearSpriteCache: function() {
+    this._spriteCache = {};
+    this._spriteCacheCount = 0;
+  },
   setContext: function(ctx) { this.ctx = ctx; },
+
+  _getPlantSprite: function(id, sc, stateKey, fxSample, rs) {
+    var key = 'P|' + id + '|' + Math.round(sc * 100) + '|' + Math.round(rs * 100) + '|' + stateKey;
+    if (this._spriteCache[key]) return this._spriteCache[key];
+    if (this._spriteCacheCount > 180) this.clearSpriteCache();
+    var wBase = 126, hBase = 134, axBase = 48, ayBase = 114;
+    var dw = wBase * sc, dh = hBase * sc;
+    var cv = document.createElement('canvas');
+    cv.width = Math.max(2, Math.ceil(dw * rs));
+    cv.height = Math.max(2, Math.ceil(dh * rs));
+    var c = cv.getContext('2d');
+    c.scale(rs, rs);
+    PlantArt.draw(c, id, axBase * sc, ayBase * sc, sc, 0, fxSample || {});
+    var entry = { cv: cv, ax: axBase * sc, ay: ayBase * sc, dw: dw, dh: dh };
+    this._spriteCache[key] = entry;
+    this._spriteCacheCount++;
+    return entry;
+  },
+
+  _getZombieSprite: function(type, sc, stateKey, zSample, rs) {
+    var key = 'Z|' + type + '|' + Math.round(sc * 100) + '|' + Math.round(rs * 100) + '|' + stateKey;
+    if (this._spriteCache[key]) return this._spriteCache[key];
+    if (this._spriteCacheCount > 180) this.clearSpriteCache();
+    var isBoss = (type === 'gargantuar' || type === 'guardian');
+    var wBase = isBoss ? 160 : 120, hBase = isBoss ? 170 : 126;
+    var axBase = isBoss ? 86 : 60, ayBase = isBoss ? 150 : 106;
+    var dw = wBase * sc, dh = hBase * sc;
+    var cv = document.createElement('canvas');
+    cv.width = Math.max(2, Math.ceil(dw * rs));
+    cv.height = Math.max(2, Math.ceil(dh * rs));
+    var c = cv.getContext('2d');
+    c.scale(rs, rs);
+    c.translate(axBase * sc, ayBase * sc);
+    c.scale(sc, sc);
+    ZombieArt.draw(c, type, 0, 1, zSample);
+    var entry = { cv: cv, ax: axBase * sc, ay: ayBase * sc, dw: dw, dh: dh };
+    this._spriteCache[key] = entry;
+    this._spriteCacheCount++;
+    return entry;
+  },
 
   plantScale: function(S) { return Math.min(S.cellH / 106, S.cellW / 84); },
   zombieScale: function(S) { return Math.min(S.cellH / 98, S.cellW / 78); },
@@ -20,14 +66,17 @@ export const Scene = {
   draw: function() {
     var ctx = this.ctx, S = State;
     if (!ctx) return;
+    var rs = S.renderScale || 1;
+    ctx.setTransform(rs, 0, 0, rs, 0, 0);
     ctx.clearRect(0, 0, S.W, S.H);
 
     var cfg = S.eventMode ? Levels.getEventConfig(S.eventMode, S.eventLevelId) : Levels.get(S.levelId);
     var isNight = !!cfg.isNight;
     var isPrison = !!cfg.isPrison;
+    var perf = !!S.perfMode;
 
     ctx.save();
-    if (S.shakeTime > 0) {
+    if (!perf && S.shakeTime > 0) {
       var amp = S.shakeAmp * (S.shakeTime / 0.35);
       ctx.translate((Math.random() - 0.5) * amp * 2, (Math.random() - 0.5) * amp * 2);
     }
@@ -37,14 +86,14 @@ export const Scene = {
     this._drawFusionHints(ctx, S);
     this._drawGhostPreview(ctx, S);
     this._drawPlants(ctx, S, isNight);
-    this._drawPlantDeaths(ctx, S);
+    if (!perf) this._drawPlantDeaths(ctx, S);
     this._drawZombies(ctx, S);
     this._drawProjectiles(ctx, S);
-    this._drawShockwaves(ctx, S);
+    if (!perf) this._drawShockwaves(ctx, S);
     this._drawBiteFx(ctx, S);
     this._drawElectricArcs(ctx, S);
     this._drawDrops(ctx, S);
-    this._drawDebrisAndParticles(ctx, S);
+    if (!perf) this._drawDebrisAndParticles(ctx, S);
     this._drawFloatTexts(ctx, S);
     ctx.restore();
 
@@ -278,6 +327,7 @@ export const Scene = {
       }
     }
 
+    if (S.perfMode) return;
     if (isPrison) {
       // Projecteur de mirador qui balaye la zone de spawn + gyrophare bleu/rouge en Campagne Police
       var beamY = S.gridOffY + lawnH * (0.5 + Math.sin(now * 1.1) * 0.36);
@@ -334,6 +384,14 @@ export const Scene = {
       var z = S.zombies[i];
       if (z.dead) continue;
       var zy = Engine.cy(z.row);
+      if (S.perfMode) {
+        if (z.type === 'wave_zombie' || z.type === 'lantern_zombie' || (z.type === 'healer_zombie' && z.healerAuraActive)) {
+          ctx.strokeStyle = z.type === 'wave_zombie' ? 'rgba(255,210,55,0.55)' : z.type === 'lantern_zombie' ? 'rgba(95,255,200,0.48)' : 'rgba(60,255,130,0.50)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(z.x, zy, S.cellW * (z.type === 'healer_zombie' ? 2.5 : z.type === 'wave_zombie' ? 2.2 : 2.0), 0, Math.PI * 2); ctx.stroke();
+        }
+        continue;
+      }
       if (z.type === 'wave_zombie') {
         var rad = S.cellW * 2.2;
         var sp = self._getAuraSprite('wave', rad);
@@ -513,7 +571,7 @@ export const Scene = {
           ctx.fillStyle = 'rgba(180, 70, 255, 0.22)';
           ctx.beginPath(); ctx.arc(cx, baseY - sc * 24, S.cellW * 0.38, 0, Math.PI * 2); ctx.fill();
         }
-        PlantArt.draw(ctx, pl.type, cx, baseY, sc, pl.frame, {
+        var pFx = {
           hpRatio: pl.hp / pl.maxHp,
           helmetRatio: pl.helmetMaxHpT ? pl.helmetHpT / pl.helmetMaxHpT : 1,
           fuseTimer: pl.fuseTimer,
@@ -532,7 +590,36 @@ export const Scene = {
           ammo: pl.ammo,
           reloadTimer: pl.reloadTimer || 0,
           electrified: pl.electrifiedTimer || 0
-        });
+        };
+        if (S.perfMode && pl.type !== 'cherry_bomb') {
+          var pKey = (pl.type === 'wallnut' || pl.type === 'guard_nut') ? (pFx.hpRatio < 0.33 ? '2' : pFx.hpRatio < 0.66 ? '1' : '0')
+            : pl.type === 'rugby_nut' ? (pFx.helmetRatio > 0 ? '1' : '0')
+            : pl.type === 'sun_shroom' ? String(pFx.phase)
+            : (pl.type === 'chomper' || pl.type === 'iron_chomper' || pl.type === 'carnivore_shooter') ? (pl.digesting ? 'd' : 'i')
+            : pl.type === 'cappuccino' ? ((pl.shieldHp || 0) > 0 ? 's' : 'n')
+            : pl.type === 'sheriff_shooter' ? ((pl.reloadTimer || 0) > 0 ? 'r' : ('a' + (pl.ammo !== undefined ? pl.ammo : 6)))
+            : pl.type === 'prisoner_shooter' ? ((pl.shotCount || 0) === 4 ? 'c' : 'n')
+            : '0';
+          var pSp = this._getPlantSprite(pl.type, sc, pKey, {
+            hpRatio: pKey === '2' ? 0.2 : pKey === '1' ? 0.5 : 1,
+            helmetRatio: pFx.helmetRatio > 0 ? 1 : 0,
+            digesting: !!pl.digesting,
+            phase: pFx.phase,
+            shotCount: (pl.shotCount || 0) === 4 ? 4 : 0,
+            shieldHp: (pl.shieldHp || 0) > 0 ? (pl.shieldMaxHp || 260) : 0,
+            shieldMaxHp: pl.shieldMaxHp || 260,
+            ammo: pl.ammo,
+            reloadTimer: (pl.reloadTimer || 0) > 0 ? 1700 : 0
+          }, S.renderScale || 1);
+          var recOff = (pl.recoil || 0) * 3.5;
+          ctx.drawImage(pSp.cv, cx - pSp.ax - recOff, baseY - pSp.ay, pSp.dw, pSp.dh);
+          if ((pl.electrifiedTimer || 0) > 0) {
+            ctx.strokeStyle = '#7ef6ff'; ctx.lineWidth = 2.2;
+            ctx.strokeRect(cx - S.cellW * 0.32, baseY - sc * 52, S.cellW * 0.64, sc * 52);
+          }
+        } else {
+          PlantArt.draw(ctx, pl.type, cx, baseY, sc, pl.frame, pFx);
+        }
 
         // Position exacte AU-DESSUS du sommet réel du sprite
         var bw = Math.max(66, S.cellW * 0.72);
@@ -573,12 +660,12 @@ export const Scene = {
     var self = this;
     var sc = this.zombieScale(S);
     S.zombies.forEach(function(z) {
-      if (z.dead && z.deathProgress >= 1) return;
+      if (z.dead && (S.perfMode || z.deathProgress >= 1)) return;
       var baseY = self.groundY(S, z.row);
       var zy = Engine.cy(z.row);
       var def = Zombies.DATA[z.type] || Zombies.DATA.basic;
 
-      if (z.encouraged && !z.dead) {
+      if (!S.perfMode && z.encouraged && !z.dead) {
         ctx.save();
         ctx.strokeStyle = 'rgba(255, 215, 60, 0.8)';
         ctx.lineWidth = 2.4; ctx.lineCap = 'round';
@@ -596,25 +683,49 @@ export const Scene = {
       }
 
       if ((z.poisonTimer || 0) > 0 && !z.dead) {
-        var pt = Date.now() * 0.006;
-        ctx.fillStyle = 'rgba(155, 60, 225, 0.18)';
-        ctx.beginPath(); ctx.ellipse(z.x, baseY - sc * 30, S.cellW * 0.40, S.cellH * 0.42, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(135, 255, 70, 0.16)';
-        ctx.beginPath(); ctx.ellipse(z.x, baseY - sc * 30, S.cellW * 0.26, S.cellH * 0.28, 0, 0, Math.PI * 2); ctx.fill();
-        for (var pb = 0; pb < 3; pb++) {
-          var progP = (pt + pb * 0.33) % 1;
-          var bxP = z.x + Math.sin(pt * 2.5 + pb * 2.1) * 13;
-          var byP = baseY - sc * 10 - progP * sc * 46;
-          ctx.fillStyle = pb % 2 === 0 ? ('rgba(150, 255, 85, ' + ((1 - progP) * 0.86).toFixed(2) + ')') : ('rgba(205, 110, 255, ' + ((1 - progP) * 0.82).toFixed(2) + ')');
-          ctx.beginPath(); ctx.arc(bxP, byP, 2.6 + (1 - progP) * 2.0, 0, Math.PI * 2); ctx.fill();
+        if (S.perfMode) {
+          ctx.fillStyle = 'rgba(155, 255, 85, 0.20)';
+          ctx.beginPath(); ctx.ellipse(z.x, baseY - sc * 28, S.cellW * 0.30, S.cellH * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          var pt = Date.now() * 0.006;
+          ctx.fillStyle = 'rgba(155, 60, 225, 0.18)';
+          ctx.beginPath(); ctx.ellipse(z.x, baseY - sc * 30, S.cellW * 0.40, S.cellH * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(135, 255, 70, 0.16)';
+          ctx.beginPath(); ctx.ellipse(z.x, baseY - sc * 30, S.cellW * 0.26, S.cellH * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+          for (var pb = 0; pb < 3; pb++) {
+            var progP = (pt + pb * 0.33) % 1;
+            var bxP = z.x + Math.sin(pt * 2.5 + pb * 2.1) * 13;
+            var byP = baseY - sc * 10 - progP * sc * 46;
+            ctx.fillStyle = pb % 2 === 0 ? ('rgba(150, 255, 85, ' + ((1 - progP) * 0.86).toFixed(2) + ')') : ('rgba(205, 110, 255, ' + ((1 - progP) * 0.82).toFixed(2) + ')');
+            ctx.beginPath(); ctx.arc(bxP, byP, 2.6 + (1 - progP) * 2.0, 0, Math.PI * 2); ctx.fill();
+          }
         }
       }
 
-      ctx.save();
-      ctx.translate(z.x, baseY);
-      ctx.scale(sc, sc);
-      ZombieArt.draw(ctx, z.type, z.frame, z.dead ? Math.max(0, 1 - z.deathProgress) : 1, z);
-      ctx.restore();
+      if (S.perfMode && !(z.type === 'gargantuar' && (z.gargSmashAnim || 0) > 0)) {
+        var zKey = ((z.coneHp || 0) > 0 ? 'c' : '') + ((z.bucketHp || 0) > 0 ? 'b' : '') +
+          ((z.helmetHp || 0) > 0 ? 'h' : '') + ((z.journalHp || 0) > 0 ? 'j' : '') +
+          ((z.shieldHp || 0) > 0 ? 's' : '') + (z.enraged ? 'e' : '') +
+          (z.sonnambulAwake ? 'w' : '') + (z.gargPhase === 2 ? '2' : '') +
+          ((z.reloadTimer || 0) > 0 ? 'r' : '') + (z.eating ? 'a' : 'm');
+        var zSp = self._getZombieSprite(z.type, sc, zKey, {
+          coneHp: (z.coneHp || 0) > 0 ? (z.coneMaxHp || 350) : 0, coneMaxHp: z.coneMaxHp || 350,
+          bucketHp: (z.bucketHp || 0) > 0 ? (z.bucketMaxHp || 800) : 0, bucketMaxHp: z.bucketMaxHp || 800,
+          helmetHp: (z.helmetHp || 0) > 0 ? (z.helmetMaxHp || 1150) : 0, helmetMaxHp: z.helmetMaxHp || 1150,
+          journalHp: (z.journalHp || 0) > 0 ? (z.journalMaxHp || 360) : 0, journalMaxHp: z.journalMaxHp || 360,
+          shieldHp: (z.shieldHp || 0) > 0 ? (z.shieldMaxHp || 1000) : 0, shieldMaxHp: z.shieldMaxHp || 1000,
+          enraged: !!z.enraged, sonnambulAwake: !!z.sonnambulAwake, gargPhase: z.gargPhase || 1,
+          reloadTimer: (z.reloadTimer || 0) > 0 ? 1000 : 0, eating: !!z.eating, hitFlash: 0, dead: false
+        }, S.renderScale || 1);
+        var zBob = z.eating ? 0 : -Math.abs(Math.sin(z.frame * 0.72)) * 2.5 * sc;
+        ctx.drawImage(zSp.cv, z.x - zSp.ax, baseY - zSp.ay + zBob, zSp.dw, zSp.dh);
+      } else {
+        ctx.save();
+        ctx.translate(z.x, baseY);
+        ctx.scale(sc, sc);
+        ZombieArt.draw(ctx, z.type, z.frame, z.dead ? Math.max(0, 1 - z.deathProgress) : 1, z);
+        ctx.restore();
+      }
 
       if ((z.sorcierShieldHp || 0) > 0 || (z.healerShieldHp || 0) > 0) {
         ctx.save();
@@ -677,6 +788,27 @@ export const Scene = {
   _drawProjectiles: function(ctx, S) {
     var baseR = Math.max(8, S.cellH * 0.11);
     var self = this;
+    if (S.perfMode) {
+      for (var pi = 0; pi < S.projectiles.length; pi++) {
+        var p = S.projectiles[pi];
+        ctx.fillStyle = p.isToxicGas ? 'rgba(175, 70, 245, 0.42)'
+          : p.type === 'iron_ball' ? '#626e7a'
+          : p.type === 'prisoner_pea' ? '#1e6e16'
+          : p.type === 'sheriff_bullet' ? '#ffe055'
+          : p.type === 'police_bullet' ? '#ff9944'
+          : p.type === 'grenade_proj' ? '#d41834'
+          : (p.type === 'healer_proj' || p.isHeal) ? '#38ec88'
+          : p.type === 'sun_shooter_proj' ? '#ffd449'
+          : p.isHealZ ? '#ff3366'
+          : p.isMagic ? (p.col || '#bb44ff')
+          : p.type === 'strawberry' ? '#ee2448'
+          : p.type === 'metal_shooter' ? '#9aaabc'
+          : '#62e028';
+        var pr = p.isToxicGas ? baseR * 1.9 : (p.type === 'iron_ball' || p.isHeal) ? baseR * 1.3 : baseR;
+        ctx.beginPath(); ctx.arc(p.x, p.y, pr, 0, Math.PI * 2); ctx.fill();
+      }
+      return;
+    }
     S.projectiles.forEach(function(p) {
       ctx.save(); ctx.translate(p.x, p.y);
       if (p.type === 'iron_ball') {

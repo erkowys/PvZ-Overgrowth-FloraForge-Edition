@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PvZ: Overgrowth — FloraForge Edition v4.1.2 — Dedicated Event Menus, Coin Sprites & Admin Reset</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v4.1.3 — Combat Performance Mode (60 FPS Chromebook)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,7 +21,7 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENT PRISON &bull; v4.1.2</div>
+        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENT PRISON &bull; v4.1.3</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
@@ -41,7 +41,7 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">PATCH NOTES</span>
-            <span class="nav-title">Changelog v4.1.2</span>
+            <span class="nav-title">Changelog v4.1.3</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
@@ -54,7 +54,7 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.1.2</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.1.3</span></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
@@ -91,9 +91,19 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v4.1.3</span>
+            <strong>&laquo; Combat Performance Mode (60 FPS Chromebook) &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Nouvelle option <code>Mode Performance en combat</code> (Settings, <code>OFF</code> par d&eacute;faut) :</b> d&eacute;sactiv&eacute; au premier lancement pour les PC puissants, activable en 1 clic pour les Chromebook / PC faibles et sauvegard&eacute; automatiquement.</li>
+            <li><b>Optimisation 100% cibl&eacute;e sur le combat (Menu &amp; World Maps intacts) :</b> mise en cache hors-&eacute;cran des sprites custom de plantes &amp; zombies (<code>drawImage</code> unique ultra-rapide au lieu de redessiner chaque trac&eacute; vectoriel 60 fois/s), r&eacute;solution interne du canvas de combat &agrave; 75% et all&egrave;gement des particules/tra&icirc;n&eacute;es/ondes de choc pendant les grosses vagues.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v4.1.2</span>
             <strong>&laquo; Dedicated Event Menus, Coin Sprites &amp; Balance &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>S&eacute;lecteur d'Events &eacute;pur&eacute; + Menu d&eacute;di&eacute; par Event :</b> le s&eacute;lecteur d'Events n'affiche plus de boutique ni de pi&egrave;ces de Prison. Cliquer sur <b>Event Prison</b> ouvre son propre menu d&eacute;di&eacute; regroupant les <b>2 campagnes (Prison &amp; Police)</b> ainsi que sa Boutique.</li>
@@ -580,6 +590,10 @@
         <div class="set-row">
           <span>Afficher le compteur FPS en direct en jeu</span>
           <button class="switch-btn on" id="swFPS" onclick="OG.UI.toggleOpt('showFPS')">ON</button>
+        </div>
+        <div class="set-row">
+          <span>Mode Performance en combat (PC faible / Chromebook)</span>
+          <button class="switch-btn" id="swPerf" onclick="OG.UI.toggleOpt('perfMode')">OFF</button>
         </div>
         <div class="set-row">
           <span>Mode Paysage (HUD lat&eacute;ral)</span>

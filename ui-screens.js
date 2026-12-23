@@ -699,12 +699,13 @@ export const UI = {
     ['easy', 'normal', 'hardcore'].forEach(function(d) {
       document.getElementById('diff-' + d).classList.toggle('selected', S.difficulty === d);
     });
-    [['swHP', S.showHPText], ['swLand', S.landscapeMode], ['swHoverSun', S.hoverSunCollect], ['swAutoSun', S.autoCollectSun], ['swSunRate', S.showSunRate], ['swFPS', S.showFPS]].forEach(function(m) {
+    [['swHP', S.showHPText], ['swLand', S.landscapeMode], ['swHoverSun', S.hoverSunCollect], ['swAutoSun', S.autoCollectSun], ['swSunRate', S.showSunRate], ['swFPS', S.showFPS], ['swPerf', S.perfMode]].forEach(function(m) {
       var b = document.getElementById(m[0]);
       b.textContent = m[1] ? 'ON' : 'OFF';
       b.classList.toggle('on', m[1]);
     });
     document.body.classList.toggle('landscape', S.landscapeMode);
+    document.body.classList.toggle('perf-mode', !!S.perfMode);
   },
 
   setDifficulty: function(d) { State.difficulty = d; State.save(); Audio.click(); this.syncSettings(); },

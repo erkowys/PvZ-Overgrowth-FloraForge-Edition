@@ -874,3 +874,6 @@ body.landscape .wave-bar { width: 14px; height: 100%; }
   border-color: #c86424;
   background: linear-gradient(160deg, rgba(28, 22, 24, 0.96), rgba(14, 15, 22, 0.98));
 }
+
+/* ── v4.1.3 MODE PERFORMANCE (EN JEU UNIQUEMENT) ── */
+body.perf-mode .battle-overlay { backdrop-filter: none; }

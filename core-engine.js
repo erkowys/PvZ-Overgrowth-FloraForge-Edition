@@ -131,7 +131,12 @@ export const Engine = {
   layout: function() {
     var S = State;
     S.W = window.innerWidth; S.H = window.innerHeight;
-    if (this.cv) { this.cv.width = S.W; this.cv.height = S.H; }
+    S.renderScale = S.perfMode ? 0.75 : 1;
+    if (this.cv) {
+      this.cv.width = Math.max(1, Math.round(S.W * S.renderScale));
+      this.cv.height = Math.max(1, Math.round(S.H * S.renderScale));
+    }
+    if (Scene.clearSpriteCache) Scene.clearSpriteCache();
     S.PORCH_W = Math.max(38, Math.min(60, S.W * 0.055));
     S.ROAD_W = Math.max(36, Math.min(54, S.W * 0.05));
     if (S.landscapeMode) {
@@ -178,6 +183,7 @@ export const Engine = {
   _killPlant: function(r, c) {
     var S = State, pl = S.grid[r] && S.grid[r][c];
     if (!pl) return;
+    if (S.perfMode) { S.grid[r][c] = null; return; }
     S.plantDeaths.push({ type: pl.type, x: this.cx(c), y: Scene.groundY(S, r), sc: Scene.plantScale(S), life: 0.45, maxLife: 0.45 });
     S.grid[r][c] = null;
   },
@@ -253,6 +259,7 @@ export const Engine = {
   },
 
   triggerShake: function(amp, dur) {
+    if (State.perfMode) return;
     State.shakeAmp = Math.max(State.shakeAmp, amp || 8);
     State.shakeTime = Math.max(State.shakeTime, dur || 0.30);
   },
@@ -262,6 +269,7 @@ export const Engine = {
   },
 
   spawnShockwave: function(x, y, maxR, col, dur) {
+    if (State.perfMode) return;
     State.shockwaves.push({ x: x, y: y, maxR: maxR, col: col || '#ff5500', life: dur || 0.45, maxLife: dur || 0.45 });
   },
 
@@ -1597,6 +1605,7 @@ export const Engine = {
   },
 
   spawnHealPlus: function(x, y, col, n) {
+    if (State.perfMode) return;
     var cap = Math.min(n || 5, Math.max(0, 120 - State.particles.length));
     for (var i = 0; i < cap; i++) {
       State.particles.push({
@@ -1608,6 +1617,7 @@ export const Engine = {
   },
 
   spawnBurst: function(x, y, col, n) {
+    if (State.perfMode) return;
     var cap = Math.min(n || 6, Math.max(0, 120 - State.particles.length));
     for (var i = 0; i < cap; i++) {
       var a = Math.random() * 6.28, s = 50 + Math.random() * 130;
@@ -1616,6 +1626,7 @@ export const Engine = {
   },
 
   _spawnDebris: function(x, y, col, n) {
+    if (State.perfMode) return;
     var cap = Math.min(n || 5, Math.max(0, 40 - State.debris.length));
     for (var i = 0; i < cap; i++) {
       State.debris.push({
