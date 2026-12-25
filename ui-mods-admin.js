@@ -170,6 +170,37 @@ export const ModsAdmin = {
     this.closeAdminPanel();
   },
 
+  startCustomLevel() {
+    State.customMode = true;
+    State.endlessMode = false;
+    State.eventMode = null;
+    State.levelId = 1;
+    State.modMenuEnabled = true;
+
+    // Toutes les plantes d'un coup (Base + Event + toutes les Fusions/Évolutions)
+    const allIds = [];
+    const addUnique = (id) => { if (Plants.DATA[id] && allIds.indexOf(id) < 0) allIds.push(id); };
+    Plants.BASE_LIST.forEach(addUnique);
+    (Plants.EVENT_LIST || []).forEach(addUnique);
+    Object.keys(Plants.DATA).forEach(addUnique);
+    State.deck = allIds;
+
+    this.closeAdminPanel();
+    Audio.fusion();
+    Engine.start();
+    UI.toast('Custom Level (Sandbox) — Toutes les plantes & Mod Menu actifs !');
+  },
+
+  clearPlants() {
+    for (let r = 0; r < State.ROWS; r++) {
+      for (let c = 0; c < State.COLS; c++) {
+        State.grid[r][c] = null;
+      }
+    }
+    Audio.shovel();
+    UI.toast('Terrain vidé de toutes les plantes !');
+  },
+
   async resetProgress() {
     if (!confirm('Réinitialiser TOUTE la progression (niveaux, plantes, Events, pièces) ?')) return;
     await State.resetSave();

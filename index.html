@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PvZ: Overgrowth — FloraForge Edition v4.2 — The Kingpin, Brawler & Riot Zombies, Grimoire Discovery</title>
+  <title>PvZ: Overgrowth — FloraForge Edition v4.2.1 — Custom Level (Sandbox) & All-Plants Testing</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4d24' stroke='%239dff66' stroke-width='4'/%3E%3Ccircle cx='30' cy='32' r='14' fill='%2362e028' stroke='%23121810' stroke-width='3'/%3E%3Crect x='38' y='26' width='14' height='12' rx='4' fill='%2348b818' stroke='%23121810' stroke-width='3'/%3E%3Ccircle cx='31' cy='28' r='4' fill='%23fff'/%3E%3Ccircle cx='32' cy='28' r='2' fill='%23111'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,7 +21,7 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENT PRISON &bull; v4.2</div>
+        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENT PRISON &bull; v4.2.1</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
@@ -41,7 +41,7 @@
           </button>
           <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
             <span class="nav-kicker">PATCH NOTES</span>
-            <span class="nav-title">Changelog v4.2</span>
+            <span class="nav-title">Changelog v4.2.1</span>
           </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
@@ -54,7 +54,7 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.2</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.2.1</span></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
@@ -91,9 +91,20 @@
       <div class="changelog-list">
         <article class="cl-card latest">
           <div class="cl-head">
+            <span class="cl-ver">v4.2.1</span>
+            <strong>&laquo; Custom Level (Sandbox) &raquo;</strong>
+            <span class="cl-badge">ACTUELLE</span>
+          </div>
+          <ul class="cl-items">
+            <li><b>Nouveau bouton <code>Custom Level (Sandbox)</code> dans le Panneau Admin :</b> lance imm&eacute;diatement un terrain vide infini (aucune vague automatique, aucune d&eacute;faite si un zombie passe le porche, ne s'arr&ecirc;te que quand tu quittes via Pause).</li>
+            <li><b>Toutes les 25 plantes d'un coup dans le HUD :</b> z&eacute;ro &eacute;cran de s&eacute;lection &mdash; toutes les plantes de base, d'Event et m&ecirc;me toutes les fusions/&eacute;volutions sont directement posables dans la barre sup&eacute;rieure (scroll horizontal &agrave; la molette), avec 9999 soleils de d&eacute;part.</li>
+            <li><b>Mod Menu activ&eacute; automatiquement + bouton <code>Vider Plantes</code> :</b> le Mod Menu s'ouvre tout seul en Custom Level avec un nouveau bouton pour nettoyer tout le terrain en 1 clic.</li>
+          </ul>
+        </article>
+        <article class="cl-card">
+          <div class="cl-head">
             <span class="cl-ver">v4.2</span>
             <strong>&laquo; The Kingpin, Riot &amp; Brawler Update + Grimoire Discovery &raquo;</strong>
-            <span class="cl-badge">ACTUELLE</span>
           </div>
           <ul class="cl-items">
             <li><b>Grimoire &agrave; d&eacute;couverte progressive :</b> les <b>Plantes</b> restent cach&eacute;es en <code>???</code> tant que tu ne les as pas d&eacute;bloqu&eacute;es ou pos&eacute;es au moins une fois ; les <b>Zombies</b> restent cach&eacute;s tant que tu ne les as pas tu&eacute;s au moins une fois.</li>
@@ -724,6 +735,7 @@
         <button class="wood-btn primary small" onclick="OG.ModsAdmin.unlockAllPlants()">D&eacute;bloquer toutes les Plantes</button>
         <button class="wood-btn teal small" onclick="OG.ModsAdmin.unlockAllLevels()">D&eacute;bloquer Niveaux + Acte 2</button>
         <button class="wood-btn amber small" onclick="OG.ModsAdmin.enableModMenu()">Activer le Mod Menu en jeu</button>
+        <button class="wood-btn emerald small" onclick="OG.ModsAdmin.startCustomLevel()">Custom Level (Sandbox &mdash; Toutes les plantes)</button>
         <button class="wood-btn crimson small" onclick="OG.ModsAdmin.resetProgress()">R&eacute;initialiser la progression</button>
       </div>
     </div>
@@ -745,6 +757,7 @@
         <button class="mini-btn" onclick="OG.ModsAdmin.dropItem('helmet')">Drop Casque</button>
         <button class="mini-btn violet" onclick="OG.ModsAdmin.dropItem('pea_fragment')">Drop Frag. Pois</button>
         <button class="mini-btn danger" onclick="OG.ModsAdmin.killAll()">Tuer Zombies</button>
+        <button class="mini-btn danger" onclick="OG.ModsAdmin.clearPlants()">Vider Plantes</button>
         <button class="mini-btn" onclick="OG.ModsAdmin.instantWin()">Win Instant</button>
       </div>
       <div class="mod-group-title">Spawn Zombies</div>

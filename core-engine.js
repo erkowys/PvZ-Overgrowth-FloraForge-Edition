@@ -74,6 +74,7 @@ export const Engine = {
   exitToMenu: function() {
     this.stop();
     State.paused = false;
+    State.customMode = false;
     document.getElementById('pauseOverlay').style.display = 'none';
     UI.showWavePreview(false);
     ModsAdmin.hideModMenu();
@@ -216,7 +217,12 @@ export const Engine = {
     var sb = document.getElementById('btnSpeed');
     if (sb) { sb.textContent = '1x'; sb.classList.remove('fast'); }
 
-    S.wave = 1; S.totalWaves = cfg.waves; S.waveState = 'frozen'; S.waveTimer = 5000;
+    if (S.customMode) {
+      S.sun = 9999;
+      S.wave = 1; S.totalWaves = 1; S.waveState = 'sandbox'; S.waveTimer = 0;
+    } else {
+      S.wave = 1; S.totalWaves = cfg.waves; S.waveState = 'frozen'; S.waveTimer = 5000;
+    }
     S.gaugeProgress = 0; S.spawnQueue = []; S.zombiesSpawned = 0; S.zombiesThisWave = 0;
     S.spawnTimer = 0; S.sunTimer = 9500; S.bossSpawned = false;
     S.gameOver = false; S.gameWon = false;
@@ -322,6 +328,7 @@ export const Engine = {
   },
 
   _tickWaves: function(dtMs) {
+    if (State.customMode) return;
     var S = State, cfg = this._activeCfg();
     var alive = 0; for (var ai = 0; ai < S.zombies.length; ai++) if (!S.zombies[ai].dead) alive++;
 
@@ -1220,7 +1227,7 @@ export const Engine = {
         if (!ranged || ((z.shootingPause || 0) <= 0 && (z.stopX === undefined || z.x > z.stopX))) z.x -= spd * dt;
       }
 
-      if (z.x < S.gridOffX - 24) { this.lose(); return; }
+      if (z.x < S.gridOffX - 24) { if (S.customMode) { z.dead = true; z.deathProgress = 1; continue; } this.lose(); return; }
     }
     this._compact(S.zombies, function(z) { return !(z.dead && z.deathProgress >= 1); });
   },
@@ -1732,7 +1739,8 @@ export const Engine = {
   },
 
   win: function() {
-    var S = State; if (S.gameWon || S.gameOver) return;
+    var S = State; if (S.customMode) { UI.toast('Custom Level : utilise Pause -> Quit to Menu pour quitter.'); return; }
+    if (S.gameWon || S.gameOver) return;
     S.gameWon = true; this.stop(); UI.showWavePreview(false); Audio.victory();
     var cfg = this._activeCfg();
     var subTxt = 'Ton jardin a tenu bon !';
@@ -1792,7 +1800,7 @@ export const Engine = {
   },
 
   lose: function() {
-    var S = State; if (S.gameOver || S.gameWon) return;
+    var S = State; if (S.customMode || S.gameOver || S.gameWon) return;
     S.gameOver = true; this.stop(); UI.showWavePreview(false); Audio.gameOver();
     var cfg = this._activeCfg();
     var ov = document.getElementById('battleOverlay');

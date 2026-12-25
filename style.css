@@ -888,3 +888,6 @@ body.perf-mode .battle-overlay { backdrop-filter: none; }
 .grim-tile.locked span {
   color: #7c6f9c; letter-spacing: 1px;
 }
+
+/* ── v4.2.1 CUSTOM LEVEL SANDBOX BUTTON ── */
+.wood-btn.emerald { background: linear-gradient(135deg, #12b886, #0a6852); border-color: #66ffd2; }

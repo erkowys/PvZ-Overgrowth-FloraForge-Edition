@@ -14,6 +14,7 @@ export const State = {
   unlockedLevels: 1,
   endlessBestWave: 0,
   endlessMode: false,
+  customMode: false,
   unlockedPlants: ['sunflower', 'peashooter'],
   discoveredPlants: ['sunflower', 'peashooter'],
   discoveredZombies: [],

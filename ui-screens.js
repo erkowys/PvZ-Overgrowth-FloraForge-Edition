@@ -59,14 +59,14 @@ export const UI = {
   },
   quickContinue: function() {
     Audio.click();
-    State.endlessMode = false; State.eventMode = null;
+    State.customMode = false; State.endlessMode = false; State.eventMode = null;
     State.levelId = Math.min(Levels.getMaxLevel(), State.unlockedLevels);
     State.syncUnlocks();
     this.openPick();
   },
   openEndless: function() {
     Audio.click();
-    State.endlessMode = true; State.eventMode = null;
+    State.customMode = false; State.endlessMode = true; State.eventMode = null;
     State.levelId = 10;
     State.syncUnlocks();
     this.openPick();
@@ -408,7 +408,7 @@ export const UI = {
 
   openPickFromMap: function() {
     if (!State.selectedMapLevel) return;
-    State.endlessMode = false;
+    State.customMode = false; State.endlessMode = false;
     if (State.actId === 'prison' || State.actId === 'police') {
       State.eventMode = State.actId;
       State.eventLevelId = State.selectedMapLevel;
@@ -493,6 +493,10 @@ export const UI = {
 
     var zBox = document.getElementById('pickZombies'); zBox.innerHTML = '';
     var seen = {};
+    if (S.customMode) {
+      tip.innerHTML = '<b>Custom Level (Sandbox) :</b> Aucune vague automatique — utilise le Mod Menu pour spawn tes zombies et tester librement !';
+      tip.style.display = 'block'; return;
+    }
     if (S.endlessMode) {
       Zombies.LIST.forEach(function(zt) { seen[zt] = true; });
     } else if (S.eventMode) {
@@ -537,6 +541,15 @@ export const UI = {
     PlantArt.sunOrb(sunCv.getContext('2d'), 19, 19, 12);
 
     var deck = document.getElementById('hudDeck'); deck.innerHTML = '';
+    if (!deck._wheelBound) {
+      deck._wheelBound = true;
+      deck.addEventListener('wheel', function(e) {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          deck.scrollLeft += e.deltaY * 0.9;
+        }
+      }, { passive: false });
+    }
     State.deck.forEach(function(pid, idx) {
       var pd = Plants.DATA[pid];
       var c = document.createElement('div'); c.className = 'hud-card'; c.id = 'hcard-' + pid;
@@ -544,7 +557,7 @@ export const UI = {
       PlantArt.drawPreview(cv.getContext('2d'), pid, 78, 70, 0);
       c.appendChild(cv);
       c.insertAdjacentHTML('beforeend',
-        '<span class="hud-card-key">' + (idx + 1) + '</span>' +
+        (idx < 6 ? ('<span class="hud-card-key">' + (idx + 1) + '</span>') : '') +
         '<span class="hud-card-cost">' + pd.cost + '</span>' +
         '<span class="hud-card-miss" id="hmiss-' + pid + '"></span>' +
         '<div class="hud-card-cd" id="hcd-' + pid + '"></div>');
@@ -612,7 +625,8 @@ export const UI = {
     }
     var wf = Math.round(S.gaugeProgress * 100);
     if (hc.wf !== wf) { hc.wf = wf; document.getElementById('hudWaveFill').style.width = wf + '%'; }
-    var wt = S.waveState === 'frozen' ? 'Préparation...'
+    var wt = S.customMode ? 'CUSTOM LEVEL — Sandbox'
+      : S.waveState === 'frozen' ? 'Préparation...'
       : S.waveState === 'boss' ? (S.eventMode === 'prison' ? 'BOSS : THE KINGPIN !' : S.eventMode === 'police' ? 'BOSS : GUARDIAN !' : 'BOSS : GARGANTUAR !')
       : S.endlessMode ? ('ENDLESS — Wave ' + S.wave)
       : (S.wave >= S.totalWaves ? 'Vague FINALE !' : 'Vague ' + S.wave + '/' + S.totalWaves);
