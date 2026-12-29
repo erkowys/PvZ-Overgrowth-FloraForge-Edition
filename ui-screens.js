@@ -72,6 +72,7 @@ export const UI = {
     this.openPick();
   },
   openChangelog: function() { Audio.click(); this.showScreen('screen-changelog'); },
+  openSocial: function() { Audio.click(); this.showScreen('screen-social'); },
 
   EVENTS_CATALOG: [
     {

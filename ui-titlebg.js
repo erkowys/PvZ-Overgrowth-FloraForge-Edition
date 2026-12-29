@@ -1,4 +1,5 @@
 import { PlantArt } from './art-plants.js';
+import { ZombieArt } from './art-zombies.js';
 
 export const TitleBg = {
   rafId: null, t: 0, motes: [], clouds: [],
@@ -152,6 +153,10 @@ export const TitleBg = {
         c.beginPath(); c.arc(mx, my, m.r, 0, Math.PI * 2); c.fill();
       });
 
+      // 9. Diorama du menu : sprites de base animés (plantes vs zombies)
+      var dcv = document.getElementById('menuDioCanvas');
+      if (dcv) self._drawDiorama(dcv, self.t);
+
       // 8. Animer la plante en direct dans la carte FloraForge Spotlight
       var scv = document.getElementById('spotPlantCanvas');
       if (scv && self.spotPlantId) {
@@ -161,6 +166,54 @@ export const TitleBg = {
       self.rafId = requestAnimationFrame(loop);
     }
     this.rafId = requestAnimationFrame(loop);
+  },
+
+  _drawDiorama: function(cv, t) {
+    var box = cv.parentElement;
+    if (!box) return;
+    var W = box.clientWidth, H = box.clientHeight;
+    if (!W || !H) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    cv.style.width = W + 'px';
+    cv.style.height = H + 'px';
+
+    var c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, H);
+
+    // Pelouse en fondu vers le bas
+    var g = c.createLinearGradient(0, H * 0.35, 0, H);
+    g.addColorStop(0, 'rgba(30, 90, 34, 0)');
+    g.addColorStop(1, 'rgba(14, 52, 20, 0.9)');
+    c.fillStyle = g;
+    c.fillRect(0, H * 0.35, W, H * 0.65);
+
+    var groundY = H * 0.9;
+    var sc = Math.max(0.6, Math.min(1.25, H / 210));
+    var frame = t * 40;
+
+    // Plantes à gauche (sprites de base du jeu)
+    var plants = ['sunflower', 'peashooter', 'wallnut', 'chomper', 'repeater', 'eggplant'];
+    var pSpace = 96 * sc;
+    var pStart = W * 0.04;
+    plants.forEach(function(id, i) {
+      var bob = Math.sin(t * 2 + i * 0.9) * 1.5 * sc;
+      PlantArt.draw(c, id, pStart + i * pSpace, groundY + bob, sc, frame + i * 17, {});
+    });
+
+    // Zombies à droite (sprites de base du jeu), tournés vers les plantes
+    var zombies = ['basic', 'police_zombie', 'swat_zombie', 'prisoner_zombie', 'runner'];
+    var zSpace = 104 * sc;
+    var zStart = W * 0.56;
+    zombies.forEach(function(type, i) {
+      c.save();
+      c.translate(zStart + i * zSpace, groundY + 2);
+      c.scale(sc, sc);
+      ZombieArt.draw(c, type, frame + i * 23, 1, null);
+      c.restore();
+    });
   },
 
   stop: function() {

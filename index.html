@@ -21,7 +21,7 @@
     <canvas id="menuBgCanvas"></canvas>
     <div class="menu-layout">
       <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENT PRISON &bull; v4.2.1</div>
+        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENT PRISON &bull; v4.3.0</div>
         <nav class="sidebar-nav">
           <button class="nav-btn primary" onclick="OG.UI.openChapters()">
             <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
@@ -43,6 +43,10 @@
             <span class="nav-kicker">PATCH NOTES</span>
             <span class="nav-title">Changelog v4.2.1</span>
           </button>
+          <button class="nav-btn teal" onclick="OG.UI.openSocial()">
+            <span class="nav-kicker">PARTY &bull; FRIENDS</span>
+            <span class="nav-title">Social</span>
+          </button>
           <div class="sidebar-split">
             <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
             <button class="nav-btn slate compact" onclick="OG.UI.openSettings()">Settings</button>
@@ -54,7 +58,8 @@
       <div class="menu-hero">
         <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
         <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.2.1</span></div>
+        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.3.0</span></div>
+        <div class="menu-dio"><canvas id="menuDioCanvas"></canvas></div>
         <div class="hero-progress-card glass-card">
           <div class="hp-stats">
             <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
@@ -73,6 +78,35 @@
             <canvas id="spotPlantCanvas" width="76" height="82"></canvas>
             <p id="menuSpotlightText" class="spot-text">Fusionne tes plantes et objets tomb&eacute;s au combat pour cr&eacute;er des hybrides uniques.</p>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL (party & amis, prêt pour le online) -->
+  <section id="screen-social" class="screen modal-bg">
+    <div class="stone-frame wide">
+      <header class="frame-head">
+        <div>
+          <div class="frame-kicker">PARTY &amp; AMIS</div>
+          <h2>Social</h2>
+        </div>
+        <button class="ghost-btn" onclick="OG.UI.openMenu()">&larr; Menu</button>
+      </header>
+      <div class="social-grid">
+        <div class="social-panel">
+          <h3>Ta party</h3>
+          <div class="social-slot me"><span class="dot-on"></span>Toi</div>
+          <div class="social-slot"><span class="dot-off"></span>Emplacement libre</div>
+          <div class="social-slot"><span class="dot-off"></span>Emplacement libre</div>
+          <div class="social-slot"><span class="dot-off"></span>Emplacement libre</div>
+          <button class="ghost-btn social-invite" disabled>Inviter un ami (bient&ocirc;t)</button>
+        </div>
+        <div class="social-panel">
+          <h3>Amis</h3>
+          <div class="social-slot"><span class="dot-on"></span>Ami 1 &middot; en ligne</div>
+          <div class="social-slot"><span class="dot-off"></span>Ami 2 &middot; hors ligne</div>
+          <p class="social-note">La liste se remplira quand le online sera disponible.</p>
         </div>
       </div>
     </div>
