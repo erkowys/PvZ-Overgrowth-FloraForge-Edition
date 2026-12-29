@@ -918,3 +918,82 @@ body.perf-mode .battle-overlay { backdrop-filter: none; }
 .social-invite { width: 100%; margin-top: 6px; opacity: .55; cursor: not-allowed; }
 .social-note { color: #8fa294; font-size: 13px; margin-top: 10px; }
 @media (max-width: 760px) { .social-grid { grid-template-columns: 1fr; } }
+
+/* ── Menu principal v6 : hub (barre d'onglets, scène, barre d'action) ── */
+#screen-menu.hub {
+  display: flex; flex-direction: column; padding: 0; overflow: hidden;
+  background: #0a120c;
+}
+#screen-menu.hub > #menuBgCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+
+.hub-top {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+  padding: 14px 26px;
+  background: linear-gradient(180deg, rgba(7, 13, 9, 0.94), rgba(7, 13, 9, 0.55));
+  border-bottom: 1px solid rgba(114, 224, 72, 0.25);
+}
+.hub-brand { display: flex; align-items: baseline; gap: 10px; }
+.hub-logo { font-size: 22px; font-weight: 900; color: #fff; letter-spacing: 0.4px; }
+.hub-logo b { color: #8ff06a; }
+.hub-tag { font-size: 10px; letter-spacing: 2.5px; color: #8fa294; font-weight: 800; }
+.hub-tabs { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.hub-tab {
+  background: none; border: 0; color: #c9d8c4; font-weight: 800; font-size: 14px;
+  padding: 10px 14px; border-radius: 10px; cursor: pointer; letter-spacing: 0.4px;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.hub-tab small { font-size: 11px; color: #8fa294; font-weight: 700; }
+.hub-tab:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.hub-tab.active { background: rgba(114, 224, 72, 0.18); color: #fff; box-shadow: inset 0 -3px 0 #8ff06a; }
+.hub-util { display: flex; gap: 8px; }
+.hub-util-btn {
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d6e8cc; font-weight: 800; font-size: 13px; padding: 9px 14px; border-radius: 10px; cursor: pointer;
+}
+.hub-util-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+.hub-stage { position: relative; z-index: 1; flex: 1; min-height: 0; }
+.hub-dio { height: 48%; }
+.hub-title { position: absolute; left: 34px; top: 30px; pointer-events: none; text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75); }
+.hub-title small { display: block; color: #a8f57e; letter-spacing: 4px; font-size: 12px; font-weight: 800; }
+.hub-title h1 { font-size: clamp(40px, 6vw, 76px); font-weight: 900; color: #fff; line-height: 0.95; margin-top: 6px; }
+
+.hub-side {
+  position: absolute; right: 26px; top: 26px; width: 270px; padding: 14px;
+  border-radius: 16px; background: rgba(14, 24, 17, 0.86);
+  border: 2px solid rgba(114, 224, 72, 0.35); z-index: 2;
+}
+.hub-side-head { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; letter-spacing: 2px; font-weight: 800; color: #a8f57e; margin-bottom: 8px; }
+.hub-link { background: none; border: 0; color: #d6f7c4; font-weight: 800; font-size: 12px; cursor: pointer; }
+.hub-side canvas { display: block; margin: 0 auto; }
+.hub-side p { font-size: 13px; color: #d6e8cc; margin-top: 8px; line-height: 1.4; }
+
+.hub-bar {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  padding: 14px 26px;
+  background: linear-gradient(0deg, rgba(7, 13, 9, 0.95), rgba(7, 13, 9, 0.55));
+  border-top: 1px solid rgba(114, 224, 72, 0.25);
+}
+.hub-prog {
+  display: flex; align-items: center; gap: 18px; padding: 10px 16px; flex-wrap: wrap;
+  border-radius: 14px; background: rgba(14, 24, 17, 0.86); border: 2px solid rgba(114, 224, 72, 0.3);
+}
+.hub-prog .hp-prog-track { width: 150px; }
+.hub-play {
+  margin-left: auto; background: linear-gradient(135deg, #7ee957, #2f8f1f); color: #0b1a0c;
+  border: 0; border-radius: 12px; padding: 16px 34px; font-size: 17px; font-weight: 900; letter-spacing: 0.6px;
+  cursor: pointer; box-shadow: 0 10px 30px rgba(126, 217, 87, 0.28);
+}
+.hub-play:hover { filter: brightness(1.08); }
+.hub-ver { position: absolute; right: 10px; bottom: 2px; font-size: 10px; color: #5f6f63; cursor: pointer; }
+
+@media (max-width: 900px) { .hub-side { display: none; } }
+@media (max-width: 760px) {
+  .hub-tabs { order: 3; width: 100%; margin-left: 0; overflow-x: auto; flex-wrap: nowrap; }
+  .hub-title h1 { font-size: 36px; }
+  .hub-dio { height: 38%; }
+  .hub-play { margin-left: 0; width: 100%; }
+  .hub-prog { width: 100%; }
+}

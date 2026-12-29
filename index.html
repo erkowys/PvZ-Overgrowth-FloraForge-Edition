@@ -17,70 +17,58 @@
 <div id="app">
 
   <!-- ECRAN TITRE HYBRIDE PC (SIDEBAR GAUCHE + DA VERRE EMERAUDE v2.1) -->
-  <section id="screen-menu" class="screen active">
+  <section id="screen-menu" class="screen active hub">
     <canvas id="menuBgCanvas"></canvas>
-    <div class="menu-layout">
-      <aside class="menu-sidebar glass-sidebar">
-        <div class="sidebar-badge" onclick="OG.ModsAdmin.secretTap()">EVENT PRISON &bull; v4.3.0</div>
-        <nav class="sidebar-nav">
-          <button class="nav-btn primary" onclick="OG.UI.openChapters()">
-            <span class="nav-kicker">CAMPAIGN &bull; 2 ACTS</span>
-            <span class="nav-title">Adventure</span>
-          </button>
-          <button class="nav-btn crimson" onclick="OG.UI.openEventsHub()">
-            <span class="nav-kicker">WORLD MAP &bull; PRISON &amp; POLICE</span>
-            <span class="nav-title">Events</span>
-          </button>
-          <button class="nav-btn emerald" onclick="OG.UI.openEndless()">
-            <span class="nav-kicker">ENDLESS &bull; BEST : <b id="menuStatEndless">Wave 0</b></span>
-            <span class="nav-title">Endless</span>
-          </button>
-          <button class="nav-btn violet" onclick="OG.Grimoire.open()">
-            <span class="nav-kicker">ENCYCLOPEDIA &amp; FUSIONS</span>
-            <span class="nav-title">Grimoire</span>
-          </button>
-          <button class="nav-btn amber" onclick="OG.UI.openChangelog()">
-            <span class="nav-kicker">PATCH NOTES</span>
-            <span class="nav-title">Changelog v4.2.1</span>
-          </button>
-          <button class="nav-btn teal" onclick="OG.UI.openSocial()">
-            <span class="nav-kicker">PARTY &bull; FRIENDS</span>
-            <span class="nav-title">Social</span>
-          </button>
-          <div class="sidebar-split">
-            <button class="nav-btn teal compact" onclick="OG.ModsAdmin.openMods()">Mods</button>
-            <button class="nav-btn slate compact" onclick="OG.UI.openSettings()">Settings</button>
-          </div>
-        </nav>
-        <div class="sidebar-hint">Hotkeys : <b>1-6</b> Plants &bull; <b>X</b> Shovel &bull; <b>R</b> Re-Select &bull; <b>M</b> Multi &bull; <b>S</b> 1-3x &bull; <b>Q</b> Mute &bull; <b>Space</b> Pause</div>
-      </aside>
 
-      <div class="menu-hero">
-        <div class="hero-eyebrow">TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</div>
-        <h1 class="hero-title">PvZ: Overgrowth</h1>
-        <div class="hero-sub">FLORAFORGE EDITION <span class="ver-pill">v4.3.0</span></div>
-        <div class="menu-dio"><canvas id="menuDioCanvas"></canvas></div>
-        <div class="hero-progress-card glass-card">
-          <div class="hp-stats">
-            <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
-            <div><small>PLANTS</small><strong id="menuStatPlants">2 / 9</strong></div>
-            <div><small>DIFFICULTY</small><strong id="menuStatDiff">Normal</strong></div>
-          </div>
-          <div class="hp-prog-track"><div id="menuProgFill" class="hp-prog-fill"></div></div>
-          <button class="wood-btn primary" onclick="OG.UI.quickContinue()">Continue Adventure &rarr;</button>
-        </div>
-        <div class="hero-spotlight glass-card">
-          <div class="spot-head">
-            <span class="spot-badge">FLORAFORGE SPOTLIGHT</span>
-            <button class="ghost-btn spot-btn" onclick="OG.Grimoire.open()">Grimoire &rarr;</button>
-          </div>
-          <div class="spot-body">
-            <canvas id="spotPlantCanvas" width="76" height="82"></canvas>
-            <p id="menuSpotlightText" class="spot-text">Fusionne tes plantes et objets tomb&eacute;s au combat pour cr&eacute;er des hybrides uniques.</p>
-          </div>
-        </div>
+    <header class="hub-top">
+      <div class="hub-brand">
+        <span class="hub-logo">PvZ <b>Overgrowth</b></span>
+        <span class="hub-tag">FLORAFORGE EDITION</span>
       </div>
+      <nav class="hub-tabs">
+        <button class="hub-tab active" onclick="OG.UI.openChapters()">Aventure</button>
+        <button class="hub-tab" onclick="OG.UI.openEventsHub()">Events</button>
+        <button class="hub-tab" onclick="OG.UI.openEndless()">Endless <small id="menuStatEndless">Wave 0</small></button>
+        <button class="hub-tab" onclick="OG.Grimoire.open()">Grimoire</button>
+        <button class="hub-tab" onclick="OG.UI.openSocial()">Social</button>
+        <button class="hub-tab" onclick="OG.UI.openChangelog()">Patch notes</button>
+      </nav>
+      <div class="hub-util">
+        <button class="hub-util-btn" onclick="OG.ModsAdmin.openMods()">Mods</button>
+        <button class="hub-util-btn" onclick="OG.UI.openSettings()">Réglages</button>
+      </div>
+    </header>
+
+    <div class="hub-stage">
+      <div class="menu-dio hub-dio"><canvas id="menuDioCanvas"></canvas></div>
+
+      <div class="hub-title">
+        <small>TOWER DEFENSE &bull; FUSION &amp; &Eacute;VOLUTION</small>
+        <h1>PvZ: Overgrowth</h1>
+      </div>
+
+      <aside class="hub-side">
+        <div class="hub-side-head">
+          <span>FLORAFORGE SPOTLIGHT</span>
+          <button class="hub-link" onclick="OG.Grimoire.open()">Grimoire &rarr;</button>
+        </div>
+        <canvas id="spotPlantCanvas" width="76" height="82"></canvas>
+        <p id="menuSpotlightText">Fusionne tes plantes et objets tomb&eacute;s au combat pour cr&eacute;er des hybrides uniques.</p>
+      </aside>
     </div>
+
+    <footer class="hub-bar">
+      <div class="hub-prog">
+        <div class="hp-stats">
+          <div><small>PROGRESSION</small><strong id="menuStatLvl">Level 1</strong></div>
+          <div><small>PLANTS</small><strong id="menuStatPlants">2 / 9</strong></div>
+          <div><small>DIFFICULTY</small><strong id="menuStatDiff">Normal</strong></div>
+        </div>
+        <div class="hp-prog-track"><div id="menuProgFill" class="hp-prog-fill"></div></div>
+      </div>
+      <button class="hub-play" onclick="OG.UI.quickContinue()">Continuer l'aventure &rarr;</button>
+      <span class="hub-ver" onclick="OG.ModsAdmin.secretTap()">v4.3.0</span>
+    </footer>
   </section>
 
   <!-- SOCIAL (party & amis, prêt pour le online) -->
